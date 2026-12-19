@@ -1,128 +1,68 @@
 <!doctype html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#090b14">
-<title>VYBE — Giriş yap</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#090b14">
+<title>VYBE — Giriş ve Şifre Yenileme</title>
 <style>
 :root{color-scheme:dark;--bg:#090b14;--line:#303751;--muted:#aab2c7;--pink:#ff559f;--violet:#8b6cff;--cyan:#59dbe8}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;padding:22px;display:grid;place-items:center;background:radial-gradient(ellipse at 80% 10%,#34204d 0,transparent 35%),radial-gradient(ellipse at 5% 90%,#153b4a 0,transparent 35%),var(--bg);color:#fff;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
-.shell{width:min(100%,440px)}
-.logo{display:block;text-align:center;margin-bottom:8px;font-size:36px;font-weight:950;letter-spacing:5px;background:linear-gradient(90deg,var(--pink),var(--violet),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent;text-decoration:none}
-.tag{text-align:center;color:var(--muted);font-size:11px;letter-spacing:2px;margin-bottom:25px}
-.panel{padding:28px;background:#121727;border:1px solid #ffffff20;border-radius:25px;box-shadow:0 25px 80px #0008}
-h1{font-size:26px;margin:0 0 8px}
-.sub{margin:0 0 25px;color:var(--muted);font-size:14px;line-height:1.55}
-.field{display:block;margin:17px 0}
-.field span{display:block;margin-bottom:8px;color:#c5cadd;font-size:12px}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:22px;display:grid;place-items:center;background:radial-gradient(ellipse at 80% 10%,#34204d 0,transparent 35%),radial-gradient(ellipse at 5% 90%,#153b4a 0,transparent 35%),var(--bg);color:#fff;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+.shell{width:min(100%,440px)}.logo{display:block;text-align:center;margin-bottom:8px;font-size:36px;font-weight:950;letter-spacing:5px;background:linear-gradient(90deg,var(--pink),var(--violet),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent;text-decoration:none}
+.tag{text-align:center;color:var(--muted);font-size:11px;letter-spacing:2px;margin-bottom:25px}.panel{padding:28px;background:#121727;border:1px solid #ffffff20;border-radius:25px;box-shadow:0 25px 80px #0008}
+h1{font-size:26px;margin:0 0 8px}.sub{margin:0 0 25px;color:var(--muted);font-size:14px;line-height:1.55}
+.field{display:block;margin:17px 0}.field span{display:block;margin-bottom:8px;color:#c5cadd;font-size:12px}
 .field input{display:block;width:100%;height:52px;padding:0 15px;border:1px solid var(--line);border-radius:13px;background:#0a0f1d;color:white;font:inherit;outline:none}
 .field input:focus{border-color:var(--violet);box-shadow:0 0 0 3px #8b6cff25}
 .submit{width:100%;height:52px;margin-top:8px;border:0;border-radius:13px;background:linear-gradient(100deg,var(--pink),var(--violet));color:white;font-size:15px;font-weight:850;cursor:pointer}
-.submit:disabled{opacity:.55;cursor:wait}
-.minor{display:flex;justify-content:space-between;align-items:center;margin-top:18px;color:var(--muted);font-size:12px}
-.link{padding:0;border:0;background:none;color:#c8baff;font:inherit;cursor:pointer}
-.message{display:none;margin-top:17px;padding:13px;border-radius:12px;background:#20283c;color:#e3e8ff;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
-.message.show{display:block}
-.back{display:block;margin-top:21px;text-align:center;color:var(--muted);font-size:13px;text-decoration:none}
-</style>
-</head>
-<body>
-<main class="shell">
-<a class="logo" href="./index.html">VYBE</a>
-<div class="tag">CONNECT TO YOUR VIBE</div>
-<section class="panel">
-<h1>Tekrar hoş geldin 👋</h1>
-<p class="sub">VYBE dünyana kaldığın yerden devam et.</p>
-<div class="field"><span>E-posta</span><input id="email" type="email" inputmode="email" autocomplete="username" placeholder="ornek@mail.com"></div>
-<div class="field"><span>Şifre</span><input id="password" type="password" autocomplete="current-password" placeholder="Şifren"></div>
+.submit:disabled{opacity:.55;cursor:wait}.minor{display:flex;justify-content:space-between;align-items:center;margin-top:18px;color:var(--muted);font-size:12px}
+.link{padding:0;border:0;background:none;color:#c8baff;font:inherit;cursor:pointer}.message{display:none;margin-top:17px;padding:13px;border-radius:12px;background:#20283c;color:#e3e8ff;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+.message.show{display:block}.back{display:block;margin-top:21px;text-align:center;color:var(--muted);font-size:13px;text-decoration:none}[hidden]{display:none!important}
+</style></head>
+<body><main class="shell">
+<a class="logo" href="./index.html">VYBE</a><div class="tag">CONNECT TO YOUR VIBE</div>
+<section class="panel" id="loginPanel">
+<h1>Tekrar hoş geldin 👋</h1><p class="sub">VYBE dünyana kaldığın yerden devam et.</p>
+<label class="field"><span>E-posta</span><input id="email" type="email" inputmode="email" autocomplete="username" placeholder="ornek@mail.com"></label>
+<label class="field"><span>Şifre</span><input id="password" type="password" autocomplete="current-password" placeholder="Şifren"></label>
 <button class="submit" id="loginButton" type="button">Giriş yap</button>
 <div class="minor"><span>Hesabın yok mu? <a class="link" href="./signup.html">Hesap oluştur</a></span><button class="link" id="resetButton" type="button">Şifremi unuttum</button></div>
-<div class="message" id="message" role="status" aria-live="polite"></div>
 </section>
+<section class="panel" id="recoveryPanel" hidden>
+<h1>Yeni şifreni belirle 🔐</h1><p class="sub">VYBE hesabın için yeni bir şifre oluştur.</p>
+<label class="field"><span>Yeni şifre</span><input id="newPassword" type="password" autocomplete="new-password" minlength="8" placeholder="En az 8 karakter"></label>
+<label class="field"><span>Yeni şifreyi tekrar yaz</span><input id="confirmPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Şifreni tekrar gir"></label>
+<button class="submit" id="savePasswordButton" type="button">Şifremi güncelle</button>
+</section>
+<div class="message" id="message" role="status" aria-live="polite"></div>
 <a class="back" href="./index.html">← Ana sayfaya dön</a>
 </main>
 <script>
 (() => {
-  const email=document.getElementById('email');
-  const password=document.getElementById('password');
-  const loginButton=document.getElementById('loginButton');
-  const resetButton=document.getElementById('resetButton');
-  const message=document.getElementById('message');
-  let supabaseClient=null;
-  let busy=false;
-  function showMessage(text){message.textContent=text;message.classList.add('show');}
-  function clearMessage(){message.textContent='';message.classList.remove('show');}
-  const clientReady=(async()=>{
-    const urls=[
-      'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.90.1/dist/umd/supabase.min.js',
-      'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js'
-    ];
-    if(!window.supabase){
-      let loaded=false;
-      for(const url of urls){
-        try{
-          await new Promise((resolve,reject)=>{
-            const script=document.createElement('script');
-            script.src=url;
-            script.onload=()=>window.supabase?resolve():reject(new Error('Supabase kütüphanesi başlatılamadı.'));
-            script.onerror=()=>reject(new Error('Giriş servisine bağlanılamadı.'));
-            document.head.appendChild(script);
-          });
-          loaded=true;break;
-        }catch(error){}
-      }
-      if(!loaded)throw new Error('Giriş servisi yüklenemedi. İnternet bağlantını kontrol edip tekrar dene.');
-    }
-    return window.supabase.createClient(
-      'https://vbakndamroxsuwdiguxz.supabase.co',
-      'sb_publishable_iRdrWIvpJZIak210A5GMhQ_24W0zDZF',
-      {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}
-    );
-  })();
-  async function login(){
-    if(busy)return;
-    clearMessage();
-    const mail=email.value.trim();
-    const pass=password.value;
-    if(!mail||!email.checkValidity()){showMessage('Lütfen geçerli bir e-posta adresi yaz.');email.focus();return;}
-    if(!pass){showMessage('Lütfen şifreni yaz.');password.focus();return;}
-    busy=true;loginButton.disabled=true;loginButton.textContent='Giriş yapılıyor…';
-    try{
-      supabaseClient=await clientReady;
-      const {data,error}=await supabaseClient.auth.signInWithPassword({email:mail,password:pass});
-      if(error)throw error;
-      if(!data.session)throw new Error('Giriş tamamlandı ancak oturum oluşturulamadı. Tekrar dene.');
-      loginButton.textContent='Giriş başarılı…';
-      window.location.assign('./home.html');
-    }catch(error){
-      showMessage(error&&error.message?error.message:'Giriş yapılamadı. Lütfen tekrar dene.');
-      busy=false;loginButton.disabled=false;loginButton.textContent='Giriş yap';
-    }
-  }
-  loginButton.addEventListener('click',login);
-  password.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();login();}});
-  email.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();password.focus();}});
-  resetButton.addEventListener('click',async()=>{
-    clearMessage();
-    const mail=email.value.trim();
-    if(!mail||!email.checkValidity()){showMessage('Şifre sıfırlama bağlantısı için önce geçerli e-posta adresini yaz.');email.focus();return;}
-    resetButton.disabled=true;
-    try{
-      supabaseClient=await clientReady;
-      const {error}=await supabaseClient.auth.resetPasswordForEmail(mail,{redirectTo:'https://ozgurgorogluu.github.io/Vybe/app.html'});
-      if(error)throw error;
-      showMessage('Şifre sıfırlama isteği işlendi. E-posta kutunu ve spam klasörünü kontrol et.');
-    }catch(error){showMessage(error&&error.message?error.message:'Şifre sıfırlama isteği gönderilemedi.');}
-    finally{resetButton.disabled=false;}
+ const $=id=>document.getElementById(id), recoveryRequested=new URLSearchParams(location.search).get('mode')==='recovery'||location.hash.includes('type=recovery');
+ let client=null,busy=false,recoveryReady=false;
+ function tell(t){$('message').textContent=t;$('message').classList.add('show')}
+ function clear(){ $('message').textContent='';$('message').classList.remove('show') }
+ function showRecovery(){recoveryReady=true;$('loginPanel').hidden=true;$('recoveryPanel').hidden=false;clear()}
+ const clientReady=(async()=>{
+  const urls=['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.90.1/dist/umd/supabase.min.js','https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js'];
+  if(!window.supabase){let loaded=false;for(const url of urls){try{await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=url;s.onload=()=>window.supabase?resolve():reject(new Error('Supabase kütüphanesi yüklenemedi.'));s.onerror=()=>reject(new Error('Giriş servisine bağlanılamadı.'));document.head.appendChild(s)});loaded=true;break}catch(e){}}if(!loaded)throw new Error('Giriş servisi yüklenemedi. İnternet bağlantını kontrol et.')}
+  return window.supabase.createClient('https://vbakndamroxsuwdiguxz.supabase.co','sb_publishable_iRdrWIvpJZIak210A5GMhQ_24W0zDZF',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}});
+ })();
+ async function login(){if(busy)return;clear();const mail=$('email').value.trim(),pass=$('password').value;if(!mail||!$('email').checkValidity()){tell('Geçerli e-posta adresini yaz.');return}if(!pass){tell('Şifreni yaz.');return}busy=true;$('loginButton').disabled=true;$('loginButton').textContent='Giriş yapılıyor…';try{const c=await clientReady;const {data,error}=await c.auth.signInWithPassword({email:mail,password:pass});if(error)throw error;if(!data.session)throw new Error('Oturum açılamadı. Tekrar dene.');location.assign('./home.html')}catch(e){tell(e.message||'Giriş yapılamadı.');busy=false;$('loginButton').disabled=false;$('loginButton').textContent='Giriş yap'}}
+ $('loginButton').addEventListener('click',login);
+ $('password').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();login()}});
+ $('email').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('password').focus()}});
+ $('resetButton').addEventListener('click',async()=>{clear();const mail=$('email').value.trim();if(!mail||!$('email').checkValidity()){tell('Önce geçerli e-posta adresini yaz.');$('email').focus();return}$('resetButton').disabled=true;try{const c=await clientReady;const {error}=await c.auth.resetPasswordForEmail(mail,{redirectTo:'https://ozgurgorogluu.github.io/Vybe/app.html?mode=recovery'});if(error)throw error;tell('Şifre yenileme bağlantısı gönderildi. E-postandaki en son bağlantıyı aç.')}catch(e){tell(e.message||'Bağlantı gönderilemedi.')}finally{$('resetButton').disabled=false}});
+ $('savePasswordButton').addEventListener('click',async()=>{if(busy)return;clear();const p=$('newPassword').value,cp=$('confirmPassword').value;if(p.length<8){tell('Şifre en az 8 karakter olmalı.');return}if(p!==cp){tell('Şifreler birbiriyle eşleşmiyor.');return}busy=true;$('savePasswordButton').disabled=true;$('savePasswordButton').textContent='Güncelleniyor…';try{const c=await clientReady;const {data,error}=await c.auth.updateUser({password:p});if(error)throw error;if(!data.user)throw new Error('Şifre güncellendi ancak hesap bilgisi alınamadı.');tell('Şifren başarıyla güncellendi. Giriş sayfasına yönlendiriliyorsun.');setTimeout(()=>location.replace('./home.html'),900)}catch(e){tell(e.message||'Şifre güncellenemedi. Bağlantı süresi dolmuş olabilir; yeniden şifre sıfırlama iste.');busy=false;$('savePasswordButton').disabled=false;$('savePasswordButton').textContent='Şifremi güncelle'}});
+ clientReady.then(async c=>{
+  client=c;
+  c.auth.onAuthStateChange((event,session)=>{
+   if(event==='PASSWORD_RECOVERY'){showRecovery();return}
+   if(recoveryRequested&&session){showRecovery();return}
+   if(event==='SIGNED_IN'&&session&&!recoveryReady)location.replace('./home.html');
   });
-  clientReady.then(async client=>{
-    supabaseClient=client;
-    const {data,error}=await client.auth.getSession();
-    if(!error&&data.session)window.location.replace('./home.html');
-  }).catch(error=>showMessage(error.message||'Giriş servisi başlatılamadı.'));
+  const {data,error}=await c.auth.getSession();
+  if(recoveryRequested){if(data.session)showRecovery();else tell('Şifre yenileme bağlantısı doğrulanamadı veya süresi dolmuş. Giriş ekranından yeniden bağlantı iste.');return}
+  if(!error&&data.session)location.replace('./home.html');
+ }).catch(e=>tell(e.message||'Giriş servisi başlatılamadı.'));
 })();
-</script>
-</body>
-</html>
+</script></body></html>
