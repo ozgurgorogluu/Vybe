@@ -91,7 +91,7 @@ a{color:inherit;text-decoration:none}.shell{width:min(100%,460px)}.logo{display:
     const button=$('resetBtn'); button.disabled=true;
     try{
       client=await clientReady;
-      const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:'https://ozgurgorogluu.github.io/Vybe/app.html'});
+      const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:'https://ozgurgorogluu.github.io/Vybe/app.html?mode=recovery'});
       if(error) throw error;
       tell('Şifre sıfırlama isteği işlendi. E-posta kutunu ve spam klasörünü kontrol et.');
     }catch(error){tell(error.message||'Şifre sıfırlama isteği gönderilemedi.');}
