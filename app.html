@@ -26,7 +26,6 @@ a{color:inherit;text-decoration:none}.shell{width:min(100%,460px)}.logo{display:
 <section class="panel welcome" id="welcomePanel"><div style="font-size:42px">✨</div><h1>VYBE'a hoş geldin!</h1><p id="welcomeText">Hesabınla giriş yaptın.</p><button class="signout" id="signoutBtn" type="button">Çıkış yap</button></section>
 <a class="back" href="./index.html">← Ana sayfaya dön</a>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.90.1/dist/umd/supabase.min.js"></script>
 <script>
 window.vybeMode = 'login';
 window.vybeSetMode = function(next) {
@@ -45,29 +44,37 @@ window.vybeSetMode = function(next) {
 };
 (async () => {
   const $ = id => document.getElementById(id);
+  let client = null;
+  function tell(text){$('message').textContent=text;$('message').classList.add('show')}
+  $('loginTab').addEventListener('click',()=>window.vybeSetMode('login'));
+  $('signupTab').addEventListener('click',()=>window.vybeSetMode('signup'));
+  $('resetBtn').addEventListener('click',async()=>{
+    const email=$('email').value.trim();
+    if(!email){tell('Şifre sıfırlama bağlantısı için önce e-posta adresini yaz.');return}
+    if(!client){tell('Şifre sıfırlama sistemi henüz yüklenmedi. İnternet bağlantını kontrol edip sayfayı yenile.');return}
+    $('message').textContent='';$('message').classList.remove('show');
+    try{const {error}=await client.auth.resetPasswordForEmail(email);if(error)throw error;tell('Şifre sıfırlama isteği işlendi. E-posta kutunu ve spam klasörünü kontrol et.')}
+    catch(err){tell(err.message||'Şifre sıfırlama isteği gönderilemedi.')}
+  });
   function sdkError(){
     $('message').textContent='Kayıt sistemi yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile.';
     $('message').classList.add('show');
   }
   if (!window.supabase) {
-    try {
-      await new Promise((resolve,reject)=>{
-        const s=document.createElement('script');
-        s.src='https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js';
-        s.onload=()=>window.supabase?resolve():reject(new Error('SDK yüklenemedi'));
-        s.onerror=()=>reject(new Error('SDK yüklenemedi'));
-        document.head.appendChild(s);
-      });
-    } catch(e) { sdkError(); return; }
+    const sources=['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.90.1/dist/umd/supabase.min.js','https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js'];
+    let loaded=false;
+    for (const src of sources) {
+      try { await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.onload=()=>window.supabase?resolve():reject(new Error('SDK yüklenemedi'));s.onerror=()=>reject(new Error('SDK yüklenemedi'));document.head.appendChild(s);}); loaded=true; break; }
+      catch(e) {}
+    }
+    if(!loaded){sdkError();return;}
   }
   const SUPABASE_URL = 'https://vbakndamroxsuwdiguxz.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_iRdrWIvpJZIak210A5GMhQ_24W0zDZF';
-  let client;
   try {
     client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   } catch(e) { sdkError(); return; }
   let mode = window.vybeMode || 'login';
-  function tell(text){$('message').textContent=text;$('message').classList.add('show')}
   function clear(){ $('message').textContent='';$('message').classList.remove('show') }
   function setMode(next){
     mode=next;window.vybeSetMode(next);clear();
@@ -81,8 +88,6 @@ window.vybeSetMode = function(next) {
   function showUser(user){
     window.location.replace('./home.html');
   }
-  $('loginTab').addEventListener('click',()=>setMode('login'));
-  $('signupTab').addEventListener('click',()=>setMode('signup'));
   $('authForm').addEventListener('submit',async e=>{
     e.preventDefault();clear();const btn=$('submitBtn');btn.disabled=true;
     const email=$('email').value.trim();const password=$('password').value;
@@ -100,12 +105,6 @@ window.vybeSetMode = function(next) {
       }
     }catch(err){tell(err.message||'İşlem sırasında bir hata oluştu.')}
     finally{btn.disabled=false}
-  });
-  $('resetBtn').addEventListener('click',async()=>{
-    clear();const email=$('email').value.trim();
-    if(!email){tell('Şifre sıfırlama bağlantısı için önce e-posta adresini yaz.');return}
-    try{const {error}=await client.auth.resetPasswordForEmail(email);if(error)throw error;tell('Şifre sıfırlama bağlantısı e-posta adresine gönderildiyse gelen kutunu kontrol et.')}
-    catch(err){tell(err.message||'Şifre sıfırlama isteği gönderilemedi.')}
   });
   $('signoutBtn').addEventListener('click',async()=>{await client.auth.signOut();$('welcomePanel').classList.remove('show');$('authPanel').style.display='block';setMode('login')});
   client.auth.getSession().then(({data})=>{if(data.session)showUser(data.session.user)});
