@@ -34,7 +34,7 @@ window.vybeSetMode = function(next) {
   if (!$('loginTab')) return;
   $('loginTab').classList.toggle('active', next === 'login');
   $('signupTab').classList.toggle('active', next === 'signup');
-  $('nameField').hidden = next !== 'signup';
+  if ($('nameField')) $('nameField').hidden = true;
   $('heading').textContent = next === 'login' ? 'Tekrar hoş geldin 👋' : "VYBE'a katıl ✨";
   $('subtitle').textContent = next === 'login' ? 'VYBE dünyana kaldığın yerden devam et.' : 'Yeni hesabını oluştur, kendi topluluğunu keşfet.';
   $('submitBtn').textContent = next === 'login' ? 'Giriş yap' : 'Ücretsiz hesap oluştur';
@@ -80,7 +80,7 @@ window.addEventListener('DOMContentLoaded',()=>window.vybeSetMode(window.vybeMod
   function setMode(next){
     mode=next;window.vybeSetMode(next);clear();
     $('loginTab').classList.toggle('active',mode==='login');$('signupTab').classList.toggle('active',mode==='signup');
-    $('nameField').hidden=mode!=='signup';
+    if($('nameField'))$('nameField').hidden=true;
     $('heading').textContent=mode==='login'?'Tekrar hoş geldin 👋':'VYBE'a katıl ✨';
     $('subtitle').textContent=mode==='login'?'VYBE dünyana kaldığın yerden devam et.':'Yeni hesabını oluştur, kendi topluluğunu keşfet.';
     $('submitBtn').textContent=mode==='login'?'Giriş yap':'Ücretsiz hesap oluştur';
@@ -94,12 +94,11 @@ window.addEventListener('DOMContentLoaded',()=>window.vybeSetMode(window.vybeMod
     const email=$('email').value.trim();const password=$('password').value;
     try{
       if((window.vybeMode || mode)==='signup'){
-        const displayName=$('displayName').value.trim();
-        if(!displayName){tell('Lütfen görünen adını yaz.');return}
-        const {data,error}=await client.auth.signUp({email,password,options:{data:{display_name:displayName}}});
+        const redirectUrl='https://ozgurgorogluu.github.io/Vybe/app.html';
+        const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:redirectUrl}});
         if(error)throw error;
         if(data.session) showUser(data.user);
-        else tell('Kayıt isteğin alındı. E-posta adresine gelen doğrulama bağlantısını açarak hesabını etkinleştir.');
+        else tell('Doğrulama e-postası '+email+' adresine gönderildi. Gelen kutunu ve spam klasörünü kontrol et. E-postadaki bağlantıya basmadan hesabın etkinleşmez.');
       }else{
         const {data,error}=await client.auth.signInWithPassword({email,password});
         if(error)throw error;showUser(data.user);
