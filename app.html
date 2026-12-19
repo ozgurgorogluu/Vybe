@@ -27,87 +27,90 @@ a{color:inherit;text-decoration:none}.shell{width:min(100%,460px)}.logo{display:
 <a class="back" href="./index.html">← Ana sayfaya dön</a>
 </main>
 <script>
-window.vybeMode = new URLSearchParams(window.location.search).get('mode') === 'signup' ? 'signup' : 'login';
-window.vybeSetMode = function(next) {
-  window.vybeMode = next;
+(() => {
   const $ = id => document.getElementById(id);
-  if (!$('loginTab')) return;
-  $('loginTab').classList.toggle('active', next === 'login');
-  $('signupTab').classList.toggle('active', next === 'signup');
-  if ($('nameField')) $('nameField').hidden = true;
-  $('heading').textContent = next === 'login' ? 'Tekrar hoş geldin 👋' : "VYBE'a katıl ✨";
-  $('subtitle').textContent = next === 'login' ? 'VYBE dünyana kaldığın yerden devam et.' : 'Yeni hesabını oluştur, kendi topluluğunu keşfet.';
-  $('submitBtn').textContent = next === 'login' ? 'Giriş yap' : 'Ücretsiz hesap oluştur';
-  $('password').autocomplete = next === 'login' ? 'current-password' : 'new-password';
-  $('message').textContent = '';
-  $('message').classList.remove('show');
-};
-window.addEventListener('DOMContentLoaded',()=>window.vybeSetMode(window.vybeMode));
-(async () => {
-  const $ = id => document.getElementById(id);
-  let client = null;
-  function tell(text){$('message').textContent=text;$('message').classList.add('show')}
-  $('loginTab').addEventListener('click',()=>window.vybeSetMode('login'));
-  $('signupTab').addEventListener('click',()=>window.vybeSetMode('signup'));
-  $('resetBtn').addEventListener('click',async()=>{
-    const email=$('email').value.trim();
-    if(!email){tell('Şifre sıfırlama bağlantısı için önce e-posta adresini yaz.');return}
-    if(!client){tell('Şifre sıfırlama sistemi henüz yüklenmedi. İnternet bağlantını kontrol edip sayfayı yenile.');return}
-    $('message').textContent='';$('message').classList.remove('show');
-    try{const {error}=await client.auth.resetPasswordForEmail(email);if(error)throw error;tell('Şifre sıfırlama isteği işlendi. E-posta kutunu ve spam klasörünü kontrol et.')}
-    catch(err){tell(err.message||'Şifre sıfırlama isteği gönderilemedi.')}
-  });
-  function sdkError(){
-    $('message').textContent='Kayıt sistemi yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile.';
-    $('message').classList.add('show');
+  const isSignup = location.pathname.endsWith('/signup.html') || new URLSearchParams(location.search).get('mode') === 'signup';
+  let client = null, redirecting = false;
+  function tell(message) { const box=$('message'); box.textContent=message; box.classList.add('show'); }
+  function clearMessage() { $('message').textContent=''; $('message').classList.remove('show'); }
+  function showUser() { if (redirecting) return; redirecting=true; location.replace('./home.html'); }
+  function setMode(signup) {
+    $('loginTab').classList.toggle('active',!signup);
+    $('signupTab').classList.toggle('active',signup);
+    if ($('nameField')) $('nameField').hidden=true;
+    $('heading').textContent=signup ? "VYBE'a katıl ✨" : 'Tekrar hoş geldin 👋';
+    $('subtitle').textContent=signup ? 'Yeni hesabını oluştur, kendi topluluğunu keşfet.' : 'VYBE dünyana kaldığın yerden devam et.';
+    $('submitBtn').textContent=signup ? 'Ücretsiz hesap oluştur' : 'Giriş yap';
+    $('password').autocomplete=signup ? 'new-password' : 'current-password';
   }
-  if (!window.supabase) {
-    const sources=['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.90.1/dist/umd/supabase.min.js','https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js'];
-    let loaded=false;
-    for (const src of sources) {
-      try { await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.onload=()=>window.supabase?resolve():reject(new Error('SDK yüklenemedi'));s.onerror=()=>reject(new Error('SDK yüklenemedi'));document.head.appendChild(s);}); loaded=true; break; }
-      catch(e) {}
-    }
-    if(!loaded){sdkError();return;}
-  }
-  const SUPABASE_URL = 'https://vbakndamroxsuwdiguxz.supabase.co';
-  const SUPABASE_KEY = 'sb_publishable_iRdrWIvpJZIak210A5GMhQ_24W0zDZF';
-  try {
-    client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-  } catch(e) { sdkError(); return; }
-  let mode = window.vybeMode || 'login';
-  function clear(){ $('message').textContent='';$('message').classList.remove('show') }
-  function setMode(next){
-    mode=next;window.vybeSetMode(next);clear();
-    $('loginTab').classList.toggle('active',mode==='login');$('signupTab').classList.toggle('active',mode==='signup');
-    if($('nameField'))$('nameField').hidden=true;
-    $('heading').textContent=mode==='login'?'Tekrar hoş geldin 👋':'VYBE'a katıl ✨';
-    $('subtitle').textContent=mode==='login'?'VYBE dünyana kaldığın yerden devam et.':'Yeni hesabını oluştur, kendi topluluğunu keşfet.';
-    $('submitBtn').textContent=mode==='login'?'Giriş yap':'Ücretsiz hesap oluştur';
-    $('password').autocomplete=mode==='login'?'current-password':'new-password';
-  }
-  function showUser(user){
-    window.location.replace('./home.html');
-  }
-  $('authForm').addEventListener('submit',async e=>{
-    e.preventDefault();clear();const btn=$('submitBtn');btn.disabled=true;
-    const email=$('email').value.trim();const password=$('password').value;
-    try{
-      if((window.vybeMode || mode)==='signup'){
-        const redirectUrl='https://ozgurgorogluu.github.io/Vybe/app.html';
-        const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:redirectUrl}});
-        if(error)throw error;
-        if(data.session) showUser(data.user);
-        else tell('Doğrulama e-postası '+email+' adresine gönderildi. Gelen kutunu ve spam klasörünü kontrol et. E-postadaki bağlantıya basmadan hesabın etkinleşmez.');
-      }else{
-        const {data,error}=await client.auth.signInWithPassword({email,password});
-        if(error)throw error;showUser(data.user);
+  setMode(isSignup);
+  // Bind immediately, before the external SDK finishes loading.
+  const clientReady=(async()=>{
+    if(!window.supabase){
+      const sources=['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.90.1/dist/umd/supabase.min.js','https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js'];
+      let loaded=false;
+      for(const src of sources){
+        try{
+          await new Promise((resolve,reject)=>{
+            const tag=document.createElement('script'); tag.src=src;
+            tag.onload=()=>window.supabase?resolve():reject(new Error('SDK yüklenemedi'));
+            tag.onerror=()=>reject(new Error('SDK indirilemedi'));
+            document.head.appendChild(tag);
+          });
+          loaded=true; break;
+        }catch(_){}
       }
-    }catch(err){tell(err.message||'İşlem sırasında bir hata oluştu.')}
-    finally{btn.disabled=false}
+      if(!loaded) throw new Error('Kayıt sistemi yüklenemedi. İnternet bağlantını kontrol et.');
+    }
+    return window.supabase.createClient('https://vbakndamroxsuwdiguxz.supabase.co','sb_publishable_iRdrWIvpJZIak210A5GMhQ_24W0zDZF',{
+      auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
+    });
+  })();
+  $('authForm').addEventListener('submit',async event=>{
+    event.preventDefault(); event.stopPropagation(); clearMessage();
+    const button=$('submitBtn'), originalText=button.textContent;
+    button.disabled=true; button.textContent='Lütfen bekle…';
+    try{
+      client=await clientReady;
+      const email=$('email').value.trim(), password=$('password').value;
+      if(isSignup){
+        const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:'https://ozgurgorogluu.github.io/Vybe/app.html'}});
+        if(error) throw error;
+        if(data.session) showUser();
+        else tell('Doğrulama e-postası '+email+' adresine gönderildi. Gelen kutunu ve spam klasörünü kontrol et. E-postadaki bağlantıya tıklamadan hesabın etkinleşmez.');
+      }else{
+        const {error}=await client.auth.signInWithPassword({email,password});
+        if(error) throw error;
+        showUser();
+      }
+    }catch(error){tell(error.message||'İşlem tamamlanamadı. Lütfen tekrar dene.');}
+    finally{button.disabled=false;button.textContent=originalText;}
   });
-  $('signoutBtn').addEventListener('click',async()=>{await client.auth.signOut();$('welcomePanel').classList.remove('show');$('authPanel').style.display='block';setMode('login')});
-  client.auth.getSession().then(({data})=>{if(data.session)showUser(data.session.user)});
-  client.auth.onAuthStateChange((_event,session)=>{if(session)showUser(session.user)});
+  $('resetBtn').addEventListener('click',async()=>{
+    clearMessage(); const email=$('email').value.trim();
+    if(!email){tell('Şifre sıfırlama bağlantısı için önce e-posta adresini yaz.');return;}
+    const button=$('resetBtn'); button.disabled=true;
+    try{
+      client=await clientReady;
+      const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:'https://ozgurgorogluu.github.io/Vybe/app.html'});
+      if(error) throw error;
+      tell('Şifre sıfırlama isteği işlendi. E-posta kutunu ve spam klasörünü kontrol et.');
+    }catch(error){tell(error.message||'Şifre sıfırlama isteği gönderilemedi.');}
+    finally{button.disabled=false;}
+  });
+  $('signoutBtn').addEventListener('click',async()=>{
+    try{client=client||await clientReady; await client.auth.signOut(); $('welcomePanel').classList.remove('show'); $('authPanel').style.display='block'; setMode(false);}
+    catch(error){tell(error.message||'Çıkış yapılamadı.');}
+  });
+  clientReady.then(async ready=>{
+    client=ready;
+    const {data,error}=await client.auth.getSession();
+    if(error){tell('Oturum kontrol edilemedi: '+error.message);return;}
+    if(data.session) showUser();
+    client.auth.onAuthStateChange((event,session)=>{
+      if(session && ['SIGNED_IN','TOKEN_REFRESHED','PASSWORD_RECOVERY'].includes(event)) showUser();
+    });
+  }).catch(error=>tell(error.message||'Kayıt sistemi başlatılamadı.'));
 })();
-</script></body></html>
+</script>
+</body></html>
