@@ -12,7 +12,7 @@ a{color:inherit;text-decoration:none}.shell{width:min(100%,460px)}.logo{display:
 <body><main class="shell">
 <a class="logo" href="./index.html">VYBE</a><div class="tag">CONNECT TO YOUR VIBE</div>
 <section class="panel" id="authPanel">
-<div class="tabs"><button class="tab active" id="loginTab" type="button">Giriş yap</button><button class="tab" id="signupTab" type="button">Hesap oluştur</button></div>
+<div class="tabs"><button class="tab active" id="loginTab" type="button" onclick="window.vybeSetMode('login')">Giriş yap</button><button class="tab" id="signupTab" type="button" onclick="window.vybeSetMode('signup')">Hesap oluştur</button></div>
 <h1 id="heading">Tekrar hoş geldin 👋</h1><p class="sub" id="subtitle">VYBE dünyana kaldığın yerden devam et.</p>
 <form id="authForm">
 <label class="field" id="nameField" hidden><span>Görünen ad</span><input id="displayName" autocomplete="nickname" maxlength="40" placeholder="Nasıl hitap edelim?"></label>
@@ -28,6 +28,21 @@ a{color:inherit;text-decoration:none}.shell{width:min(100%,460px)}.logo{display:
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.90.1/dist/umd/supabase.min.js"></script>
 <script>
+window.vybeMode = 'login';
+window.vybeSetMode = function(next) {
+  window.vybeMode = next;
+  const $ = id => document.getElementById(id);
+  if (!$('loginTab')) return;
+  $('loginTab').classList.toggle('active', next === 'login');
+  $('signupTab').classList.toggle('active', next === 'signup');
+  $('nameField').hidden = next !== 'signup';
+  $('heading').textContent = next === 'login' ? 'Tekrar hoş geldin 👋' : "VYBE'a katıl ✨";
+  $('subtitle').textContent = next === 'login' ? 'VYBE dünyana kaldığın yerden devam et.' : 'Yeni hesabını oluştur, kendi topluluğunu keşfet.';
+  $('submitBtn').textContent = next === 'login' ? 'Giriş yap' : 'Ücretsiz hesap oluştur';
+  $('password').autocomplete = next === 'login' ? 'current-password' : 'new-password';
+  $('message').textContent = '';
+  $('message').classList.remove('show');
+};
 (async () => {
   const $ = id => document.getElementById(id);
   function sdkError(){
@@ -51,11 +66,11 @@ a{color:inherit;text-decoration:none}.shell{width:min(100%,460px)}.logo{display:
   try {
     client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   } catch(e) { sdkError(); return; }
-  let mode = 'login';
+  let mode = window.vybeMode || 'login';
   function tell(text){$('message').textContent=text;$('message').classList.add('show')}
   function clear(){ $('message').textContent='';$('message').classList.remove('show') }
   function setMode(next){
-    mode=next;clear();
+    mode=next;window.vybeSetMode(next);clear();
     $('loginTab').classList.toggle('active',mode==='login');$('signupTab').classList.toggle('active',mode==='signup');
     $('nameField').hidden=mode!=='signup';
     $('heading').textContent=mode==='login'?'Tekrar hoş geldin 👋':'VYBE'a katıl ✨';
@@ -72,7 +87,7 @@ a{color:inherit;text-decoration:none}.shell{width:min(100%,460px)}.logo{display:
     e.preventDefault();clear();const btn=$('submitBtn');btn.disabled=true;
     const email=$('email').value.trim();const password=$('password').value;
     try{
-      if(mode==='signup'){
+      if((window.vybeMode || mode)==='signup'){
         const displayName=$('displayName').value.trim();
         if(!displayName){tell('Lütfen görünen adını yaz.');return}
         const {data,error}=await client.auth.signUp({email,password,options:{data:{display_name:displayName}}});
