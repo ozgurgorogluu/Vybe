@@ -52,18 +52,18 @@ async function loadConversations(){
  const {data:mine,error}=await sb.from('conversation_members').select('conversation_id').eq('user_id',user.id);
  const box=$('conversationList');if(error){box.textContent='Sohbetler yüklenemedi: '+error.message;return}
  const ids=(mine||[]).map(x=>x.conversation_id);if(!ids.length){box.innerHTML='<div class="empty">Henüz sohbetin yok. Arkadaşlar bölümünden Mesaj düğmesine bas.</div>';return}
- const {data:members,error:me}=await sb.from('conversation_members').select('conversation_id,user_id').in('conversation_id',ids).neq('user_id',user.id);
- if(me){box.textContent='Sohbet üyeleri yüklenemedi: '+me.message;return}
- const peers=[...new Set((members||[]).map(x=>x.user_id))];const {data:ps}=peers.length?await sb.from('profiles').select('id,display_name,username').in('id',peers):{data:[]};
- const mp=Object.fromEntries((ps||[]).map(p=>[p.id,p]));const convs=[...new Set((members||[]).map(x=>x.conversation_id))];
- box.innerHTML=convs.length?convs.map(id=>{const peer=(members||[]).find(x=>x.conversation_id===id);const p=mp[peer?.user_id]||{};return '<div class="chat-person" data-open-chat="'+id+'" data-peer="'+(peer?.user_id||'')+'"><div class="avatar">'+esc(initials(p.display_name))+'</div><div class="info"><b>'+esc(p.display_name||'VYBE üyesi')+'</b><small>@'+esc(p.username||'vybe')+'</small></div></div>'}).join(''):'<div class="empty">Sohbet listen boş.</div>';
+ const {data:convs,error:ce}=await sb.from('conversations').select('id,created_by,direct_peer_id').in('id',ids);
+ if(ce){box.textContent='Sohbetler yüklenemedi: '+ce.message;return}
+ const peerFor=cv=>cv.created_by===user.id?cv.direct_peer_id:cv.created_by;const peers=[...new Set((convs||[]).map(peerFor).filter(Boolean))];const {data:ps}=peers.length?await sb.from('profiles').select('id,display_name,username').in('id',peers):{data:[]};
+ const mp=Object.fromEntries((ps||[]).map(p=>[p.id,p]));
+ box.innerHTML=convs?.length?convs.map(cv=>{const peer=peerFor(cv);const p=mp[peer]||{};return '<div class="chat-person" data-open-chat="'+cv.id+'" data-peer="'+(peer||'')+'"><div class="avatar">'+esc(initials(p.display_name))+'</div><div class="info"><b>'+esc(p.display_name||'VYBE üyesi')+'</b><small>@'+esc(p.username||'vybe')+'</small></div></div>'}).join(''):'<div class="empty">Sohbet listen boş.</div>';
 }
 async function startChat(peerId){
  const {data:mine}=await sb.from('conversation_members').select('conversation_id').eq('user_id',user.id);const ids=(mine||[]).map(x=>x.conversation_id);
- if(ids.length){const {data:found}=await sb.from('conversation_members').select('conversation_id').in('conversation_id',ids).eq('user_id',peerId);if(found?.length){nav('chat');await loadConversations();openChat(found[0].conversation_id,peerId);return}}
+ if(ids.length){const {data:found}=await sb.from('conversations').select('id,created_by,direct_peer_id').in('id',ids);const match=(found||[]).find(x=>(x.created_by===user.id?x.direct_peer_id:x.created_by)===peerId);if(match){nav('chat');await loadConversations();openChat(match.id,peerId);return}}
  const {data:fr}=await sb.from('friendships').select('id').eq('status','accepted').or('and(requester_id.eq.'+user.id+',addressee_id.eq.'+peerId+'),and(requester_id.eq.'+peerId+',addressee_id.eq.'+user.id+')').maybeSingle();
  if(!fr){toast('Mesajlaşmak için önce arkadaş olmalısınız.');return}
- const {data:cv,error}=await sb.from('conversations').insert({kind:'direct',created_by:user.id}).select('id').single();if(error){toast('Sohbet açılamadı: '+error.message);return}
+ const {data:cv,error}=await sb.from('conversations').insert({kind:'direct',created_by:user.id,direct_peer_id:peerId}).select('id').single();if(error){toast('Sohbet açılamadı: '+error.message);return}
  let m=await sb.from('conversation_members').insert({conversation_id:cv.id,user_id:user.id,role:'owner'});if(m.error){toast(m.error.message);return}
  m=await sb.from('conversation_members').insert({conversation_id:cv.id,user_id:peerId,role:'member'});if(m.error){toast(m.error.message);return}
  nav('chat');await loadConversations();openChat(cv.id,peerId);
