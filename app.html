@@ -46,8 +46,7 @@ a{color:inherit;text-decoration:none}.shell{width:min(100%,460px)}.logo{display:
     $('password').autocomplete=mode==='login'?'current-password':'new-password';
   }
   function showUser(user){
-    $('authPanel').style.display='none';$('welcomePanel').classList.add('show');
-    $('welcomeText').textContent=(user.email||'Hesabın')+' ile giriş yaptın. VYBE uygulama alanı hazırlanıyor.';
+    window.location.replace('./home.html');
   }
   $('loginTab').addEventListener('click',()=>setMode('login'));
   $('signupTab').addEventListener('click',()=>setMode('signup'));
