@@ -152,12 +152,16 @@ async function loadConversations(){
  if(me){box.textContent='Mesaj önizlemeleri yüklenemedi: '+me.message;return}
  const peerFor=cv=>cv.created_by===user.id?cv.direct_peer_id:cv.created_by;
  const peers=[...new Set((convs||[]).map(peerFor).filter(Boolean))];
+ const {data:myBlocks}=peers.length?await sb.from('user_blocks').select('blocked_id').eq('blocker_id',user.id).in('blocked_id',peers):{data:[]};
+ const blockedPeers=new Set((myBlocks||[]).map(b=>b.blocked_id));
+ const visibleConvs=(convs||[]).filter(cv=>!blockedPeers.has(peerFor(cv)));
+ const visibleIds=new Set(visibleConvs.map(cv=>cv.id));
  const {data:ps}=peers.length?await sb.from('profiles').select('id,display_name,username').in('id',peers):{data:[]};
  const mp=Object.fromEntries((ps||[]).map(p=>[p.id,p]));
  const memberMap=Object.fromEntries((mine||[]).map(m=>[m.conversation_id,m.last_read_at]));
  const latest={},unread={};
- (msgs||[]).forEach(m=>{if(!latest[m.conversation_id])latest[m.conversation_id]=m;if(m.sender_id!==user.id&&(!memberMap[m.conversation_id]||new Date(m.created_at)>new Date(memberMap[m.conversation_id])))unread[m.conversation_id]=(unread[m.conversation_id]||0)+1});
- const ordered=[...(convs||[])].sort((a,b)=>new Date(latest[b.id]?.created_at||0)-new Date(latest[a.id]?.created_at||0));
+ (msgs||[]).forEach(m=>{if(!visibleIds.has(m.conversation_id))return;if(!latest[m.conversation_id])latest[m.conversation_id]=m;if(m.sender_id!==user.id&&(!memberMap[m.conversation_id]||new Date(m.created_at)>new Date(memberMap[m.conversation_id])))unread[m.conversation_id]=(unread[m.conversation_id]||0)+1});
+ const ordered=[...visibleConvs].sort((a,b)=>new Date(latest[b.id]?.created_at||0)-new Date(latest[a.id]?.created_at||0));
  box.innerHTML=ordered.length?ordered.map(cv=>{const peer=peerFor(cv);const p=mp[peer]||{};const last=latest[cv.id];const preview=last?(last.sender_id===user.id?'Sen: ':'')+(last.body||'Medya mesajı'):'Henüz mesaj yok';const count=unread[cv.id]||0;return '<div class="chat-person" data-open-chat="'+cv.id+'" data-peer="'+(peer||'')+'"><div class="avatar">'+esc(initials(p.display_name))+'</div><div class="info"><b>'+esc(p.display_name||'VYBE üyesi')+'</b><small>@'+esc(p.username||'vybe')+'</small><small class="chat-preview">'+esc(preview)+'</small></div>'+(count?'<span class="chat-unread">'+(count>99?'99+':count)+'</span>':'')+'</div>'}).join(''):'<div class="empty">Sohbet listen boş.</div>';
 }
 async function startChat(peerId){
