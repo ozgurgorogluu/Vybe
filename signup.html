@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090b14"><title>VYBE — Giriş / Kayıt</title>
+<style>
+:root{color-scheme:dark;--bg:#090b14;--panel:#13192a;--line:#29314a;--muted:#aab2c7;--pink:#ff559f;--violet:#8b6cff;--cyan:#59dbe8}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 80% 10%,#34204d 0,transparent 35%),radial-gradient(ellipse at 5% 90%,#153b4a 0,transparent 35%),var(--bg);color:#fff;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;display:grid;place-items:center;padding:22px}
+a{color:inherit;text-decoration:none}.shell{width:min(100%,460px)}.logo{display:block;text-align:center;font-size:34px;font-weight:950;letter-spacing:4px;background:linear-gradient(90deg,var(--pink),var(--violet),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:8px}.tag{text-align:center;color:var(--muted);font-size:12px;letter-spacing:2px;margin-bottom:25px}.panel{background:#121727eF;border:1px solid #ffffff20;border-radius:26px;padding:26px;box-shadow:0 25px 80px #0008}.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#0b1020;padding:5px;border-radius:13px;margin-bottom:22px}.tab{display:block;text-align:center;text-decoration:none;border:0;background:transparent;color:var(--muted);padding:12px;border-radius:10px;font-weight:750;cursor:pointer}.tab.active{background:linear-gradient(100deg,var(--pink),var(--violet));color:#fff}h1{font-size:25px;margin:0 0 7px}.sub{color:var(--muted);font-size:14px;line-height:1.55;margin:0 0 22px}.field{display:block;margin:14px 0}#nameField[hidden]{display:none!important}.field span{display:block;font-size:12px;color:#c5cadd;margin:0 0 8px}.field input{width:100%;padding:15px 14px;border:1px solid var(--line);border-radius:13px;background:#0a0f1d;color:white;font:inherit;outline:none}.field input:focus{border-color:var(--violet);box-shadow:0 0 0 3px #8b6cff25}.submit{width:100%;border:0;border-radius:13px;padding:15px;font-size:15px;font-weight:850;color:white;background:linear-gradient(100deg,var(--pink),var(--violet));margin-top:8px}.submit:disabled{opacity:.55}.minor{display:flex;justify-content:space-between;align-items:center;margin-top:16px;font-size:12px;color:var(--muted)}.link{color:#c8baff;background:none;border:0;padding:0;font:inherit}.message{display:none;margin:16px 0 0;padding:12px;border-radius:12px;font-size:13px;line-height:1.5;background:#20283c;color:#dce4ff}.message.show{display:block}.back{display:block;text-align:center;color:var(--muted);font-size:13px;margin:20px}.welcome{display:none;text-align:center}.welcome.show{display:block}.welcome p{color:var(--muted);line-height:1.6}.signout{margin-top:20px;background:#242b40;border:1px solid var(--line);color:white;border-radius:12px;padding:12px 18px;font-weight:700}
+</style>
+</head>
+<body><main class="shell">
+<a class="logo" href="./index.html">VYBE</a><div class="tag">CONNECT TO YOUR VIBE</div>
+<section class="panel" id="authPanel">
+<div class="tabs"><a class="tab" id="loginTab" href="./app.html">Giriş yap</a><a class="tab active" id="signupTab" href="./signup.html">Hesap oluştur</a></div>
+<h1 id="heading">Tekrar hoş geldin 👋</h1><p class="sub" id="subtitle">VYBE dünyana kaldığın yerden devam et.</p>
+<form id="authForm">
+<label class="field" id="nameField" hidden><span>Görünen ad</span><input id="displayName" autocomplete="nickname" maxlength="40" placeholder="Nasıl hitap edelim?"></label>
+<label class="field"><span>E-posta</span><input id="email" type="email" autocomplete="email" required placeholder="ornek@mail.com"></label>
+<label class="field"><span>Şifre</span><input id="password" type="password" autocomplete="current-password" minlength="8" required placeholder="En az 8 karakter"></label>
+<button class="submit" id="submitBtn" type="submit">Giriş yap</button>
+</form>
+<div class="minor"><span>Şifreni mi unuttun?</span><button class="link" id="resetBtn" type="button">Şifre sıfırla</button></div>
+<div class="message" id="message" role="status" aria-live="polite"></div>
+</section>
+<section class="panel welcome" id="welcomePanel"><div style="font-size:42px">✨</div><h1>VYBE'a hoş geldin!</h1><p id="welcomeText">Hesabınla giriş yaptın.</p><button class="signout" id="signoutBtn" type="button">Çıkış yap</button></section>
+<a class="back" href="./index.html">← Ana sayfaya dön</a>
+</main>
+<script>
+window.vybeMode = 'signup';
+window.vybeSetMode = function(next) {
+  window.vybeMode = next;
+  const $ = id => document.getElementById(id);
+  if (!$('loginTab')) return;
+  $('loginTab').classList.toggle('active', next === 'login');
+  $('signupTab').classList.toggle('active', next === 'signup');
+  $('nameField').hidden = next !== 'signup';
+  $('heading').textContent = next === 'login' ? 'Tekrar hoş geldin 👋' : "VYBE'a katıl ✨";
+  $('subtitle').textContent = next === 'login' ? 'VYBE dünyana kaldığın yerden devam et.' : 'Yeni hesabını oluştur, kendi topluluğunu keşfet.';
+  $('submitBtn').textContent = next === 'login' ? 'Giriş yap' : 'Ücretsiz hesap oluştur';
+  $('password').autocomplete = next === 'login' ? 'current-password' : 'new-password';
+  $('message').textContent = '';
+  $('message').classList.remove('show');
+};
+window.addEventListener('DOMContentLoaded',()=>window.vybeSetMode(window.vybeMode));
+(async () => {
+  const $ = id => document.getElementById(id);
+  let client = null;
+  function tell(text){$('message').textContent=text;$('message').classList.add('show')}
+  $('loginTab').addEventListener('click',()=>window.vybeSetMode('login'));
+  $('signupTab').addEventListener('click',()=>window.vybeSetMode('signup'));
+  $('resetBtn').addEventListener('click',async()=>{
+    const email=$('email').value.trim();
+    if(!email){tell('Şifre sıfırlama bağlantısı için önce e-posta adresini yaz.');return}
+    if(!client){tell('Şifre sıfırlama sistemi henüz yüklenmedi. İnternet bağlantını kontrol edip sayfayı yenile.');return}
+    $('message').textContent='';$('message').classList.remove('show');
+    try{const {error}=await client.auth.resetPasswordForEmail(email);if(error)throw error;tell('Şifre sıfırlama isteği işlendi. E-posta kutunu ve spam klasörünü kontrol et.')}
+    catch(err){tell(err.message||'Şifre sıfırlama isteği gönderilemedi.')}
+  });
+  function sdkError(){
+    $('message').textContent='Kayıt sistemi yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile.';
+    $('message').classList.add('show');
+  }
+  if (!window.supabase) {
+    const sources=['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.90.1/dist/umd/supabase.min.js','https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js'];
+    let loaded=false;
+    for (const src of sources) {
+      try { await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.onload=()=>window.supabase?resolve():reject(new Error('SDK yüklenemedi'));s.onerror=()=>reject(new Error('SDK yüklenemedi'));document.head.appendChild(s);}); loaded=true; break; }
+      catch(e) {}
+    }
+    if(!loaded){sdkError();return;}
+  }
+  const SUPABASE_URL = 'https://vbakndamroxsuwdiguxz.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_iRdrWIvpJZIak210A5GMhQ_24W0zDZF';
+  try {
+    client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  } catch(e) { sdkError(); return; }
+  let mode = window.vybeMode || 'login';
+  function clear(){ $('message').textContent='';$('message').classList.remove('show') }
+  function setMode(next){
+    mode=next;window.vybeSetMode(next);clear();
+    $('loginTab').classList.toggle('active',mode==='login');$('signupTab').classList.toggle('active',mode==='signup');
+    $('nameField').hidden=mode!=='signup';
+    $('heading').textContent=mode==='login'?'Tekrar hoş geldin 👋':'VYBE'a katıl ✨';
+    $('subtitle').textContent=mode==='login'?'VYBE dünyana kaldığın yerden devam et.':'Yeni hesabını oluştur, kendi topluluğunu keşfet.';
+    $('submitBtn').textContent=mode==='login'?'Giriş yap':'Ücretsiz hesap oluştur';
+    $('password').autocomplete=mode==='login'?'current-password':'new-password';
+  }
+  function showUser(user){
+    window.location.replace('./home.html');
+  }
+  $('authForm').addEventListener('submit',async e=>{
+    e.preventDefault();clear();const btn=$('submitBtn');btn.disabled=true;
+    const email=$('email').value.trim();const password=$('password').value;
+    try{
+      if((window.vybeMode || mode)==='signup'){
+        const displayName=$('displayName').value.trim();
+        if(!displayName){tell('Lütfen görünen adını yaz.');return}
+        const {data,error}=await client.auth.signUp({email,password,options:{data:{display_name:displayName}}});
+        if(error)throw error;
+        if(data.session) showUser(data.user);
+        else tell('Kayıt isteğin alındı. E-posta adresine gelen doğrulama bağlantısını açarak hesabını etkinleştir.');
+      }else{
+        const {data,error}=await client.auth.signInWithPassword({email,password});
+        if(error)throw error;showUser(data.user);
+      }
+    }catch(err){tell(err.message||'İşlem sırasında bir hata oluştu.')}
+    finally{btn.disabled=false}
+  });
+  $('signoutBtn').addEventListener('click',async()=>{await client.auth.signOut();$('welcomePanel').classList.remove('show');$('authPanel').style.display='block';setMode('login')});
+  client.auth.getSession().then(({data})=>{if(data.session)showUser(data.session.user)});
+  client.auth.onAuthStateChange((_event,session)=>{if(session)showUser(session.user)});
+})();
+</script></body></html>
