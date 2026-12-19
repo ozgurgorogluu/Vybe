@@ -136,14 +136,10 @@ async function loadConversations(){
  box.innerHTML=convs?.length?convs.map(cv=>{const peer=peerFor(cv);const p=mp[peer]||{};return '<div class="chat-person" data-open-chat="'+cv.id+'" data-peer="'+(peer||'')+'"><div class="avatar">'+esc(initials(p.display_name))+'</div><div class="info"><b>'+esc(p.display_name||'VYBE üyesi')+'</b><small>@'+esc(p.username||'vybe')+'</small></div></div>'}).join(''):'<div class="empty">Sohbet listen boş.</div>';
 }
 async function startChat(peerId){
- const {data:mine}=await sb.from('conversation_members').select('conversation_id').eq('user_id',user.id);const ids=(mine||[]).map(x=>x.conversation_id);
- if(ids.length){const {data:found}=await sb.from('conversations').select('id,created_by,direct_peer_id').in('id',ids);const match=(found||[]).find(x=>(x.created_by===user.id?x.direct_peer_id:x.created_by)===peerId);if(match){nav('chat');await loadConversations();openChat(match.id,peerId);return}}
- const {data:fr}=await sb.from('friendships').select('id').eq('status','accepted').or('and(requester_id.eq.'+user.id+',addressee_id.eq.'+peerId+'),and(requester_id.eq.'+peerId+',addressee_id.eq.'+user.id+')').maybeSingle();
- if(!fr){toast('Mesajlaşmak için önce arkadaş olmalısınız.');return}
- const {data:cv,error}=await sb.from('conversations').insert({kind:'direct',created_by:user.id,direct_peer_id:peerId}).select('id').single();if(error){toast('Sohbet açılamadı: '+error.message);return}
- let m=await sb.from('conversation_members').insert({conversation_id:cv.id,user_id:user.id,role:'owner'});if(m.error){toast(m.error.message);return}
- m=await sb.from('conversation_members').insert({conversation_id:cv.id,user_id:peerId,role:'member'});if(m.error){toast(m.error.message);return}
- nav('chat');await loadConversations();openChat(cv.id,peerId);
+ const {data:conversationId,error}=await sb.rpc('start_direct_conversation',{p_peer_id:peerId});
+ if(error){toast('Sohbet açılamadı: '+error.message);return}
+ if(!conversationId){toast('Sohbet oluşturulamadı.');return}
+ nav('chat');await loadConversations();openChat(conversationId,peerId);
 }
 async function openChat(id,peerId){
  activeConversationId=id;if(activeChatChannel)sb.removeChannel(activeChatChannel);
