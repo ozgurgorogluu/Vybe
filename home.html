@@ -158,10 +158,11 @@ async function startChat(peerId){
  if(!conversationId){toast('Sohbet oluşturulamadı.');return}
  nav('chat');await loadConversations();openChat(conversationId,peerId);
 }
+async function markConversationRead(id){const now=new Date().toISOString();const {error}=await sb.from('conversation_members').update({last_read_at:now}).eq('conversation_id',id).eq('user_id',user.id);if(error){console.warn('Okundu bilgisi güncellenemedi:',error.message);return}await sb.from('notifications').update({is_read:true}).eq('user_id',user.id).eq('type','new_message').eq('entity_type','conversation').eq('entity_id',id).eq('is_read',false);await loadNotifications()}
 async function openChat(id,peerId){
  activeConversationId=id;if(activeChatChannel)sb.removeChannel(activeChatChannel);
- const {data:p}=await sb.from('profiles').select('display_name').eq('id',peerId).maybeSingle();$('chatHead').textContent=p?.display_name||'VYBE üyesi';$('chatInput').disabled=false;$('chatSend').disabled=false;await loadMessages();
- activeChatChannel=sb.channel('vybe-chat-'+id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'conversation_id=eq.'+id},payload=>{if(payload.new.sender_id!==user.id)loadMessages()}).subscribe();
+ const {data:p}=await sb.from('profiles').select('display_name').eq('id',peerId).maybeSingle();$('chatHead').textContent=p?.display_name||'VYBE üyesi';$('chatInput').disabled=false;$('chatSend').disabled=false;await loadMessages();await markConversationRead(id);
+ activeChatChannel=sb.channel('vybe-chat-'+id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'conversation_id=eq.'+id},async payload=>{if(payload.new.sender_id!==user.id){await loadMessages();await markConversationRead(id)}}).subscribe();
 }
 async function loadMessages(){
  if(!activeConversationId)return;const {data,error}=await sb.from('messages').select('id,sender_id,body,created_at').eq('conversation_id',activeConversationId).is('deleted_at',null).order('created_at',{ascending:true}).limit(100);
