@@ -39,20 +39,16 @@ async function loadRooms(){
  if(!rooms?.length){box.innerHTML='<div class="empty">Şu anda canlı oda yok. İlk odayı sen oluşturabilirsin.</div>';return}
  const hostIds=[...new Set(rooms.map(r=>r.host_id).filter(Boolean))];
  const roomIds=rooms.map(r=>r.id);
- const [{data:hosts,error:hostError},{data:members,error:memberError}]=await Promise.all([
-  hostIds.length?sb.from('profiles').select('id,display_name,username,avatar_url').in('id',hostIds):Promise.resolve({data:[],error:null}),
-  sb.from('audio_room_members').select('room_id,user_id').in('room_id',roomIds)
- ]);
+ const {data:hosts,error:hostError}=hostIds.length
+  ?await sb.from('profiles').select('id,display_name,username,avatar_url').in('id',hostIds)
+  :{data:[],error:null};
  if(hostError){box.innerHTML='<div class="empty">Oda sahipleri yüklenemedi: '+esc(hostError.message)+'</div>';return}
- if(memberError){box.innerHTML='<div class="empty">Katılımcılar yüklenemedi: '+esc(memberError.message)+'</div>';return}
  const hostMap=Object.fromEntries((hosts||[]).map(p=>[p.id,p]));
- const counts=(members||[]).reduce((acc,m)=>(acc[m.room_id]=(acc[m.room_id]||0)+1,acc),{});
  box.innerHTML=rooms.map(room=>{
   const host=hostMap[room.host_id]||{};
   const name=host.display_name||'VYBE üyesi';
   const avatar=host.avatar_url?'<img src="'+esc(host.avatar_url)+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':esc(initials(name));
-  const count=counts[room.id]||0;
-  return '<article class="card" style="margin-top:12px"><div style="display:flex;align-items:center;gap:12px"><div class="avatar" style="flex:0 0 44px;width:44px;height:44px">'+avatar+'</div><div style="min-width:0;flex:1"><div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap"><b>'+esc(room.title)+'</b><span class="live-dot">● CANLI</span></div><div class="muted" style="font-size:12px">'+esc(name)+' · '+esc(room.category||'Sohbet')+'</div></div></div><p class="muted" style="font-size:13px;margin:12px 0">'+esc(room.description||'VYBE sesli sohbet odası')+'</p><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><small class="muted">👥 '+count+' katılımcı · '+(room.max_seats||12)+' koltuk</small><button class="primary" type="button" data-join-room="'+esc(room.id)+'">Odaya katıl</button></div></article>';
+  return '<article class="card" style="margin-top:12px"><div style="display:flex;align-items:center;gap:12px"><div class="avatar" style="flex:0 0 44px;width:44px;height:44px">'+avatar+'</div><div style="min-width:0;flex:1"><div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap"><b>'+esc(room.title)+'</b><span class="live-dot">● CANLI</span></div><div class="muted" style="font-size:12px">'+esc(name)+' · '+esc(room.category||'Sohbet')+'</div></div></div><p class="muted" style="font-size:13px;margin:12px 0">'+esc(room.description||'VYBE sesli sohbet odası')+'</p><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><small class="muted">🎙️ Canlı sohbet · '+(room.max_seats||12)+' koltuk</small><button class="primary" type="button" data-join-room="'+esc(room.id)+'">Odaya katıl</button></div></article>';
  }).join('');
 }
 function nav(page){document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));$('page-'+page).classList.add('active');document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===page));$('pageTitle').textContent=titles[page][0];$('pageSub').textContent=titles[page][1];if(page==='friends')loadFriends();if(page==='rooms')loadRooms();if(page==='chat')loadConversations();if(page==='discover')searchPeople('');if(page==='profile')loadFollowStats()}
