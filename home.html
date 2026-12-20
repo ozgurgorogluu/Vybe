@@ -363,6 +363,82 @@ $('notifList').addEventListener('click',async e=>{const item=e.target.closest('[
 $('markAllRead').addEventListener('click',async()=>{const {error}=await sb.from('notifications').update({is_read:true}).eq('user_id',user.id).eq('is_read',false);if(error){toast('Bildirimler güncellenemedi.');return}await loadNotifications()});
 document.addEventListener('click',e=>{if(!$('notifPanel').contains(e.target)&&!$('notif').contains(e.target))$('notifPanel').classList.remove('open')});
 $('logout').addEventListener('click',async()=>{const {data}=await sb.auth.getSession();if(data?.session)rememberCurrentAccount(data.session);await sb.auth.signOut({scope:'local'});location.href='./app.html'});
+
+let creatorKind='post',creatorObjectUrl=null,ownStoryArchive=[];
+function openCreator(){ $('creatorOverlay').hidden=false; $('creatorCompose').hidden=true; $('creatorHighlights').hidden=true; }
+function closeCreator(){ $('creatorOverlay').hidden=true; $('creatorMediaFile').value='';$('creatorCaption').value='';$('creatorPreview').innerHTML='';$('creatorPreview').hidden=true;if(creatorObjectUrl){URL.revokeObjectURL(creatorObjectUrl);creatorObjectUrl=null;} }
+$('openCreator').addEventListener('click',openCreator);
+$('closeCreator').addEventListener('click',closeCreator);
+$('creatorOverlay').addEventListener('click',e=>{if(e.target===$('creatorOverlay'))closeCreator()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('creatorOverlay').hidden)closeCreator()});
+document.querySelectorAll('[data-create-kind]').forEach(btn=>btn.addEventListener('click',async()=>{
+ creatorKind=btn.dataset.createKind;
+ $('creatorCompose').hidden=true;$('creatorHighlights').hidden=true;
+ if(creatorKind==='story'){$('storyFile').click();return}
+ if(creatorKind==='live'){toast('Canlı yayın için gerçek zamanlı video yayın altyapısı henüz bağlanmadı.');return}
+ if(creatorKind==='highlight'){await openHighlightCreator();return}
+ $('creatorComposeTitle').textContent=creatorKind==='reel'?'Reels oluştur':'Gönderi oluştur';
+ $('creatorCaption').placeholder=creatorKind==='reel'?'Reels açıklaması yaz...':'Açıklama yaz...';
+ $('creatorMediaFile').accept=creatorKind==='reel'?'video/*':'image/*,video/*';
+ $('creatorCompose').hidden=false;
+}));
+$('creatorMediaFile').addEventListener('change',()=>{
+ const file=$('creatorMediaFile').files[0];$('creatorFileName').textContent=file?.name||'Henüz dosya seçilmedi';
+ const preview=$('creatorPreview');preview.innerHTML='';preview.hidden=!file;
+ if(creatorObjectUrl){URL.revokeObjectURL(creatorObjectUrl);creatorObjectUrl=null}
+ if(!file)return;creatorObjectUrl=URL.createObjectURL(file);
+ const el=document.createElement(file.type.startsWith('video/')?'video':'img');el.src=creatorObjectUrl;
+ if(el.tagName==='VIDEO'){el.controls=true;el.playsInline=true}preview.append(el);
+});
+$('creatorPublish').addEventListener('click',async()=>{
+ const file=$('creatorMediaFile').files[0],caption=$('creatorCaption').value.trim();
+ if(!file){toast('Paylaşmak için bir fotoğraf veya video seç.');return}
+ if(creatorKind==='reel'&&!file.type.startsWith('video/')){toast('Reels için video seçmelisin.');return}
+ const btn=$('creatorPublish');btn.disabled=true;btn.textContent='Yükleniyor...';
+ try{
+  const media=await uploadVYBEMedia(file,creatorKind==='reel'?'reels':'posts');
+  const {error}=await sb.from('posts').insert({author_id:user.id,body:caption,visibility:'public',media_path:media.path,media_url:media.url,media_type:media.type,content_type:creatorKind==='reel'?'reel':'post'});
+  if(error)throw error;
+  closeCreator();toast(creatorKind==='reel'?'Reels paylaşımın yayınlandı.':'Gönderin yayınlandı.');
+  await Promise.all([loadProfileGallery(),loadFeed()]);
+ }catch(err){toast('Paylaşım yapılamadı: '+(err.message||'Bilinmeyen hata'))}
+ finally{btn.disabled=false;btn.textContent='Paylaş'}
+});
+async function openHighlightCreator(){
+ $('creatorHighlights').hidden=false;$('highlightStoryChoices').textContent='Hikâyeler yükleniyor...';
+ const {data,error}=await sb.from('stories').select('id,media_url,media_type,caption,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(80);
+ if(error){$('highlightStoryChoices').textContent='Hikâyeler alınamadı: '+error.message;return}
+ ownStoryArchive=data||[];
+ $('highlightStoryChoices').innerHTML=ownStoryArchive.length?ownStoryArchive.map(st=>'<label class="highlight-story-choice"><input type="checkbox" value="'+esc(st.id)+'"><'+(st.media_type==='video'?'video':'img')+' src="'+esc(st.media_url)+'" '+(st.media_type==='video'?'muted playsinline':'')+' alt=""><small>'+new Date(st.created_at).toLocaleDateString('tr-TR')+'</small></label>').join(''):'Henüz hikâye arşivin yok. Önce bir hikâye paylaş.';
+}
+$('saveHighlight').addEventListener('click',async()=>{
+ const title=$('highlightTitle').value.trim();const ids=[...$('highlightStoryChoices').querySelectorAll('input:checked')].map(x=>x.value);
+ if(!title){toast('Öne çıkan için bir ad yaz.');return}if(!ids.length){toast('En az bir hikâye seç.');return}
+ const items=ownStoryArchive.filter(x=>ids.includes(x.id)).map(x=>({story_id:x.id,media_url:x.media_url,media_type:x.media_type,caption:x.caption||'',created_at:x.created_at}));
+ const btn=$('saveHighlight');btn.disabled=true;
+ try{
+  const {error}=await sb.from('story_highlights').insert({user_id:user.id,title,cover_url:items[0]?.media_url||null,items});
+  if(error)throw error;
+  $('highlightTitle').value='';closeCreator();toast('Öne çıkanın profile eklendi.');await loadHighlights();
+ }catch(err){toast('Öne çıkan kaydedilemedi: '+err.message)}finally{btn.disabled=false}
+});
+async function loadHighlights(){
+ const box=$('profileHighlights');const {data,error}=await sb.from('story_highlights').select('id,title,cover_url,items,created_at').eq('user_id',user.id).order('created_at',{ascending:true});
+ if(error){box.innerHTML='';console.warn('Öne çıkanlar yüklenemedi:',error.message);return}
+ const rows=data||[];
+ box.innerHTML='<button type="button" class="profile-highlight profile-highlight-add" id="addProfileHighlight"><span class="profile-highlight-cover">＋</span>Yeni</button>'+rows.map(h=>'<button type="button" class="profile-highlight" data-highlight-id="'+esc(h.id)+'"><span class="profile-highlight-cover"><img src="'+esc(h.cover_url||h.items?.[0]?.media_url||'')+'" alt=""></span>'+esc(h.title)+'</button>').join('');
+ box.querySelector('#addProfileHighlight')?.addEventListener('click',openCreator);
+ box.querySelectorAll('[data-highlight-id]').forEach(b=>b.addEventListener('click',()=>showHighlight(b.dataset.highlightId,rows)));
+}
+function showHighlight(id,rows){
+ const h=rows.find(x=>x.id===id);if(!h)return;const items=Array.isArray(h.items)?h.items:[];
+ const layer=document.createElement('div');layer.className='story-overlay';
+ layer.innerHTML='<div class="story-viewer"><div class="story-progress">'+items.map(()=>'<span class="done"></span>').join('')+'</div><div class="story-media-slot"></div><div class="story-caption"></div><button class="story-close" type="button">✕</button><div class="story-nav"><button type="button" data-highlight-prev>‹</button><button type="button" data-highlight-next>›</button></div></div>';
+ document.body.append(layer);let index=0;
+ const render=()=>{const x=items[index];if(!x)return;const slot=layer.querySelector('.story-media-slot');slot.innerHTML=x.media_type==='video'?'<video class="story-view" controls autoplay playsinline src="'+esc(x.media_url)+'"></video>':'<img class="story-view" src="'+esc(x.media_url)+'" alt="Öne çıkan hikâyesi">';layer.querySelector('.story-caption').textContent=x.caption||h.title;layer.querySelector('[data-highlight-prev]').disabled=index===0;layer.querySelector('[data-highlight-next]').disabled=index===items.length-1};
+ render();layer.addEventListener('click',e=>{if(e.target===layer||e.target.closest('.story-close'))layer.remove();else if(e.target.closest('[data-highlight-prev]')&&index>0){index--;render()}else if(e.target.closest('[data-highlight-next]')&&index<items.length-1){index++;render()}});
+}
+
 // Oturum kontrolü init() içinde yapılır; başlangıçtaki geçici null auth olayı sayfayı geri yönlendirmez.
 init();
 })();
