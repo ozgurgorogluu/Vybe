@@ -28,6 +28,33 @@ const titles={feed:['Ana akış','Dünyanda neler oluyor?'],discover:['Keşfet',
 function toast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2600)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function initials(s){return (s||'V').trim().slice(0,1).toUpperCase()}
+async function loadRooms(){
+ const box=$('roomsList');
+ if(!box)return;
+ box.innerHTML='<div class="empty">Canlı odalar yükleniyor...</div>';
+ const {data:rooms,error}=await sb.from('audio_rooms')
+  .select('id,title,description,category,cover_url,host_id,max_seats,created_at')
+  .eq('is_live',true).order('created_at',{ascending:false}).limit(60);
+ if(error){box.innerHTML='<div class="empty">Odalar yüklenemedi: '+esc(error.message)+'</div>';return}
+ if(!rooms?.length){box.innerHTML='<div class="empty">Şu anda canlı oda yok. İlk odayı sen oluşturabilirsin.</div>';return}
+ const hostIds=[...new Set(rooms.map(r=>r.host_id).filter(Boolean))];
+ const roomIds=rooms.map(r=>r.id);
+ const [{data:hosts,error:hostError},{data:members,error:memberError}]=await Promise.all([
+  hostIds.length?sb.from('profiles').select('id,display_name,username,avatar_url').in('id',hostIds):Promise.resolve({data:[],error:null}),
+  sb.from('audio_room_members').select('room_id,user_id').in('room_id',roomIds)
+ ]);
+ if(hostError){box.innerHTML='<div class="empty">Oda sahipleri yüklenemedi: '+esc(hostError.message)+'</div>';return}
+ if(memberError){box.innerHTML='<div class="empty">Katılımcılar yüklenemedi: '+esc(memberError.message)+'</div>';return}
+ const hostMap=Object.fromEntries((hosts||[]).map(p=>[p.id,p]));
+ const counts=(members||[]).reduce((acc,m)=>(acc[m.room_id]=(acc[m.room_id]||0)+1,acc),{});
+ box.innerHTML=rooms.map(room=>{
+  const host=hostMap[room.host_id]||{};
+  const name=host.display_name||'VYBE üyesi';
+  const avatar=host.avatar_url?'<img src="'+esc(host.avatar_url)+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':esc(initials(name));
+  const count=counts[room.id]||0;
+  return '<article class="card" style="margin-top:12px"><div style="display:flex;align-items:center;gap:12px"><div class="avatar" style="flex:0 0 44px;width:44px;height:44px">'+avatar+'</div><div style="min-width:0;flex:1"><div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap"><b>'+esc(room.title)+'</b><span class="live-dot">● CANLI</span></div><div class="muted" style="font-size:12px">'+esc(name)+' · '+esc(room.category||'Sohbet')+'</div></div></div><p class="muted" style="font-size:13px;margin:12px 0">'+esc(room.description||'VYBE sesli sohbet odası')+'</p><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><small class="muted">👥 '+count+' katılımcı · '+(room.max_seats||12)+' koltuk</small><button class="primary" type="button" data-join-room="'+esc(room.id)+'">Odaya katıl</button></div></article>';
+ }).join('');
+}
 function nav(page){document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));$('page-'+page).classList.add('active');document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===page));$('pageTitle').textContent=titles[page][0];$('pageSub').textContent=titles[page][1];if(page==='friends')loadFriends();if(page==='rooms')loadRooms();if(page==='chat')loadConversations();if(page==='discover')searchPeople('');if(page==='profile')loadFollowStats()}
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.page)));
 async function init(){let session=null,lastError=null;for(let attempt=0;attempt<6;attempt++){try{const result=await sb.auth.getSession();lastError=result.error||null;session=result.data?.session||null;if(session)break;}catch(err){lastError=err}await new Promise(resolve=>setTimeout(resolve,300));}if(!session){const msg=lastError?.message||'Oturum bilgisi bu sayfaya ulaşmadı.';document.querySelector('.main').innerHTML='<div class="welcome"><h2>Oturum doğrulanamadı</h2><p>'+String(msg).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))+'</p><p style="margin-top:14px"><a class="primary" href="./app.html">Giriş ekranına dön</a></p></div>';return}user=session.user;await loadProfile();await Promise.all([loadFeed(),loadStories(),loadSuggestions(),loadNotifications()]);if(notificationChannel)sb.removeChannel(notificationChannel);notificationChannel=sb.channel('vybe-notifications-'+user.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:'user_id=eq.'+user.id},()=>loadNotifications()).subscribe();}
