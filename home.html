@@ -347,15 +347,16 @@ async function loadDiscoverReels(){
  }
  if(!rows.length){box.innerHTML='<div class="discover-reel-empty"><div><b>Henüz keşfedilecek Reels yok</b><br>İlk Reels videosunu sen paylaşabilirsin.</div></div>';return}
  const ids=rows.map(p=>p.id);
- const [likesResult,commentsResult,savesResult,repostsResult]=await Promise.all([
+ const [likesResult,commentsResult,viewsResult,savesResult,repostsResult]=await Promise.all([
   sb.from('post_likes').select('post_id,user_id').in('post_id',ids),
   sb.from('comments').select('id,post_id,author_id,body,created_at,author:profiles!comments_author_id_fkey(display_name,username)').in('post_id',ids).order('created_at',{ascending:true}),
+  sb.from('post_views').select('post_id,user_id').in('post_id',ids),
   sb.from('post_saves').select('post_id,user_id').in('post_id',ids),
   sb.from('post_reposts').select('post_id,user_id').in('post_id',ids)
  ]);
- const likes=likesResult.data||[],comments=commentsResult.data||[],saves=savesResult.data||[],reposts=repostsResult.data||[];
+ const likes=likesResult.data||[],comments=commentsResult.data||[],views=viewsResult.data||[],saves=savesResult.data||[],reposts=repostsResult.data||[];
  const stats={};
- rows.forEach(p=>stats[p.id]={likes:likes.filter(x=>x.post_id===p.id).length,comments:comments.filter(x=>x.post_id===p.id),saved:saves.some(x=>x.post_id===p.id&&x.user_id===user.id),reposted:reposts.some(x=>x.post_id===p.id&&x.user_id===user.id),reposts:reposts.filter(x=>x.post_id===p.id).length,liked:likes.some(x=>x.post_id===p.id&&x.user_id===user.id)});
+ rows.forEach(p=>stats[p.id]={likes:likes.filter(x=>x.post_id===p.id).length,comments:comments.filter(x=>x.post_id===p.id),views:views.filter(x=>x.post_id===p.id).length,saved:saves.some(x=>x.post_id===p.id&&x.user_id===user.id),reposted:reposts.some(x=>x.post_id===p.id&&x.user_id===user.id),reposts:reposts.filter(x=>x.post_id===p.id).length,liked:likes.some(x=>x.post_id===p.id&&x.user_id===user.id)});
  rows.sort((a,b)=>{const x=stats[a.id],y=stats[b.id];const sx=x.views+x.likes*3+x.comments.length*4,sy=y.views+y.likes*3+y.comments.length*4;return sy-sx||new Date(b.created_at)-new Date(a.created_at)});
  discoverReelsRows=rows;
  box.innerHTML=rows.map((p,i)=>{
