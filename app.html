@@ -20,7 +20,7 @@ h1{font-size:26px;margin:0 0 8px}.sub{margin:0 0 25px;color:var(--muted);font-si
 <body><main class="shell">
 <a class="logo" href="./index.html">VYBE</a><div class="tag">CONNECT TO YOUR VIBE</div>
 <section class="panel" id="loginPanel">
-<h1>Tekrar hoş geldin 👋</h1><p class="sub">VYBE dünyana kaldığın yerden devam et.</p>
+<h1 id="loginTitle">Tekrar hoş geldin 👋</h1><p class="sub" id="loginSubtitle">VYBE dünyana kaldığın yerden devam et.</p>
 <label class="field"><span>E-posta</span><input id="email" type="email" inputmode="email" autocomplete="username" placeholder="ornek@mail.com"></label>
 <label class="field"><span>Şifre</span><input id="password" type="password" autocomplete="current-password" placeholder="Şifren"></label>
 <button class="submit" id="loginButton" type="button">Giriş yap</button>
@@ -39,6 +39,7 @@ h1{font-size:26px;margin:0 0 8px}.sub{margin:0 0 25px;color:var(--muted);font-si
 (() => {
  const $=id=>document.getElementById(id), recoveryRequested=new URLSearchParams(location.search).get('mode')==='recovery'||location.hash.includes('type=recovery');
  let client=null,busy=false,recoveryReady=false;
+ if(new URLSearchParams(location.search).get('addAccount')==='1'){$('loginTitle').textContent='Başka bir hesap ekle';$('loginSubtitle').textContent='Diğer VYBE hesabına giriş yap. Kayıtlı hesapların bu cihazda korunur.';$('loginButton').textContent='Hesabı ekle';}
  function tell(t){$('message').textContent=t;$('message').classList.add('show')}
  function clear(){ $('message').textContent='';$('message').classList.remove('show') }
  function showRecovery(){recoveryReady=true;$('loginPanel').hidden=true;$('recoveryPanel').hidden=false;clear()}
