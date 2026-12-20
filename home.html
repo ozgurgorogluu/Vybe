@@ -38,7 +38,6 @@ async function loadRooms(){
  if(error){box.innerHTML='<div class="empty">Odalar yüklenemedi: '+esc(error.message)+'</div>';return}
  if(!rooms?.length){box.innerHTML='<div class="empty">Şu anda canlı oda yok. İlk odayı sen oluşturabilirsin.</div>';return}
  const hostIds=[...new Set(rooms.map(r=>r.host_id).filter(Boolean))];
- const roomIds=rooms.map(r=>r.id);
  const {data:hosts,error:hostError}=hostIds.length
   ?await sb.from('profiles').select('id,display_name,username,avatar_url').in('id',hostIds)
   :{data:[],error:null};
