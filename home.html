@@ -273,13 +273,9 @@ function vybeClearSwipe(){
 }
 document.addEventListener('touchstart',e=>{
  if(e.touches.length!==1){vybePageTouchStart=null;return}
- const target=e.target;
- if(target.closest('input,textarea,select,button,a,[contenteditable="true"],.modal,.overlay,.drawer,.discover-reel-comments,.chat-messages,.messages-list')){vybePageTouchStart=null;return}
- const horizontalScroller=target.closest('[data-horizontal-scroll],.horizontal-scroll,.tabs,.chips,.story-list');
- if(horizontalScroller&&horizontalScroller.scrollWidth>horizontalScroller.clientWidth+4){vybePageTouchStart=null;return}
  const t=e.touches[0],active=document.querySelector('.section.active');
  if(!active)return;
- vybePageTouchStart={x:t.clientX,y:t.clientY,lastX:t.clientX,lastTime:Date.now(),axis:null};
+ vybePageTouchStart={x:t.clientX,y:t.clientY,lastX:t.clientX,lastTime:Date.now(),axis:null,previewDirection:0};
  vybeSwipeCurrent=active;
 },{passive:true});
 document.addEventListener('touchmove',e=>{
@@ -288,14 +284,17 @@ document.addEventListener('touchmove',e=>{
  if(!g.axis){if(Math.max(Math.abs(dx),Math.abs(dy))<8)return;g.axis=Math.abs(dx)>Math.abs(dy)*1.15?'x':'y'}
  if(g.axis!=='x')return;
  const active=vybeSwipeCurrent;if(!active)return;
- const current=active.id.replace('page-',''),index=vybeSwipePages.indexOf(current),nextIndex=dx<0?index+1:index-1;
- if(index<0||nextIndex<0||nextIndex>=vybeSwipePages.length)return;
- if(!vybeSwipePreview){
+ const current=active.id.replace('page-',''),index=vybeSwipePages.indexOf(current),direction=dx<0?-1:1,nextIndex=index+(direction<0?1:-1);
+ g.lastX=t.clientX;g.lastTime=Date.now();
+ if(index<0||nextIndex<0||nextIndex>=vybeSwipePages.length){if(vybeSwipePreview){vybeSwipePreview.style.left=(direction<0?window.innerWidth:-window.innerWidth)+'px'}return}
+ if(g.previewDirection!==direction){
+  if(vybeSwipePreview){['position','top','left','width','height','overflowY','zIndex','background','transition'].forEach(k=>vybeSwipePreview.style[k]='');vybeSwipePreview.style.display=''}
   vybeSwipePreview=document.getElementById('page-'+vybeSwipePages[nextIndex]);
+  g.previewDirection=direction;
   if(!vybeSwipePreview)return;
   const rect=active.getBoundingClientRect(),w=window.innerWidth;
   vybeSwipePreview.style.display='block';vybeSwipePreview.style.position='fixed';
-  vybeSwipePreview.style.top=rect.top+'px';vybeSwipePreview.style.left=(dx<0?w:-w)+'px';
+  vybeSwipePreview.style.top=rect.top+'px';vybeSwipePreview.style.left=(direction<0?w:-w)+'px';
   vybeSwipePreview.style.width='100%';vybeSwipePreview.style.height='calc(100dvh - '+rect.top+'px)';
   vybeSwipePreview.style.overflowY='auto';vybeSwipePreview.style.zIndex='5';
   vybeSwipePreview.style.background='var(--bg,#0b1020)';
