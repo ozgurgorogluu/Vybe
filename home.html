@@ -702,15 +702,16 @@ async function openStoryGroup(ownerId){
   zoomMedia.style.touchAction='none';
   zoomMedia.style.willChange='transform';
   const pinchDistance=(a,b)=>Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
-  slot.addEventListener('touchstart',e=>{
-   if(e.touches.length===2){e.preventDefault();pinchStart=pinchDistance(e.touches[0],e.touches[1]);pinchScale=Number(zoomMedia.dataset.zoomScale||1);pause()}
-  },{passive:false});
-  slot.addEventListener('touchmove',e=>{
-   if(e.touches.length===2&&pinchStart>0){e.preventDefault();const nextScale=Math.min(4,Math.max(1,pinchScale*pinchDistance(e.touches[0],e.touches[1])/pinchStart));zoomMedia.dataset.zoomScale=String(nextScale);zoomMedia.style.transform='scale('+nextScale+')'}
-  },{passive:false});
+  layer.style.touchAction='none';
+  layer.addEventListener('touchstart',e=>{
+   if(e.touches.length===2){e.preventDefault();e.stopPropagation();pinchStart=pinchDistance(e.touches[0],e.touches[1]);pinchScale=Number(zoomMedia.dataset.zoomScale||1);pause()}
+  },{passive:false,capture:true});
+  layer.addEventListener('touchmove',e=>{
+   if(e.touches.length===2&&pinchStart>0){e.preventDefault();e.stopPropagation();const nextScale=Math.min(4,Math.max(1,pinchScale*pinchDistance(e.touches[0],e.touches[1])/pinchStart));zoomMedia.dataset.zoomScale=String(nextScale);zoomMedia.style.transform='scale('+nextScale+')'}
+  },{passive:false,capture:true});
   const finishPinch=e=>{if(pinchStart){pinchStart=0;if(e.touches.length===0){if(Number(zoomMedia.dataset.zoomScale||1)<=1.02){zoomMedia.dataset.zoomScale='1';zoomMedia.style.transform=''}resume()}}};
-  slot.addEventListener('touchend',finishPinch,{passive:true});
-  slot.addEventListener('touchcancel',finishPinch,{passive:true});
+  layer.addEventListener('touchend',finishPinch,{passive:true,capture:true});
+  layer.addEventListener('touchcancel',finishPinch,{passive:true,capture:true});
   drawProgress();markStoryViewed(st);showMeta(st);
   const video=slot.querySelector('video');
   if(video){video.addEventListener('loadedmetadata',()=>{const ms=duration({...st,duration:video.duration});if(Number.isFinite(ms)&&ms>0)startTimer(ms)});video.addEventListener('ended',next);video.addEventListener('error',()=>startTimer(5500));}
