@@ -890,10 +890,10 @@ layer.querySelector('#storyHeart').addEventListener('click',async()=>{
   const inset=parseFloat(layer.style.getPropertyValue('--story-keyboard-inset'))||0;
   if(!storyReplySending&&!storyReplyControlTap&&storyAudioRecorder?.state!=='recording'&&audioPreview.hidden&&!expandedReply.contains(document.activeElement)&&inset<100)closeExpandedReply();
  },260));
- /* Mesaj alanı açıkken hikâye ekranının boş bölgelerine dokunmak odağı ve klavyeyi kapatmaz; mesaj kutusu klavyenin üzerinde sabit kalır. */
+ /* Mesaj alanı açıkken hikâye ekranının boş bir yerine dokunulursa klavye ve mesaj alanı kapatılır. */
  layer.addEventListener('pointerdown',e=>{
   if(expandedReply.hidden||expandedReply.contains(e.target)||e.target.closest('.story-close'))return;
-  e.preventDefault();e.stopPropagation();storyReplyControlTap=true;expandedInput.focus({preventScroll:true});refreshStoryKeyboard();setTimeout(()=>{storyReplyControlTap=false},900);
+  storyReplyControlTap=false;closeExpandedReply();
  },true);
  /* Panel düğmelerine dokunmak klavyenin odağını ve hikâye panelini kapatmaz. */
  expandedReply.addEventListener('pointerdown',e=>{if(e.target.closest('button')){e.preventDefault();storyReplyControlTap=true;expandedInput.focus({preventScroll:true});setTimeout(()=>{storyReplyControlTap=false},900)}},true);
