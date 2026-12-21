@@ -680,11 +680,12 @@ async function openStoryGroup(ownerId){
   const liked=await sb.from('story_reactions').select('id').eq('story_id',st.id).eq('user_id',user.id).maybeSingle();
   layer.querySelector('#storyHeart').textContent=liked.data?'♥':'♡';
  }
+ let storyTotalDuration=0;
  function pause(){if(paused)return;paused=true;clearTimeout(timer);const elapsed=Date.now()-startedAt;remaining=Math.max(0,remaining-elapsed);layer.querySelector('.story-full-viewer').classList.add('paused');const v=layer.querySelector('video');if(v)v.pause()}
- function resume(){if(!paused)return;paused=false;layer.querySelector('.story-full-viewer').classList.remove('paused');const v=layer.querySelector('video');if(v)v.play().catch(()=>{});startTimer(remaining)}
- function startTimer(ms){
-  clearTimeout(timer);remaining=ms;startedAt=Date.now();paused=false;layer.querySelector('.story-full-viewer').classList.remove('paused');
-  const bar=layer.querySelector('.story-progress span.current i');if(bar){bar.style.transition='none';bar.style.width='0%';requestAnimationFrame(()=>{bar.style.transition='width '+ms+'ms linear';bar.style.width='100%'})}
+ function resume(){if(!paused)return;paused=false;layer.querySelector('.story-full-viewer').classList.remove('paused');const v=layer.querySelector('video');if(v)v.play().catch(()=>{});startTimer(remaining,true)}
+ function startTimer(ms,preserveTotal=false){
+  clearTimeout(timer);remaining=ms;if(!preserveTotal)storyTotalDuration=ms;startedAt=Date.now();paused=false;layer.querySelector('.story-full-viewer').classList.remove('paused');
+  const bar=layer.querySelector('.story-progress span.current i');if(bar){const progress=Math.min(100,Math.max(0,(storyTotalDuration-ms)/Math.max(1,storyTotalDuration)*100));bar.style.transition='none';bar.style.width=progress+'%';requestAnimationFrame(()=>{bar.style.transition='width '+ms+'ms linear';bar.style.width='100%'})}
   timer=setTimeout(next,ms);
  }
  function render(){
