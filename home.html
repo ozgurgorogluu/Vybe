@@ -689,7 +689,7 @@ async function openStoryGroup(ownerId){
   layer.querySelector('#storyHeart').textContent=liked.data?'♥':'♡';
  }
  let storyTotalDuration=0;
- function pause(){if(paused)return;paused=true;clearTimeout(timer);const elapsed=Date.now()-startedAt;remaining=Math.max(0,remaining-elapsed);layer.querySelector('.story-full-viewer').classList.add('paused');const v=layer.querySelector('video');if(v)v.pause()}
+ function pause(){if(paused)return;paused=true;clearTimeout(timer);const elapsed=Date.now()-startedAt;remaining=Math.max(0,remaining-elapsed);const bar=layer.querySelector('.story-progress span.current i');if(bar){const width=getComputedStyle(bar).width;bar.style.transition='none';bar.style.width=width}layer.querySelector('.story-full-viewer').classList.add('paused');const v=layer.querySelector('video');if(v)v.pause()}
  function resume(){if(!paused)return;paused=false;layer.querySelector('.story-full-viewer').classList.remove('paused');const v=layer.querySelector('video');if(v)v.play().catch(()=>{});startTimer(remaining,true)}
  function startTimer(ms,preserveTotal=false){
   clearTimeout(timer);remaining=ms;if(!preserveTotal)storyTotalDuration=ms;startedAt=Date.now();paused=false;layer.querySelector('.story-full-viewer').classList.remove('paused');
