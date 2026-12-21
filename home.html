@@ -857,7 +857,7 @@ layer.querySelector('#storyHeart').addEventListener('click',async()=>{
  
  layer.querySelectorAll('[data-comment-emoji]').forEach(b=>b.addEventListener('click',()=>{commentInput.value+=b.dataset.commentEmoji;commentInput.focus()}));
  const openStoryComment=()=>{closeShare();layer.querySelector('#storyReplyInput').blur();pause();commentSheet.hidden=false;updateStoryKeyboard();commentInput.focus({preventScroll:true});refreshStoryKeyboard()};
- let mentionMatches=[];
+ let mentionMatches=[],selectedStoryMentions=[];
  commentInput.addEventListener('input',async()=>{
   const before=commentInput.value.slice(0,commentInput.selectionStart),match=before.match(/(?:^|\s)@([\w.]{1,24})$/);
   if(!match){mentionBox.hidden=true;return}
@@ -867,16 +867,16 @@ layer.querySelector('#storyHeart').addEventListener('click',async()=>{
   const {data}=friendIds.length?await sb.from('profiles').select('id,username,display_name,avatar_url').in('id',friendIds).ilike('username',term+'%').limit(12):{data:[]};
   mentionMatches=data||[];mentionBox.innerHTML=mentionMatches.map(p=>'<button type="button" data-mention-user="'+esc(p.id)+'">@'+esc(p.username)+' · '+esc(p.display_name||'VYBE üyesi')+'</button>').join('')||'<small>Arkadaş bulunamadı.</small>';mentionBox.hidden=false;
  });
- mentionBox.addEventListener('click',e=>{const b=e.target.closest('[data-mention-user]');if(!b)return;const p=mentionMatches.find(x=>x.id===b.dataset.mentionUser);if(!p)return;const pos=commentInput.selectionStart,before=commentInput.value.slice(0,pos),after=commentInput.value.slice(pos);commentInput.value=before.replace(/@([\w.]{0,24})$/,'@'+p.username+' ')+after;mentionBox.hidden=true;commentInput.focus()});
+ mentionBox.addEventListener('click',e=>{const b=e.target.closest('[data-mention-user]');if(!b)return;const p=mentionMatches.find(x=>x.id===b.dataset.mentionUser);if(!p)return;if(!selectedStoryMentions.includes(p.id))selectedStoryMentions.push(p.id);const pos=commentInput.selectionStart,before=commentInput.value.slice(0,pos),after=commentInput.value.slice(pos);commentInput.value=before.replace(/@([\w.]{0,24})$/,'@'+p.username+' ')+after;mentionBox.hidden=true;commentInput.focus()});
  let storyCommentSending=false;
  const sendStoryComment=async()=>{
   const st=currentStory(),body=commentInput.value.trim();if(!body||storyCommentSending)return;
   storyCommentSending=true;
-  const mentions=mentionMatches.filter(p=>body.includes('@'+p.username)).map(p=>p.id);
+  const mentions=[...selectedStoryMentions];
   const {error:replyError}=await sb.from('story_comments').insert({story_id:st.id,author_id:user.id,body,mentions});
   if(replyError){storyCommentSending=false;toast('Yorum gönderilemedi: '+replyError.message);return}
   if(st.user_id!==user.id){const {error:noticeError}=await sb.from('notifications').insert({user_id:st.user_id,actor_id:user.id,type:'story_comment',entity_type:'story',entity_id:st.id,title:'Hikâyene yorum yaptı',body:(profile?.display_name||'Bir kullanıcı')+': '+body.slice(0,120)});if(noticeError)console.warn('Yorum bildirimi gönderilemedi:',noticeError.message)}
-  commentInput.value='';mentionBox.hidden=true;closeStoryComment();storyCommentSending=false;toast('Yorumun Hareketler bölümüne eklendi.');
+  commentInput.value='';selectedStoryMentions=[];mentionBox.hidden=true;closeStoryComment();storyCommentSending=false;toast('Yorumun Hareketler bölümüne eklendi.');
  }
  commentInput.addEventListener('blur',()=>{});
  layer.querySelector('#storyCommentSend').addEventListener('click',sendStoryComment);
