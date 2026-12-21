@@ -243,6 +243,21 @@
 .story-fullscreen .story-caption{z-index:5}
 .story-fullscreen .story-tap-zones{z-index:3}
 
+
+/* Story header actions: visible close and overflow controls side by side */
+.story-fullscreen .story-top{display:block;}
+.story-fullscreen .story-full-viewer .story-progress{margin:0 0 12px!important;}
+.story-fullscreen .story-owner-line{gap:9px;padding-right:2px;}
+.story-fullscreen .story-more,.story-fullscreen .story-close{position:relative!important;inset:auto!important;flex:0 0 42px;width:42px;height:42px;min-width:42px;border-radius:13px;border:1px solid #ffffff80;background:#182033f2;color:#fff;display:grid;place-items:center;font-size:22px;font-weight:900;box-shadow:0 3px 14px #0008;}
+.story-fullscreen .story-more{letter-spacing:1px;font-size:18px;}
+.story-fullscreen .story-close{padding:0!important;font-size:28px;line-height:1;}
+.story-fullscreen .story-more:active,.story-fullscreen .story-close:active{transform:scale(.94);background:#514078;}
+.story-action-menu{position:absolute;z-index:30;top:calc(env(safe-area-inset-top) + 98px);right:14px;width:min(235px,calc(100vw - 40px));padding:7px;border:1px solid #ffffff35;border-radius:15px;background:#151c2df7;box-shadow:0 16px 40px #000a;backdrop-filter:blur(18px);}
+.story-action-menu[hidden]{display:none!important;}
+.story-action-menu button{display:flex;align-items:center;gap:10px;width:100%;padding:13px 12px;border:0;border-radius:10px;background:transparent;color:#f5f6ff;text-align:left;font-size:14px;font-weight:750;}
+.story-action-menu button+button{border-top:1px solid #ffffff12;}
+.story-action-menu button:active{background:#ffffff18;}
+.story-action-menu button:first-child{color:#ffb4c8;}
 </style></head>
 <body><div class="app">
 <aside><div class="brand">VYBE</div><nav class="nav" id="sideNav">
@@ -631,7 +646,7 @@ async function openStoryGroup(ownerId){
  let storyIndex=0,timer=null,startedAt=0,remaining=5500,paused=false,layer=null,progressFrame=null;
  const duration=st=>st.media_type==='video'?Math.max(5000,Math.min(60000,((Number(st.duration)||12)*1000))):5500;
  layer=document.createElement('div');layer.className='story-overlay story-fullscreen';
- layer.innerHTML='<div class="story-full-viewer"><div class="story-top"><div class="story-progress" id="storyProgress"></div><button class="story-close" type="button" aria-label="Kapat">✕</button></div><div class="story-owner-line"><div class="story-owner-avatar" id="storyOwnerAvatar"></div><div class="story-owner-meta"><b id="storyOwnerName"></b><small id="storyOwnerTime"></small></div><button type="button" class="story-more" id="storyMore">•••</button></div><div class="story-media-slot" id="storyMediaSlot"></div><div class="story-sticker" id="storySticker" hidden></div><div class="story-caption" id="storyCaption"></div><div class="story-tap-zones"><button type="button" data-story-prev aria-label="Önceki"></button><button type="button" data-story-next aria-label="Sonraki"></button></div><div class="story-bottom-tools"><form id="storyReplyForm"><input id="storyReplyInput" maxlength="500" placeholder="Mesaj gönder..."><button type="submit">➤</button></form><button type="button" id="storyHeart" aria-label="Beğen">♡</button><button type="button" id="storyCommentOpen" aria-label="Yorum ekle">💬</button><button type="button" id="storyShare" aria-label="Paylaş">↗</button></div><section class="story-comment-sheet" id="storyCommentSheet" hidden><div class="story-comment-emojis"><button type="button" data-comment-emoji="❤️">❤️</button><button type="button" data-comment-emoji="🙌">🙌</button><button type="button" data-comment-emoji="🔥">🔥</button><button type="button" data-comment-emoji="👏">👏</button><button type="button" data-comment-emoji="😢">😢</button><button type="button" data-comment-emoji="😍">😍</button><button type="button" data-comment-emoji="😮">😮</button><button type="button" data-comment-emoji="😂">😂</button></div><div class="story-comment-compose"><div class="story-comment-avatar" id="storyCommentAvatar"></div><div class="story-mention-wrap"><input id="storyCommentInput" maxlength="1000" placeholder="Yorum ekle veya arkadaşlardan @bahset..." autocomplete="off"><div id="storyMentionResults" class="story-mention-results" hidden></div></div><button type="button" class="story-comment-send" id="storyCommentSend" aria-label="Yorumu gönder">➤</button></div></section><div class="story-share-backdrop" id="storyShareBackdrop" hidden></div><section class="story-share-sheet" id="storyShareSheet" hidden><div class="share-sheet-handle"></div><div class="share-search-row"><input id="storyShareSearch" type="search" placeholder="⌕  Ara"><button type="button" id="storyShareAdd" aria-label="Arkadaş bul">♧＋</button></div><div class="story-share-friends" id="storyShareFriends"><div class="share-loading">Arkadaşlar yükleniyor...</div></div><div class="story-share-shortcuts"><button type="button" data-share-own-story><span>＋</span><b>Hikâyene<br>ekleme yap</b></button><button type="button" data-share-vybe><span>✿</span><b>VYBE</b></button><button type="button" data-share-whatsapp><span>◉</span><b>WhatsApp</b></button><button type="button" data-share-external><span>↥</span><b>Paylaş...</b></button><button type="button" data-share-copy><span>↗</span><b>Bağlantıyı<br>kopyala</b></button></div></section><div class="story-view-count" id="storyViewCount"></div></div>';
+ layer.innerHTML='<div class="story-full-viewer"><div class="story-top"><div class="story-progress" id="storyProgress"></div></div><div class="story-owner-line"><div class="story-owner-avatar" id="storyOwnerAvatar"></div><div class="story-owner-meta"><b id="storyOwnerName"></b><small id="storyOwnerTime"></small></div><button type="button" class="story-more" id="storyMore" aria-label="Hikâye seçenekleri">•••</button><button class="story-close" type="button" aria-label="Hikâyeyi kapat">×</button></div><div class="story-action-menu" id="storyActionMenu" hidden><button type="button" data-story-menu-action="report">⚑ Şikayet et</button><button type="button" data-story-menu-action="block">⊘ Engelle</button><button type="button" data-story-menu-action="unfollow">− Takibi bırak</button></div><div class="story-media-slot" id="storyMediaSlot"></div><div class="story-sticker" id="storySticker" hidden></div><div class="story-caption" id="storyCaption"></div><div class="story-tap-zones"><button type="button" data-story-prev aria-label="Önceki"></button><button type="button" data-story-next aria-label="Sonraki"></button></div><div class="story-bottom-tools"><form id="storyReplyForm"><input id="storyReplyInput" maxlength="500" placeholder="Mesaj gönder..."><button type="submit">➤</button></form><button type="button" id="storyHeart" aria-label="Beğen">♡</button><button type="button" id="storyCommentOpen" aria-label="Yorum ekle">💬</button><button type="button" id="storyShare" aria-label="Paylaş">↗</button></div><section class="story-comment-sheet" id="storyCommentSheet" hidden><div class="story-comment-emojis"><button type="button" data-comment-emoji="❤️">❤️</button><button type="button" data-comment-emoji="🙌">🙌</button><button type="button" data-comment-emoji="🔥">🔥</button><button type="button" data-comment-emoji="👏">👏</button><button type="button" data-comment-emoji="😢">😢</button><button type="button" data-comment-emoji="😍">😍</button><button type="button" data-comment-emoji="😮">😮</button><button type="button" data-comment-emoji="😂">😂</button></div><div class="story-comment-compose"><div class="story-comment-avatar" id="storyCommentAvatar"></div><div class="story-mention-wrap"><input id="storyCommentInput" maxlength="1000" placeholder="Yorum ekle veya arkadaşlardan @bahset..." autocomplete="off"><div id="storyMentionResults" class="story-mention-results" hidden></div></div><button type="button" class="story-comment-send" id="storyCommentSend" aria-label="Yorumu gönder">➤</button></div></section><div class="story-share-backdrop" id="storyShareBackdrop" hidden></div><section class="story-share-sheet" id="storyShareSheet" hidden><div class="share-sheet-handle"></div><div class="share-search-row"><input id="storyShareSearch" type="search" placeholder="⌕  Ara"><button type="button" id="storyShareAdd" aria-label="Arkadaş bul">♧＋</button></div><div class="story-share-friends" id="storyShareFriends"><div class="share-loading">Arkadaşlar yükleniyor...</div></div><div class="story-share-shortcuts"><button type="button" data-share-own-story><span>＋</span><b>Hikâyene<br>ekleme yap</b></button><button type="button" data-share-vybe><span>✿</span><b>VYBE</b></button><button type="button" data-share-whatsapp><span>◉</span><b>WhatsApp</b></button><button type="button" data-share-external><span>↥</span><b>Paylaş...</b></button><button type="button" data-share-copy><span>↗</span><b>Bağlantıyı<br>kopyala</b></button></div></section><div class="story-view-count" id="storyViewCount"></div></div>';
  document.body.append(layer);
  const commentAvatar=layer.querySelector('#storyCommentAvatar');commentAvatar.innerHTML=profile?.avatar_url?'<img src="'+esc(profile.avatar_url)+'" alt="">':esc(initials(profile?.display_name||'Sen'));
  const close=()=>{removeStoryKeyboardListeners();clearTimeout(timer);cancelAnimationFrame(progressFrame);layer.remove();document.removeEventListener('keydown',keyHandler);document.removeEventListener('visibilitychange',visibilityHandler);loadStories()};
@@ -687,6 +702,44 @@ async function openStoryGroup(ownerId){
  layer.querySelector('[data-story-prev]').addEventListener('click',previous);
  layer.querySelector('[data-story-next]').addEventListener('click',next);
  layer.querySelector('.story-close').addEventListener('click',close);
+ const storyMenu=layer.querySelector('#storyActionMenu');
+ const storyMore=layer.querySelector('#storyMore');
+ storyMore.hidden=currentStory()?.user_id===user.id;
+ storyMore.addEventListener('click',()=>{pause();storyMenu.hidden=!storyMenu.hidden});
+ layer.addEventListener('click',async e=>{
+  const actionButton=e.target.closest('[data-story-menu-action]');
+  if(!actionButton){if(!e.target.closest('#storyActionMenu')&&!e.target.closest('#storyMore')&&!storyMenu.hidden)storyMenu.hidden=true;return}
+  const action=actionButton.dataset.storyMenuAction,st=currentStory(),target=st?.user_id;
+  if(!target||target===user.id)return;
+  actionButton.disabled=true;
+  try{
+   if(action==='report'){
+    const choices=['Uygunsuz içerik','Taciz veya zorbalık','Nefret söylemi','Şiddet veya tehlikeli içerik','Spam veya yanıltıcı içerik','Diğer'];
+    const picked=prompt('Şikayet nedenin?\n'+choices.map((x,i)=>(i+1)+'. '+x).join('\n')+'\n\n1-6 arasında bir numara yaz.');
+    if(picked===null)return;
+    const index=Number(picked)-1;if(!Number.isInteger(index)||index<0||index>=choices.length){toast('Geçerli bir şikayet nedeni seç.');return}
+    const details=prompt('İstersen ek açıklama yazabilirsin (isteğe bağlı).')||null;
+    const {error}=await sb.from('user_reports').insert({reporter_id:user.id,reported_user_id:target,story_id:st.id,reason:choices[index],details});
+    if(error)throw error;
+    storyMenu.hidden=true;toast('Şikayetin alındı. Teşekkür ederiz.');
+   }else if(action==='block'){
+    const name=currentGroup()?.profile?.display_name||'bu kullanıcı';
+    if(!confirm(name+' kişisini engellemek istiyor musun?'))return;
+    const {error}=await sb.from('user_blocks').insert({blocker_id:user.id,blocked_id:target});
+    if(error&&error.code!=='23505')throw error;
+    await sb.from('follows').delete().eq('follower_id',user.id).eq('following_id',target);
+    await sb.from('follows').delete().eq('follower_id',target).eq('following_id',user.id);
+    toast('Kullanıcı engellendi.');close();return;
+   }else if(action==='unfollow'){
+    const name=currentGroup()?.profile?.display_name||'bu kullanıcı';
+    if(!confirm(name+' kişisini takip etmeyi bırakmak istiyor musun?'))return;
+    const {error}=await sb.from('follows').delete().eq('follower_id',user.id).eq('following_id',target);
+    if(error)throw error;
+    toast('Takipten çıktın.');close();return;
+   }
+  }catch(err){toast('İşlem tamamlanamadı: '+(err.message||'Bir hata oluştu'))}
+  finally{actionButton.disabled=false}
+ });
  layer.querySelector('#storyViewCount').addEventListener('click',async()=>{const st=currentStory();if(st.user_id!==user.id||vybeStorySettings?.viewer_list_hidden)return;const {data:views}=await sb.from('story_views').select('viewer_id,viewed_at').eq('story_id',st.id).order('viewed_at',{ascending:false}).limit(100);const ids=[...new Set((views||[]).map(x=>x.viewer_id))];if(!ids.length){toast('Henüz görüntülenme yok.');return}const {data:people}=await sb.from('profiles').select('display_name,username').in('id',ids);const {data:interactions}=await sb.from('story_interactions').select('interaction_type,body,payload').eq('story_id',st.id);const counts={};(interactions||[]).forEach(x=>counts[x.interaction_type]=(counts[x.interaction_type]||0)+1);const votes=(interactions||[]).filter(x=>x.interaction_type==='poll_vote').reduce((a,x)=>{const k=x.payload?.option||x.body||'Seçenek';a[k]=(a[k]||0)+1;return a},{});const voteSummary=Object.entries(votes).map(([k,v])=>k+' '+v+' oy').join(', ');const answers=(interactions||[]).filter(x=>x.interaction_type==='question_answer').map(x=>x.body).filter(Boolean).slice(0,8);const summary=Object.entries(counts).map(([k,v])=>k+': '+v).join(' · ');toast('Görüntüleyenler: '+(people||[]).map(x=>x.display_name||x.username).join(', ')+(voteSummary?' | Anket: '+voteSummary:'')+(answers.length?' | Cevaplar: '+answers.join(' / '):'')+(summary?' | Etkileşimler: '+summary:''))});
  layer.querySelectorAll('[data-story-reaction]').forEach(btn=>btn.addEventListener('click',async()=>{const st=currentStory(),reaction=btn.dataset.storyReaction;const {error}=await sb.from('story_reactions').upsert({story_id:st.id,user_id:user.id,reaction},{onConflict:'story_id,user_id'});if(error){toast('Tepki gönderilemedi: '+error.message);return}toast(reaction+' tepkisi gönderildi');if(st.user_id!==user.id)await sb.from('notifications').insert({user_id:st.user_id,actor_id:user.id,type:'story_reaction',entity_type:'story',entity_id:st.id,title:'Hikâyene tepki verdi',body:(profile?.display_name||'Bir kullanıcı')+' '+reaction+' tepkisi gönderdi.'})}));
 layer.querySelector('#storyHeart').addEventListener('click',async()=>{
