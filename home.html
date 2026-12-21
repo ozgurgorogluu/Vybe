@@ -690,11 +690,23 @@ async function openStoryGroup(ownerId){
  }
  let storyTotalDuration=0;
  function pause(){if(paused)return;paused=true;clearTimeout(timer);const elapsed=Date.now()-startedAt;remaining=Math.max(0,remaining-elapsed);const bar=layer.querySelector('.story-progress span.current i');if(bar){const width=getComputedStyle(bar).width;bar.style.transition='none';bar.style.width=width}layer.querySelector('.story-full-viewer').classList.add('paused');const v=layer.querySelector('video');if(v)v.pause()}
- function resume(){if(!paused)return;paused=false;layer.querySelector('.story-full-viewer').classList.remove('paused');const v=layer.querySelector('video');if(v)v.play().catch(()=>{});startTimer(remaining,true)}
+ function storyHasOpenInteraction(){
+  if(document.hidden)return true;
+  if(layer.querySelector('#storyShareSheet')&&!layer.querySelector('#storyShareSheet').hidden)return true;
+  if(layer.querySelector('#storyCommentSheet')&&!layer.querySelector('#storyCommentSheet').hidden)return true;
+  if(layer.querySelector('#storyActionMenu')&&!layer.querySelector('#storyActionMenu').hidden)return true;
+  if(layer.querySelector('.story-full-viewer')?.classList.contains('hold-clean'))return true;
+  const active=document.activeElement;
+  if(active&&layer.contains(active)&&/^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName))return true;
+  return false;
+ }
+ function resume(){if(!paused||storyHasOpenInteraction())return;paused=false;layer.querySelector('.story-full-viewer').classList.remove('paused');const v=layer.querySelector('video');if(v)v.play().catch(()=>{});startTimer(remaining,true)}
  function startTimer(ms,preserveTotal=false){
-  clearTimeout(timer);remaining=ms;if(!preserveTotal)storyTotalDuration=ms;startedAt=Date.now();paused=false;layer.querySelector('.story-full-viewer').classList.remove('paused');
-  const bar=layer.querySelector('.story-progress span.current i');if(bar){const progress=Math.min(100,Math.max(0,(storyTotalDuration-ms)/Math.max(1,storyTotalDuration)*100));bar.style.transition='none';bar.style.width=progress+'%';requestAnimationFrame(()=>{bar.style.transition='width '+ms+'ms linear';bar.style.width='100%'})}
-  timer=setTimeout(next,ms);
+  clearTimeout(timer);
+  if(paused){const progress=storyTotalDuration>0?Math.min(1,Math.max(0,(storyTotalDuration-remaining)/storyTotalDuration)):0;storyTotalDuration=ms;remaining=Math.max(0,ms*(1-progress));return}
+  remaining=ms;if(!preserveTotal)storyTotalDuration=ms;startedAt=Date.now();
+  const bar=layer.querySelector('.story-progress span.current i');if(bar){const progress=Math.min(100,Math.max(0,(storyTotalDuration-ms)/Math.max(1,storyTotalDuration)*100));bar.style.transition='none';bar.style.width=progress+'%';requestAnimationFrame(()=>{if(paused)return;bar.style.transition='width '+remaining+'ms linear';bar.style.width='100%'})}
+  timer=setTimeout(()=>{if(!paused&&!storyHasOpenInteraction())next()},ms);
  }
  function render(){
   const g=currentGroup(),st=currentStory();if(!g||!st){close();return}
@@ -731,6 +743,7 @@ async function openStoryGroup(ownerId){
   else startTimer(4500);
  }
  function next(){
+  if(paused||storyHasOpenInteraction())return;
   const g=currentGroup();if(storyIndex<g.items.length-1){storyIndex++;render();return}
   if(groupIndex<groups.length-1){groupIndex++;storyIndex=0;render();return}
   close();
@@ -764,10 +777,10 @@ async function openStoryGroup(ownerId){
  const storyMenu=layer.querySelector('#storyActionMenu');
  const storyMore=layer.querySelector('#storyMore');
  storyMore.hidden=currentStory()?.user_id===user.id;
- storyMore.addEventListener('click',()=>{pause();storyMenu.hidden=!storyMenu.hidden});
+ storyMore.addEventListener('click',()=>{if(storyMenu.hidden){pause();storyMenu.hidden=false}else{storyMenu.hidden=true;resume()}});
  layer.addEventListener('click',async e=>{
   const actionButton=e.target.closest('[data-story-menu-action]');
-  if(!actionButton){if(!e.target.closest('#storyActionMenu')&&!e.target.closest('#storyMore')&&!storyMenu.hidden)storyMenu.hidden=true;return}
+  if(!actionButton){if(!e.target.closest('#storyActionMenu')&&!e.target.closest('#storyMore')&&!storyMenu.hidden){storyMenu.hidden=true;resume()}return}
   const action=actionButton.dataset.storyMenuAction,st=currentStory(),target=st?.user_id;
   if(!target||target===user.id)return;
   actionButton.disabled=true;
