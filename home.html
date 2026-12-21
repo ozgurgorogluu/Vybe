@@ -263,32 +263,71 @@ async function loadRooms(){
 }
 function nav(page){if(page==='profile')showMainProfile();document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));$('page-'+page).classList.add('active');document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===page));$('topProfileControls').hidden=page!=='profile';$('pageTitle').textContent=page==='profile'?(profile?.username||user?.email?.split('@')[0]||'vybe'):titles[page][0];$('pageSub').textContent=page==='profile'?'':titles[page][1];if(page==='friends')loadFriends();if(page==='rooms')loadRooms();if(page==='chat')loadConversations();if(page==='discover'){loadDiscoverReels();}if(page==='profile')loadFollowStats()}
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.page)));
-/* Instagram/TikTok-style horizontal navigation between main sections */
-let vybePageTouchStart=null;
+/* TikTok-style interactive page drag: follow the finger, commit or spring back */
+let vybePageTouchStart=null,vybeSwipePreview=null,vybeSwipeCurrent=null,vybeSwipeLocked=false;
 const vybeSwipePages=['feed','discover','friends','chat','rooms','profile'];
+function vybeClearSwipe(){
+ if(vybeSwipePreview){vybeSwipePreview.remove();vybeSwipePreview=null}
+ if(vybeSwipeCurrent){vybeSwipeCurrent.style.transform='';vybeSwipeCurrent.style.transition='';vybeSwipeCurrent=null}
+ vybeSwipeLocked=false;
+}
 document.addEventListener('touchstart',e=>{
  if(e.touches.length!==1){vybePageTouchStart=null;return}
  const target=e.target;
  if(target.closest('input,textarea,select,button,a,[contenteditable="true"],.modal,.overlay,.drawer,.discover-reel-comments,.chat-messages,.messages-list')){vybePageTouchStart=null;return}
  const horizontalScroller=target.closest('[data-horizontal-scroll],.horizontal-scroll,.tabs,.chips,.story-list');
  if(horizontalScroller&&horizontalScroller.scrollWidth>horizontalScroller.clientWidth+4){vybePageTouchStart=null;return}
- const t=e.touches[0];
- vybePageTouchStart={x:t.clientX,y:t.clientY};
+ const t=e.touches[0],active=document.querySelector('.section.active');
+ if(!active)return;
+ vybePageTouchStart={x:t.clientX,y:t.clientY,lastX:t.clientX,lastTime:Date.now(),axis:null};
+ vybeSwipeCurrent=active;
 },{passive:true});
-document.addEventListener('touchend',e=>{
- if(!vybePageTouchStart||e.changedTouches.length!==1)return;
- const dx=e.changedTouches[0].clientX-vybePageTouchStart.x;
- const dy=e.changedTouches[0].clientY-vybePageTouchStart.y;
+document.addEventListener('touchmove',e=>{
+ if(!vybePageTouchStart||e.touches.length!==1||vybeSwipeLocked)return;
+ const t=e.touches[0],g=vybePageTouchStart,dx=t.clientX-g.x,dy=t.clientY-g.y;
+ if(!g.axis){if(Math.max(Math.abs(dx),Math.abs(dy))<8)return;g.axis=Math.abs(dx)>Math.abs(dy)*1.15?'x':'y'}
+ if(g.axis!=='x')return;
+ const active=vybeSwipeCurrent;if(!active)return;
+ const current=active.id.replace('page-',''),index=vybeSwipePages.indexOf(current),nextIndex=dx<0?index+1:index-1;
+ if(index<0||nextIndex<0||nextIndex>=vybeSwipePages.length)return;
+ if(!vybeSwipePreview){
+  vybeSwipePreview=document.getElementById('page-'+vybeSwipePages[nextIndex]);
+  if(!vybeSwipePreview)return;
+  const rect=active.getBoundingClientRect(),w=window.innerWidth;
+  vybeSwipePreview.style.display='block';vybeSwipePreview.style.position='fixed';
+  vybeSwipePreview.style.top=rect.top+'px';vybeSwipePreview.style.left=(dx<0?w:-w)+'px';
+  vybeSwipePreview.style.width='100%';vybeSwipePreview.style.height='calc(100dvh - '+rect.top+'px)';
+  vybeSwipePreview.style.overflowY='auto';vybeSwipePreview.style.zIndex='5';
+  vybeSwipePreview.style.background='var(--bg,#0b1020)';
+  vybeSwipePreview.style.transition='none';active.style.transition='none';
+ }
+ const w=window.innerWidth,clamped=Math.max(-w,Math.min(w,dx));
+ active.style.transform='translate3d('+clamped+'px,0,0)';
+ vybeSwipePreview.style.left=(clamped<0?w+clamped:-w+clamped)+'px';
+ g.lastX=t.clientX;g.lastTime=Date.now();
+},{passive:true});
+function vybeFinishPageSwipe(){
+ const g=vybePageTouchStart;if(!g)return;
  vybePageTouchStart=null;
- if(Math.abs(dx)<45||Math.abs(dx)<Math.abs(dy)*1.15)return;
- const active=document.querySelector('.section.active');
- const current=active?.id?.replace('page-','');
- const index=vybeSwipePages.indexOf(current);
- if(index<0)return;
- const nextIndex=dx<0?index+1:index-1;
- if(nextIndex<0||nextIndex>=vybeSwipePages.length)return;
- nav(vybeSwipePages[nextIndex]);
-},{passive:true});
+ if(g.axis!=='x'||!vybeSwipePreview){vybeClearSwipe();return}
+ const dx=g.lastX-g.x,w=window.innerWidth,active=vybeSwipeCurrent,preview=vybeSwipePreview;
+ const current=active.id.replace('page-',''),index=vybeSwipePages.indexOf(current),nextIndex=dx<0?index+1:index-1;
+ const valid=nextIndex>=0&&nextIndex<vybeSwipePages.length;
+ const commit=valid&&(Math.abs(dx)>w*.25||Math.abs(dx)>35&&Math.abs(dx)/(Math.max(1,Date.now()-g.lastTime))>.45);
+ vybeSwipeLocked=true;active.style.transition='transform 220ms cubic-bezier(.2,.75,.25,1)';
+ preview.style.transition='left 220ms cubic-bezier(.2,.75,.25,1)';
+ if(commit){
+  active.style.transform='translate3d('+(dx<0?-w:w)+'px,0,0)';
+  preview.style.left='0px';
+  setTimeout(()=>{const page=vybeSwipePages[nextIndex];vybeClearSwipe();nav(page)},225);
+ }else{
+  active.style.transform='translate3d(0,0,0)';
+  const rect=active.getBoundingClientRect();preview.style.left=(dx<0?w:-w)+'px';
+  setTimeout(vybeClearSwipe,225);
+ }
+}
+document.addEventListener('touchend',vybeFinishPageSwipe,{passive:true});
+document.addEventListener('touchcancel',vybeFinishPageSwipe,{passive:true});
 document.querySelectorAll('[data-profile-filter]').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('[data-profile-filter]').forEach(x=>{const active=x===button;x.classList.toggle('active',active);x.setAttribute('aria-selected',String(active))});renderProfileGallery(button.dataset.profileFilter)}));function showProfileSubpage(id){$('profileMainView').hidden=true;$('profileEditDetails').hidden=id!=='profileEditDetails';$('profileWalletDetails').hidden=id!=='profileWalletDetails';window.scrollTo({top:0,behavior:'smooth'})}function showMainProfile(){$('profileEditDetails').hidden=true;$('profileWalletDetails').hidden=true;$('profileMainView').hidden=false;window.scrollTo({top:0,behavior:'smooth'})}$('profileEditJump').addEventListener('click',()=>showProfileSubpage('profileEditDetails'));$('profileWalletJump').addEventListener('click',()=>showProfileSubpage('profileWalletDetails'));$('profileEditBack').addEventListener('click',showMainProfile);$('profileWalletBack').addEventListener('click',showMainProfile);$('profileFollowersJump').addEventListener('click',()=>$('showFollowers').click());$('profileFollowingJump').addEventListener('click',()=>$('showFollowing').click());
 function readSavedAccounts(){try{const rows=JSON.parse(localStorage.getItem(ACCOUNT_STORE_KEY)||'[]');return Array.isArray(rows)?rows.filter(x=>x&&x.id&&x.refresh_token&&x.access_token):[]}catch{return []}}
 function writeSavedAccounts(rows){try{localStorage.setItem(ACCOUNT_STORE_KEY,JSON.stringify(rows.slice(0,5)))}catch(e){toast('Hesap listesi bu cihazda saklanamadı.')}}
