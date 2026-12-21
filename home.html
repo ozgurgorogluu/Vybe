@@ -760,10 +760,10 @@ layer.querySelector('#storyHeart').addEventListener('click',async()=>{
   }
   input.value='';toast('Mesajın gönderildi.');
  });
- const updateStoryKeyboard=()=>{const vv=window.visualViewport;const inset=vv?Math.max(0,window.innerHeight-vv.height-vv.offsetTop):0;layer.style.setProperty('--story-keyboard-inset',inset+'px')};
+ const updateStoryKeyboard=()=>{const vv=window.visualViewport;const inset=vv?Math.max(0,window.innerHeight-vv.height-vv.offsetTop):0;layer.style.setProperty('--story-keyboard-inset',inset+'px');const replyFocused=layer.querySelector('#storyReplyInput')===document.activeElement||layer.querySelector('#storyCommentInput')===document.activeElement;layer.classList.toggle('story-keyboard-open',!!replyFocused)};
  if(window.visualViewport){window.visualViewport.addEventListener('resize',updateStoryKeyboard);window.visualViewport.addEventListener('scroll',updateStoryKeyboard)}
  const removeStoryKeyboardListeners=()=>{if(window.visualViewport){window.visualViewport.removeEventListener('resize',updateStoryKeyboard);window.visualViewport.removeEventListener('scroll',updateStoryKeyboard)}};
- layer.querySelectorAll('#storyReplyInput,#storyCommentInput').forEach(el=>{el.addEventListener('focus',()=>{updateStoryKeyboard();setTimeout(updateStoryKeyboard,80)});el.addEventListener('blur',()=>setTimeout(updateStoryKeyboard,120))});
+ layer.querySelectorAll('#storyReplyInput,#storyCommentInput').forEach(el=>{el.addEventListener('focus',()=>{layer.classList.add('story-keyboard-open');updateStoryKeyboard();requestAnimationFrame(updateStoryKeyboard);setTimeout(updateStoryKeyboard,80);setTimeout(updateStoryKeyboard,250)});el.addEventListener('blur',()=>setTimeout(updateStoryKeyboard,120))});
  const commentSheet=layer.querySelector('#storyCommentSheet'),commentInput=layer.querySelector('#storyCommentInput'),mentionBox=layer.querySelector('#storyMentionResults');
  layer.querySelector('#storyCommentOpen').addEventListener('click',()=>{if(!commentSheet.hidden){commentSheet.hidden=true;mentionBox.hidden=true;resume();return}layer.querySelector('#storyShareSheet').hidden=true;commentSheet.hidden=false;pause()});
  
@@ -1114,3 +1114,11 @@ init();
 </script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js',{scope:'./'}).catch(e=>console.warn('VYBE service worker:',e)));}</script>
 </body></html>
+/* Klavye hikayenin ustune gelir; medya boyutu degismez ve gorunen alana dokunulabilir */
+.story-fullscreen,.story-fullscreen .story-full-viewer{position:fixed!important;inset:0!important;width:100vw!important;height:100lvh!important;min-height:100lvh!important;max-height:100lvh!important;overflow:hidden!important;transform:none!important;}
+.story-fullscreen .story-media-slot{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;}
+.story-fullscreen .story-media-slot .story-view{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;}
+.story-fullscreen .story-tap-zones{position:absolute!important;inset:0 0 72px!important;z-index:4!important;pointer-events:none!important;}
+.story-fullscreen .story-tap-zones button{pointer-events:auto!important;touch-action:manipulation!important;}
+.story-fullscreen.story-keyboard-open .story-bottom-tools{bottom:calc(var(--story-keyboard-inset,0px) + env(safe-area-inset-bottom) + 8px)!important;}
+.story-fullscreen.story-keyboard-open .story-media-slot,.story-fullscreen.story-keyboard-open .story-media-slot .story-view{height:100lvh!important;max-height:100lvh!important;}
