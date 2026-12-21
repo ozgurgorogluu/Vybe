@@ -867,11 +867,10 @@ layer.querySelector('#storyHeart').addEventListener('click',async()=>{
   const st=currentStory();if(!storyAudioBlob||storyReplySending)return;if(st.user_id===user.id){toast('Kendi hikâyene yanıt gönderemezsin.');return}
   storyReplySending=true;layer.querySelector('#storyReplyAudioSend').disabled=true;pause();
   try{
-   const {data:conversationId,error:conversationError}=await sb.rpc('start_direct_conversation',{p_peer_id:st.user_id});if(conversationError||!conversationId)throw conversationError||new Error('Sohbet açılamadı.');
-   const ext=storyAudioBlob.type.includes('mp4')?'m4a':'webm',path=user.id+'/story-replies/'+crypto.randomUUID()+'.'+ext;
+   const ext=storyAudioBlob.type.includes('mp4')?'m4a':'webm',path=user.id+'/messages/'+crypto.randomUUID()+'.'+ext;
    const {data:uploaded,error:uploadError}=await sb.storage.from('vybe-media').upload(path,storyAudioBlob,{contentType:storyAudioBlob.type,upsert:false,cacheControl:'3600'});if(uploadError)throw uploadError;
    const mediaUrl=sb.storage.from('vybe-media').getPublicUrl(uploaded.path).data.publicUrl;
-   const {error:messageError}=await sb.from('messages').insert({conversation_id:conversationId,sender_id:user.id,body:'',message_type:'audio',media_url:mediaUrl});if(messageError)throw messageError;
+   const {data:conversationId,error:messageError}=await sb.rpc('send_story_voice_reply',{p_story_id:st.id,p_media_url:mediaUrl});if(messageError||!conversationId)throw messageError||new Error('Sesli yanıt gönderilemedi.');
    toast('Sesli mesajın gönderildi.');closeExpandedReply();
   }catch(err){toast('Sesli mesaj gönderilemedi: '+(err.message||'Bir hata oluş'))}
   finally{storyReplySending=false;layer.querySelector('#storyReplyAudioSend').disabled=false}
