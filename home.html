@@ -267,7 +267,7 @@ document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',(
 let vybePageTouchStart=null,vybeSwipePreview=null,vybeSwipeCurrent=null,vybeSwipeLocked=false;
 const vybeSwipePages=['feed','discover','friends','chat','rooms','profile'];
 function vybeClearSwipe(){
- if(vybeSwipePreview){vybeSwipePreview.remove();vybeSwipePreview=null}
+ if(vybeSwipePreview){['position','top','left','width','height','overflowY','zIndex','background','transition'].forEach(k=>vybeSwipePreview.style[k]='');vybeSwipePreview.style.display='';vybeSwipePreview=null}
  if(vybeSwipeCurrent){vybeSwipeCurrent.style.transform='';vybeSwipeCurrent.style.transition='';vybeSwipeCurrent=null}
  vybeSwipeLocked=false;
 }
