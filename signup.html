@@ -2,7 +2,13 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#090b14"><title>VYBE — Giriş / Kayıt</title>
+<meta name="theme-color" content="#090b14">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="./icons/vybe-icon.svg">
+<link rel="apple-touch-icon" href="./icons/vybe-icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="VYBE"><title>VYBE — Giriş / Kayıt</title>
 <style>
 :root{color-scheme:dark;--bg:#090b14;--panel:#13192a;--line:#29314a;--muted:#aab2c7;--pink:#ff559f;--violet:#8b6cff;--cyan:#59dbe8}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 80% 10%,#34204d 0,transparent 35%),radial-gradient(ellipse at 5% 90%,#153b4a 0,transparent 35%),var(--bg);color:#fff;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;display:grid;place-items:center;padding:22px}
@@ -112,4 +118,6 @@ a{color:inherit;text-decoration:none}.shell{width:min(100%,460px)}.logo{display:
   }).catch(error=>tell(error.message||'Kayıt sistemi başlatılamadı.'));
 })();
 </script>
+
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js',{scope:'./'}).catch(e=>console.warn('VYBE service worker:',e)));}</script>
 </body></html>
