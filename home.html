@@ -855,12 +855,13 @@ layer.querySelector('#storyHeart').addEventListener('click',async()=>{
     storyAudioBlob=new Blob(storyAudioChunks,{type:storyAudioRecorder?.mimeType||storyAudioChunks[0]?.type||'audio/webm'});
     storyAudioStream?.getTracks().forEach(t=>t.stop());storyAudioStream=null;
     if(!storyAudioBlob.size){toast('Ses kaydı alınamadı.');resetStoryAudio();return}
-    storyAudioUrl=URL.createObjectURL(storyAudioBlob);audioPlayer.src=storyAudioUrl;layer.querySelector('#storyReplyAudioLive').hidden=true;layer.querySelector('#storyReplyAudioActions').hidden=false;storyMic.classList.remove('recording');storyMic.hidden=true;expandedInput.hidden=true;expandedSend.hidden=true;
+    storyAudioUrl=URL.createObjectURL(storyAudioBlob);audioPlayer.src=storyAudioUrl;layer.querySelector('#storyReplyAudioLive').hidden=true;layer.querySelector('#storyReplyAudioActions').hidden=false;storyMic.classList.remove('recording');storyMic.hidden=true;expandedSend.hidden=true;
    };
-   storyAudioRecorder.start();audioPreview.hidden=false;expandedInput.hidden=true;storyMic.hidden=true;expandedSend.hidden=true;storyAudioStartedAt=Date.now();const updateStoryAudioTime=()=>{const elapsed=Math.floor((Date.now()-storyAudioStartedAt)/1000),mins=String(Math.floor(elapsed/60)).padStart(2,'0'),secs=String(elapsed%60).padStart(2,'0');layer.querySelector('#storyReplyAudioTime').textContent=mins+':'+secs};updateStoryAudioTime();storyAudioTimer=setInterval(updateStoryAudioTime,250);layer.querySelector('#storyReplyAudioLive').classList.add('recording');toast('Ses kaydı başladı. Kırmızı noktaya basarak durdur.');
+   storyAudioRecorder.start();audioPreview.hidden=false;storyMic.hidden=true;expandedSend.hidden=true;storyAudioStartedAt=Date.now();const updateStoryAudioTime=()=>{const elapsed=Math.floor((Date.now()-storyAudioStartedAt)/1000),mins=String(Math.floor(elapsed/60)).padStart(2,'0'),secs=String(elapsed%60).padStart(2,'0');layer.querySelector('#storyReplyAudioTime').textContent=mins+':'+secs};updateStoryAudioTime();storyAudioTimer=setInterval(updateStoryAudioTime,250);layer.querySelector('#storyReplyAudioLive').classList.add('recording');toast('Ses kaydı başladı. Kırmızı noktaya basarak durdur.');
   }catch(err){storyAudioStream?.getTracks().forEach(t=>t.stop());storyAudioStream=null;toast('Mikrofon izni alınamadı: '+(err.message||'İzin gerekli.'))}
  });
  layer.querySelector('#storyReplyAudioCancel').addEventListener('click',resetStoryAudio);
+ layer.querySelector('#storyReplyAudioStop').addEventListener('pointerdown',e=>{e.preventDefault();storyReplyControlTap=true;setTimeout(()=>{storyReplyControlTap=false},1000)});
  layer.querySelector('#storyReplyAudioStop').addEventListener('click',()=>{if(storyAudioRecorder?.state==='recording')storyAudioRecorder.stop()});
  storyMic.addEventListener('pointerdown',e=>{e.preventDefault();storyReplyControlTap=true;setTimeout(()=>{storyReplyControlTap=false},1000)});
  layer.querySelector('#storyReplyAudioSend').addEventListener('click',async()=>{
