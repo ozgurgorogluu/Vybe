@@ -747,6 +747,7 @@ async function openStoryGroup(ownerId){
   close();
  }
  function previous(){
+  if(paused||storyHasOpenInteraction())return;
   if(storyIndex>0){storyIndex--;render();return}
   if(groupIndex>0){groupIndex--;storyIndex=groups[groupIndex].items.length-1;render()}
  }
@@ -844,11 +845,11 @@ layer.querySelector('#storyHeart').addEventListener('click',async()=>{
  let storyKeyboardRaf=0;const refreshStoryKeyboard=()=>{if(storyKeyboardRaf)return;storyKeyboardRaf=requestAnimationFrame(()=>{storyKeyboardRaf=0;updateStoryKeyboard()})};
  if(window.visualViewport){window.visualViewport.addEventListener('resize',refreshStoryKeyboard);window.visualViewport.addEventListener('scroll',refreshStoryKeyboard)}
  window.addEventListener('resize',refreshStoryKeyboard);
- window.addEventListener('scroll',keepStoryViewport,{passive:true});
- const removeStoryKeyboardListeners=()=>{if(storyKeyboardRaf){cancelAnimationFrame(storyKeyboardRaf);storyKeyboardRaf=0}if(window.visualViewport){window.visualViewport.removeEventListener('resize',refreshStoryKeyboard);window.visualViewport.removeEventListener('scroll',refreshStoryKeyboard)}window.removeEventListener('resize',refreshStoryKeyboard);window.removeEventListener('scroll',keepStoryViewport)};
+
+ const removeStoryKeyboardListeners=()=>{if(storyKeyboardRaf){cancelAnimationFrame(storyKeyboardRaf);storyKeyboardRaf=0}if(window.visualViewport){window.visualViewport.removeEventListener('resize',refreshStoryKeyboard);window.visualViewport.removeEventListener('scroll',refreshStoryKeyboard)}window.removeEventListener('resize',refreshStoryKeyboard)};
  let storyReplyFocused=false;
  layer.querySelectorAll('#storyReplyInput,#storyCommentInput').forEach(el=>{
-  el.addEventListener('focus',()=>{if(el.id==='storyReplyInput')storyReplyFocused=true;pause();refreshStoryKeyboard();requestAnimationFrame(keepStoryViewport);setTimeout(keepStoryViewport,80);setTimeout(keepStoryViewport,220)});
+  el.addEventListener('focus',()=>{if(el.id==='storyReplyInput')storyReplyFocused=true;pause();refreshStoryKeyboard()});
   el.addEventListener('blur',()=>setTimeout(()=>{if(el.id==='storyReplyInput')storyReplyFocused=false;refreshStoryKeyboard();if(!storyReplySending&&!storyReplyFocused&&document.activeElement!==layer.querySelector('#storyCommentInput')&&commentSheet.hidden&&shareSheet.hidden)resume()},180));
  });
  const commentSheet=layer.querySelector('#storyCommentSheet'),commentInput=layer.querySelector('#storyCommentInput'),mentionBox=layer.querySelector('#storyMentionResults');
