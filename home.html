@@ -695,6 +695,22 @@ async function openStoryGroup(ownerId){
   layer.querySelector('#storyCaption').textContent=st.caption||'';const meta=st.metadata||{};const sticker=layer.querySelector('#storySticker');let extras=[];if(meta.mood)extras.push('<span>'+esc(meta.mood)+'</span>');if(meta.location)extras.push('<a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(meta.location)+'" target="_blank" rel="noopener noreferrer">📍 '+esc(meta.location)+'</a>');if(meta.music_url)extras.push('<a href="'+esc(meta.music_url)+'" target="_blank" rel="noopener noreferrer">♫ Müziği aç</a>');if(meta.countdown){const when=new Date(meta.countdown);if(!Number.isNaN(when.getTime())){const left=when.getTime()-Date.now();const days=Math.max(0,Math.floor(left/86400000)),hours=Math.max(0,Math.floor((left%86400000)/3600000));extras.push('<span>⏳ '+(left<=0?'Zamanı geldi':days+' gün '+hours+' saat kaldı')+'</span>')}}if(meta.sticker_kind==='poll'){extras.push('<b>'+esc(meta.prompt||'Ankete katıl')+'</b>'+((meta.poll_options||[]).map((o,i)=>'<button type="button" data-poll-option="'+i+'">'+esc(o)+'</button>').join('')))}else if(meta.sticker_kind==='question'){extras.push('<b>'+esc(meta.prompt||'Sorunu yanıtla')+'</b><input id="storyQuestionAnswer" maxlength="250" placeholder="Cevabını yaz"><button type="button" data-question-send>Gönder</button>')}else if(meta.sticker_kind==='surprise'){extras.push('<b>Gizli sürpriz</b><button type="button" data-story-surprise>Aç</button>')}else if(['challenge','duel','chain','duo','spotlight'].includes(meta.sticker_kind)){const labels={challenge:'Meydan okumaya katıl',duel:'Düelloya katıl',chain:'Hikâye zincirine katıl',duo:'Ortak hikâyeye katıl',spotlight:'Spotlight için oy ver'};extras.push('<b>'+esc(meta.prompt||'VYBE etkileşimi')+'</b><button type="button" data-story-action="'+meta.sticker_kind+'">'+labels[meta.sticker_kind]+'</button>')}sticker.innerHTML=extras.join('');sticker.hidden=!extras.length;const replyForm=layer.querySelector('#storyReplyForm');replyForm.hidden=meta.replies_enabled===false;
   const slot=layer.querySelector('#storyMediaSlot');
   slot.innerHTML=st.media_type==='video'?'<video class="story-view" playsinline autoplay src="'+esc(st.media_url)+'"></video>':'<img class="story-view" src="'+esc(st.media_url)+'" alt="Hikâye">';
+  const zoomMedia=slot.querySelector('.story-view');
+  let pinchStart=0,pinchScale=1;
+  slot.style.touchAction='none';
+  zoomMedia.style.transformOrigin='center center';
+  zoomMedia.style.touchAction='none';
+  zoomMedia.style.willChange='transform';
+  const pinchDistance=(a,b)=>Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
+  slot.addEventListener('touchstart',e=>{
+   if(e.touches.length===2){e.preventDefault();pinchStart=pinchDistance(e.touches[0],e.touches[1]);pinchScale=Number(zoomMedia.dataset.zoomScale||1);pause()}
+  },{passive:false});
+  slot.addEventListener('touchmove',e=>{
+   if(e.touches.length===2&&pinchStart>0){e.preventDefault();const nextScale=Math.min(4,Math.max(1,pinchScale*pinchDistance(e.touches[0],e.touches[1])/pinchStart));zoomMedia.dataset.zoomScale=String(nextScale);zoomMedia.style.transform='scale('+nextScale+')'}
+  },{passive:false});
+  const finishPinch=e=>{if(pinchStart){pinchStart=0;if(e.touches.length===0){if(Number(zoomMedia.dataset.zoomScale||1)<=1.02){zoomMedia.dataset.zoomScale='1';zoomMedia.style.transform=''}resume()}}};
+  slot.addEventListener('touchend',finishPinch,{passive:true});
+  slot.addEventListener('touchcancel',finishPinch,{passive:true});
   drawProgress();markStoryViewed(st);showMeta(st);
   const video=slot.querySelector('video');
   if(video){video.addEventListener('loadedmetadata',()=>{const ms=duration({...st,duration:video.duration});if(Number.isFinite(ms)&&ms>0)startTimer(ms)});video.addEventListener('ended',next);video.addEventListener('error',()=>startTimer(5500));}
