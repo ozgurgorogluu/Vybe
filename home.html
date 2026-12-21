@@ -935,10 +935,12 @@ layer.querySelector('#storyHeart').addEventListener('click',async()=>{
    }else if(action==='promote'){
     toast('Hikâye tanıtımı için reklam/ödeme adımı henüz bağlı değil.');
    }else if(action==='settings'){
-    const enabled=st.metadata?.comments_enabled!==false;
-    const choice=confirm('Yorumlar şu anda '+(enabled?'açık':'kapalı')+'. Yorumları '+(enabled?'kapatmak':'açmak')+' ister misin?');
-    if(!choice)return;
-    const next={...(st.metadata||{}),comments_enabled:!enabled};const {error}=await sb.from('stories').update({metadata:next}).eq('id',st.id).eq('user_id',user.id);if(error)throw error;st.metadata=next;toast('Hikâye ayarı kaydedildi.');
+    const choice=prompt('Hikâye ayarları:\\n1: Görünürlük ayarla\\n2: Ortak hikâye daveti gönder\\n3: Özel mesaj yanıtlarını aç/kapat\\n4: İzleyen listesini gizle/göster\\n5: Hikâyeni seçili kişilerden gizle');
+    if(choice==='1'){const v=prompt('public / followers / close_friends',vybeStorySettings?.visibility||'followers');if(v&&['public','followers','close_friends'].includes(v)){if(await saveMyStorySettings({visibility:v}))toast('Hikâye görünürlüğü güncellendi.')}}
+    else if(choice==='2'){const handle=prompt('Davet etmek istediğin arkadaşının kullanıcı adı');if(handle){const {data:p}=await sb.from('profiles').select('id,display_name').eq('username',handle.replace(/^@/,'')).maybeSingle();if(!p)toast('Kullanıcı bulunamadı.');else{const {error}=await sb.from('story_collaborators').insert({story_id:st.id,owner_id:user.id,collaborator_id:p.id});if(error)throw error;await sb.from('notifications').insert({user_id:p.id,actor_id:user.id,type:'story_collab_invite',entity_type:'story',entity_id:st.id,title:'Ortak hikâye daveti',body:(profile?.display_name||'Bir kullanıcı')+' seni ortak hikâyeye davet etti.'});toast('Ortak hikâye daveti gönderildi.')}}}
+    else if(choice==='3'){if(await saveMyStorySettings({replies_enabled:!(vybeStorySettings?.replies_enabled!==false)}))toast('Özel mesaj yanıt ayarı güncellendi.')}
+    else if(choice==='4'){if(await saveMyStorySettings({viewer_list_hidden:!vybeStorySettings?.viewer_list_hidden}))toast('İzleyen listesi ayarı güncellendi.')}
+    else if(choice==='5'){const raw=prompt('Hikâyeni gizlemek istediğin kullanıcı adlarını virgülle yaz');if(raw!==null){const names=raw.split(',').map(x=>x.trim().replace(/^@/,'')).filter(Boolean);const {data:people}=await sb.from('profiles').select('id').in('username',names);const ids=[...new Set([...(vybeStorySettings?.hidden_from_ids||[]),...(people||[]).map(x=>x.id)])];if(await saveMyStorySettings({hidden_from_ids:ids}))toast('Hikâye gizlilik listen güncellendi.')}}
    }else if(action==='comments'){
     const enabled=st.metadata?.comments_enabled!==false,next={...(st.metadata||{}),comments_enabled:!enabled};const {error}=await sb.from('stories').update({metadata:next}).eq('id',st.id).eq('user_id',user.id);if(error)throw error;st.metadata=next;toast(enabled?'Yorumlar kapatıldı.':'Yorumlar açıldı.');b.textContent=enabled?'Yorum yapmayı aç':'Yorum yapmayı kapat';
    }
