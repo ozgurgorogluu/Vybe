@@ -712,7 +712,7 @@ async function openStoryGroup(ownerId){
   layer.addEventListener('touchmove',e=>{
    if(e.touches.length===2&&pinchStart>0){e.preventDefault();e.stopPropagation();const nextScale=Math.min(4,Math.max(1,pinchScale*pinchDistance(e.touches[0],e.touches[1])/pinchStart));zoomMedia.dataset.zoomScale=String(nextScale);zoomMedia.style.transform='scale('+nextScale+')'}
   },{passive:false,capture:true});
-  const finishPinch=e=>{if(pinchStart&&e.touches.length===0){pinchStart=0;pinchScale=1;zoomMedia.dataset.zoomScale='1';zoomMedia.style.transform='';resume()}};
+  const finishPinch=e=>{if(pinchStart&&e.touches.length<2){pinchStart=0;pinchScale=Number(zoomMedia.dataset.zoomScale||1);resume()}};
   layer.addEventListener('touchend',finishPinch,{passive:true,capture:true});
   layer.addEventListener('touchcancel',finishPinch,{passive:true,capture:true});
   drawProgress();markStoryViewed(st);showMeta(st);
