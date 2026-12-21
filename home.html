@@ -290,10 +290,10 @@ html.story-keyboard-lock,body.story-keyboard-lock{overflow:hidden!important;over
 .story-fullscreen .story-bottom-tools form{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;z-index:auto!important}
 .story-bottom-tools form input{height:42px!important;box-sizing:border-box!important;background:#151a28ee!important;border:1px solid #ffffff70!important;border-radius:24px!important;color:#fff!important;padding:0 14px!important;font-size:14px!important}
 .story-bottom-tools form button{height:38px!important;min-width:38px!important;border:0!important;border-radius:50%!important;background:transparent!important;color:#fff!important;font-size:18px!important}
-.story-reply-expanded{position:absolute;left:12px;right:12px;bottom:calc(var(--story-keyboard-inset,0px) + env(safe-area-inset-bottom) + 12px);z-index:40;display:flex;align-items:flex-end;gap:8px;padding:9px;border-radius:18px;background:#171b29f2;border:1px solid #ffffff30;box-shadow:0 5px 24px #0008}
+.story-reply-expanded{position:absolute;left:12px;right:12px;bottom:calc(var(--story-keyboard-inset,0px) + env(safe-area-inset-bottom) + 10px);z-index:40;display:flex;align-items:center;gap:7px;padding:5px 7px;border-radius:15px;background:#171b29f2;border:1px solid #ffffff30;box-shadow:0 5px 24px #0008}
 .story-reply-expanded[hidden]{display:none!important}
-.story-reply-expanded textarea{flex:1;min-width:0;min-height:44px;max-height:120px;resize:none;border:0;outline:0;border-radius:12px;background:#ffffff12;color:#fff;padding:12px;font:inherit}
-.story-reply-expanded button{height:42px;min-width:42px;border:0;border-radius:50%;background:#7353c8;color:#fff;font-size:20px}
+.story-reply-expanded textarea{flex:1;min-width:0;min-height:36px;max-height:96px;resize:none;border:0;outline:0;border-radius:10px;background:#ffffff12;color:#fff;padding:8px 10px;font:inherit;line-height:1.3}
+.story-reply-expanded button{height:36px;min-width:36px;border:0;border-radius:50%;background:#7353c8;color:#fff;font-size:18px}
 .story-fullscreen:has(#storyReplyExpanded:not([hidden])) .story-bottom-tools{z-index:21}
 .chat-audio{display:block;width:min(260px,65vw);height:38px;margin:3px 0}
 </style></head>
@@ -849,6 +849,17 @@ layer.querySelector('#storyHeart').addEventListener('click',async()=>{
   finally{storyReplySending=false;expandedSend.disabled=false}
  });
  expandedInput.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();expandedSend.click()}});
+ /* iOS klavyedeki Bitti ile odak kaybolduğunda yazma panelini de kapat */
+ expandedInput.addEventListener('blur',()=>setTimeout(()=>{
+  const inset=parseFloat(layer.style.getPropertyValue('--story-keyboard-inset'))||0;
+  if(!storyReplySending&&document.activeElement!==expandedInput&&inset<100)closeExpandedReply();
+ },260));
+ /* Yazma panelinin dışına dokunmak paneli ve klavyeyi birlikte kapatır */
+ layer.addEventListener('pointerdown',e=>{
+  if(expandedReply.hidden)return;
+  if(e.target.closest('#storyReplyExpanded')||e.target.closest('#storyReplyInput'))return;
+  closeExpandedReply();
+ },true);
  const keepStoryViewport=()=>{if(Math.abs((window.scrollY||window.pageYOffset||0)-storyPageScrollY)>1)window.scrollTo(0,storyPageScrollY)};
  const updateStoryKeyboard=()=>{
   const vv=window.visualViewport;
