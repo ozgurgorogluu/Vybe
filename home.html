@@ -263,6 +263,42 @@ async function loadRooms(){
 }
 function nav(page){if(page==='profile')showMainProfile();document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));$('page-'+page).classList.add('active');document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===page));$('topProfileControls').hidden=page!=='profile';$('pageTitle').textContent=page==='profile'?(profile?.username||user?.email?.split('@')[0]||'vybe'):titles[page][0];$('pageSub').textContent=page==='profile'?'':titles[page][1];if(page==='friends')loadFriends();if(page==='rooms')loadRooms();if(page==='chat')loadConversations();if(page==='discover'){loadDiscoverReels();}if(page==='profile')loadFollowStats()}
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.page)));
+/* Allow swiping onward from the full-screen camera overlay */
+let vybeCameraSwipe=null,vybeCameraSwipePage=null;
+document.addEventListener('touchstart',e=>{
+ const camera=$('vybeCamera');
+ if(camera.hidden||e.touches.length!==1)return;
+ const t=e.touches[0];vybeCameraSwipe={x:t.clientX,y:t.clientY,lastX:t.clientX,axis:null};
+},{passive:true});
+document.addEventListener('touchmove',e=>{
+ if(!vybeCameraSwipe||$('vybeCamera').hidden||e.touches.length!==1)return;
+ const t=e.touches[0],g=vybeCameraSwipe,dx=t.clientX-g.x,dy=t.clientY-g.y;
+ if(!g.axis){if(Math.max(Math.abs(dx),Math.abs(dy))<8)return;g.axis=Math.abs(dx)>Math.abs(dy)*1.15?'x':'y'}
+ if(g.axis!=='x')return;
+ const page=dx<0?'chat':'discover',camera=$('vybeCamera');
+ if(vybeCameraSwipePage!==page){
+  if(vybeCameraSwipePage){vybeCameraSwipePage.style.display='';vybeCameraSwipePage.style.position='';vybeCameraSwipePage.style.top='';vybeCameraSwipePage.style.left='';vybeCameraSwipePage.style.width='';vybeCameraSwipePage.style.height='';vybeCameraSwipePage.style.zIndex='';vybeCameraSwipePage.style.background='';vybeCameraSwipePage.style.overflowY=''}
+  vybeCameraSwipePage=$('page-'+page);
+  const rect=camera.getBoundingClientRect(),w=window.innerWidth;
+  vybeCameraSwipePage.style.display='block';vybeCameraSwipePage.style.position='fixed';vybeCameraSwipePage.style.top='0';vybeCameraSwipePage.style.left=(dx<0?w:-w)+'px';vybeCameraSwipePage.style.width='100%';vybeCameraSwipePage.style.height='100dvh';vybeCameraSwipePage.style.zIndex='10001';vybeCameraSwipePage.style.background='var(--bg,#0b1020)';vybeCameraSwipePage.style.overflowY='auto';
+ }
+ const w=window.innerWidth,clamped=Math.max(-w,Math.min(w,dx));camera.style.transition='none';camera.style.transform='translate3d('+clamped+'px,0,0)';vybeCameraSwipePage.style.transition='none';vybeCameraSwipePage.style.left=(clamped<0?w+clamped:-w+clamped)+'px';g.lastX=t.clientX;
+},{passive:true});
+function finishVYBECameraSwipe(){
+ const g=vybeCameraSwipe;if(!g)return;vybeCameraSwipe=null;
+ if(g.axis!=='x'||!vybeCameraSwipePage){resetVYBECameraSwipe();return}
+ const dx=g.lastX-g.x,w=window.innerWidth,commit=Math.abs(dx)>w*.25||Math.abs(dx)>35;
+ const page=dx<0?'chat':'discover',camera=$('vybeCamera'),preview=vybeCameraSwipePage;
+ camera.style.transition='transform 220ms cubic-bezier(.2,.75,.25,1)';preview.style.transition='left 220ms cubic-bezier(.2,.75,.25,1)';
+ if(commit){camera.style.transform='translate3d('+(dx<0?-w:w)+'px,0,0)';preview.style.left='0px';setTimeout(()=>{resetVYBECameraSwipe();closeVYBECamera();nav(page)},225)}
+ else{camera.style.transform='translate3d(0,0,0)';preview.style.left=(dx<0?w:-w)+'px';setTimeout(resetVYBECameraSwipe,225)}
+}
+function resetVYBECameraSwipe(){
+ const camera=$('vybeCamera');camera.style.transform='';camera.style.transition='';
+ if(vybeCameraSwipePage){['display','position','top','left','width','height','zIndex','background','overflowY','transition'].forEach(k=>vybeCameraSwipePage.style[k]='');vybeCameraSwipePage=null}
+}
+document.addEventListener('touchend',finishVYBECameraSwipe,{passive:true});
+document.addEventListener('touchcancel',finishVYBECameraSwipe,{passive:true});
 /* TikTok-style horizontal navigation follows the visible mobile tab order */
 let vybePageTouchStart=null,vybeSwipePreview=null,vybeSwipeCurrent=null,vybeSwipeLocked=false,vybeSwipeTarget='';
 const vybeSwipePages=['feed','discover','camera','chat','rooms','profile'];
