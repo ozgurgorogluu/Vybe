@@ -263,18 +263,21 @@ async function loadRooms(){
 }
 function nav(page){if(page==='profile')showMainProfile();document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));$('page-'+page).classList.add('active');document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===page));$('topProfileControls').hidden=page!=='profile';$('pageTitle').textContent=page==='profile'?(profile?.username||user?.email?.split('@')[0]||'vybe'):titles[page][0];$('pageSub').textContent=page==='profile'?'':titles[page][1];if(page==='friends')loadFriends();if(page==='rooms')loadRooms();if(page==='chat')loadConversations();if(page==='discover'){loadDiscoverReels();}if(page==='profile')loadFollowStats()}
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.page)));
-/* TikTok-style interactive page drag: follow the finger, commit or spring back */
-let vybePageTouchStart=null,vybeSwipePreview=null,vybeSwipeCurrent=null,vybeSwipeLocked=false;
-const vybeSwipePages=['feed','discover','friends','chat','rooms','profile'];
+/* TikTok-style horizontal navigation follows the visible mobile tab order */
+let vybePageTouchStart=null,vybeSwipePreview=null,vybeSwipeCurrent=null,vybeSwipeLocked=false,vybeSwipeTarget='';
+const vybeSwipePages=['feed','discover','camera','chat','rooms','profile'];
 function vybeClearSwipe(){
- if(vybeSwipePreview){['position','top','left','width','height','overflowY','zIndex','background','transition'].forEach(k=>vybeSwipePreview.style[k]='');vybeSwipePreview.style.display='';vybeSwipePreview=null}
+ if(vybeSwipePreview){
+  if(vybeSwipeTarget==='camera'){vybeSwipePreview.style.transform='';vybeSwipePreview.hidden=true}
+  else{['position','top','left','width','height','overflowY','zIndex','background','transition'].forEach(k=>vybeSwipePreview.style[k]='');vybeSwipePreview.style.display=''}
+  vybeSwipePreview=null;
+ }
  if(vybeSwipeCurrent){vybeSwipeCurrent.style.transform='';vybeSwipeCurrent.style.transition='';vybeSwipeCurrent=null}
- vybeSwipeLocked=false;
+ vybeSwipeTarget='';vybeSwipeLocked=false;
 }
 document.addEventListener('touchstart',e=>{
- if(e.touches.length!==1){vybePageTouchStart=null;return}
- const t=e.touches[0],active=document.querySelector('.section.active');
- if(!active)return;
+ if(e.touches.length!==1||e.target.closest('#vybeCamera')){vybePageTouchStart=null;return}
+ const t=e.touches[0],active=document.querySelector('.section.active');if(!active)return;
  vybePageTouchStart={x:t.clientX,y:t.clientY,lastX:t.clientX,lastTime:Date.now(),axis:null,previewDirection:0};
  vybeSwipeCurrent=active;
 },{passive:true});
@@ -286,43 +289,53 @@ document.addEventListener('touchmove',e=>{
  const active=vybeSwipeCurrent;if(!active)return;
  const current=active.id.replace('page-',''),index=vybeSwipePages.indexOf(current),direction=dx<0?-1:1,nextIndex=index+(direction<0?1:-1);
  g.lastX=t.clientX;g.lastTime=Date.now();
- if(index<0||nextIndex<0||nextIndex>=vybeSwipePages.length){if(vybeSwipePreview){vybeSwipePreview.style.left=(direction<0?window.innerWidth:-window.innerWidth)+'px'}return}
+ if(index<0||nextIndex<0||nextIndex>=vybeSwipePages.length)return;
+ const target=vybeSwipePages[nextIndex];
  if(g.previewDirection!==direction){
-  if(vybeSwipePreview){['position','top','left','width','height','overflowY','zIndex','background','transition'].forEach(k=>vybeSwipePreview.style[k]='');vybeSwipePreview.style.display=''}
-  vybeSwipePreview=document.getElementById('page-'+vybeSwipePages[nextIndex]);
-  g.previewDirection=direction;
-  if(!vybeSwipePreview)return;
-  const rect=active.getBoundingClientRect(),w=window.innerWidth;
-  vybeSwipePreview.style.display='block';vybeSwipePreview.style.position='fixed';
-  vybeSwipePreview.style.top=rect.top+'px';vybeSwipePreview.style.left=(direction<0?w:-w)+'px';
-  vybeSwipePreview.style.width='100%';vybeSwipePreview.style.height='calc(100dvh - '+rect.top+'px)';
-  vybeSwipePreview.style.overflowY='auto';vybeSwipePreview.style.zIndex='5';
-  vybeSwipePreview.style.background='var(--bg,#0b1020)';
-  vybeSwipePreview.style.transition='none';active.style.transition='none';
+  if(vybeSwipePreview){
+   if(vybeSwipeTarget==='camera'){vybeSwipePreview.style.transform='';vybeSwipePreview.hidden=true}
+   else{['position','top','left','width','height','overflowY','zIndex','background','transition'].forEach(k=>vybeSwipePreview.style[k]='');vybeSwipePreview.style.display=''}
+  }
+  vybeSwipeTarget=target;
+  vybeSwipePreview=document.getElementById(target==='camera'?'vybeCamera':'page-'+target);
+  g.previewDirection=direction;if(!vybeSwipePreview)return;
+  const w=window.innerWidth;
+  if(target==='camera'){vybeSwipePreview.hidden=false;vybeSwipePreview.style.transition='none';vybeSwipePreview.style.transform='translate3d('+(direction<0?w:-w)+'px,0,0)'}
+  else{
+   const rect=active.getBoundingClientRect();
+   vybeSwipePreview.style.display='block';vybeSwipePreview.style.position='fixed';
+   vybeSwipePreview.style.top=rect.top+'px';vybeSwipePreview.style.left=(direction<0?w:-w)+'px';
+   vybeSwipePreview.style.width='100%';vybeSwipePreview.style.height='calc(100dvh - '+rect.top+'px)';
+   vybeSwipePreview.style.overflowY='auto';vybeSwipePreview.style.zIndex='5';
+   vybeSwipePreview.style.background='var(--bg,#0b1020)';vybeSwipePreview.style.transition='none';
+  }
+  active.style.transition='none';
  }
  const w=window.innerWidth,clamped=Math.max(-w,Math.min(w,dx));
  active.style.transform='translate3d('+clamped+'px,0,0)';
- vybeSwipePreview.style.left=(clamped<0?w+clamped:-w+clamped)+'px';
- g.lastX=t.clientX;g.lastTime=Date.now();
+ if(vybeSwipeTarget==='camera')vybeSwipePreview.style.transform='translate3d('+(direction<0?w+clamped:-w+clamped)+'px,0,0)';
+ else vybeSwipePreview.style.left=(clamped<0?w+clamped:-w+clamped)+'px';
 },{passive:true});
 function vybeFinishPageSwipe(){
- const g=vybePageTouchStart;if(!g)return;
- vybePageTouchStart=null;
+ const g=vybePageTouchStart;if(!g)return;vybePageTouchStart=null;
  if(g.axis!=='x'||!vybeSwipePreview){vybeClearSwipe();return}
  const dx=g.lastX-g.x,w=window.innerWidth,active=vybeSwipeCurrent,preview=vybeSwipePreview;
  const current=active.id.replace('page-',''),index=vybeSwipePages.indexOf(current),nextIndex=dx<0?index+1:index-1;
  const valid=nextIndex>=0&&nextIndex<vybeSwipePages.length;
  const commit=valid&&(Math.abs(dx)>w*.25||Math.abs(dx)>35&&Math.abs(dx)/(Math.max(1,Date.now()-g.lastTime))>.45);
  vybeSwipeLocked=true;active.style.transition='transform 220ms cubic-bezier(.2,.75,.25,1)';
+ if(vybeSwipeTarget==='camera'){
+  preview.style.transition='transform 220ms cubic-bezier(.2,.75,.25,1)';
+  if(commit){active.style.transform='translate3d('+(dx<0?-w:w)+'px,0,0)';preview.style.transform='translate3d(0,0,0)';setTimeout(()=>{vybeClearSwipe();openVYBECamera()},225)}
+  else{active.style.transform='translate3d(0,0,0)';preview.style.transform='translate3d('+(dx<0?w:-w)+'px,0,0)';setTimeout(vybeClearSwipe,225)}
+  return;
+ }
  preview.style.transition='left 220ms cubic-bezier(.2,.75,.25,1)';
  if(commit){
-  active.style.transform='translate3d('+(dx<0?-w:w)+'px,0,0)';
-  preview.style.left='0px';
+  active.style.transform='translate3d('+(dx<0?-w:w)+'px,0,0)';preview.style.left='0px';
   setTimeout(()=>{const page=vybeSwipePages[nextIndex];vybeClearSwipe();nav(page)},225);
  }else{
-  active.style.transform='translate3d(0,0,0)';
-  const rect=active.getBoundingClientRect();preview.style.left=(dx<0?w:-w)+'px';
-  setTimeout(vybeClearSwipe,225);
+  active.style.transform='translate3d(0,0,0)';preview.style.left=(dx<0?w:-w)+'px';setTimeout(vybeClearSwipe,225);
  }
 }
 document.addEventListener('touchend',vybeFinishPageSwipe,{passive:true});
