@@ -983,10 +983,7 @@ layer.querySelector('#storyHeart').addEventListener('click',async()=>{
    if(choice==='5'){const raw=prompt('Hikâyeni gizlemek istediğin kullanıcı adlarını virgülle yaz');if(raw===null)return;const names=raw.split(',').map(x=>x.trim().replace(/^@/,'')).filter(Boolean);const {data:people}=await sb.from('profiles').select('id').in('username',names);const ids=[...new Set([...(vybeStorySettings?.hidden_from_ids||[]),...(people||[]).map(x=>x.id)])];if(await saveMyStorySettings({hidden_from_ids:ids}))toast('Hikâye gizlilik listen güncellendi.');return}
    return;
   }
-  const choice=prompt('1: Bu kişinin hikâyelerini sessize al\\n2: Hikâyelerini bu kişiden gizle\\n3: Bu hikâyeyi bildir');
-  if(choice==='1'){const ids=[...new Set([...(vybeStorySettings?.muted_user_ids||[]),g.ownerId])];if(await saveMyStorySettings({muted_user_ids:ids})){toast('Hikâyeler sessize alındı.');close()}}
-  if(choice==='2'){const ids=[...new Set([...(vybeStorySettings?.hidden_from_ids||[]),g.ownerId])];if(await saveMyStorySettings({hidden_from_ids:ids}))toast('Bu kullanıcıdan hikâye gizleme isteği kaydedildi.')}
-  if(choice==='3')toast('Bildirim özelliği için rapor akışı sonraki aşamada bağlanacak.');
+  return;
  });
  render();
 }
