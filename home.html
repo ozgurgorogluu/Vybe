@@ -856,10 +856,10 @@ layer.querySelector('#storyHeart').addEventListener('click',async()=>{
  layer.querySelector('#storyCommentClose').addEventListener('click',closeStoryComment);
  
  layer.querySelectorAll('[data-comment-emoji]').forEach(b=>b.addEventListener('click',()=>{commentInput.value+=b.dataset.commentEmoji;commentInput.focus()}));
- const openStoryComment=()=>{closeShare();layer.querySelector('#storyReplyInput').blur();pause();commentSheet.hidden=false;updateStoryKeyboard();commentInput.focus({preventScroll:true});refreshStoryKeyboard()};
+ const openStoryComment=()=>{selectedStoryMentions=[];closeShare();layer.querySelector('#storyReplyInput').blur();pause();commentSheet.hidden=false;updateStoryKeyboard();commentInput.focus({preventScroll:true});refreshStoryKeyboard()};
  let mentionMatches=[],selectedStoryMentions=[];
  commentInput.addEventListener('input',async()=>{
-  const before=commentInput.value.slice(0,commentInput.selectionStart),match=before.match(/(?:^|\s)@([\w.]{1,24})$/);
+  const before=commentInput.value.slice(0,commentInput.selectionStart),match=before.match(/(?:^|\s)@([\w.]{0,24})$/);
   if(!match){mentionBox.hidden=true;return}
   const term=match[1]||'';
   const {data:friendRows}=await sb.from('friendships').select('requester_id,addressee_id').eq('status','accepted').or('requester_id.eq.'+user.id+',addressee_id.eq.'+user.id);
