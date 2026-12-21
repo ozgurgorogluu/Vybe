@@ -731,9 +731,9 @@ async function openStoryGroup(ownerId){
  const visibilityHandler=()=>{if(document.hidden)pause();else resume()};
  document.addEventListener('keydown',keyHandler);document.addEventListener('visibilitychange',visibilityHandler);
  const storyViewer=layer.querySelector('.story-full-viewer');
- layer.addEventListener('pointerdown',e=>{if(e.target.closest('button,input,form'))return;storyViewer.classList.add('hold-clean');pause()});
- const releaseStoryHold=()=>storyViewer.classList.remove('hold-clean');
- layer.addEventListener('pointerup',e=>{releaseStoryHold();if(e.target.closest('button,input,form'))return;resume()});
+ layer.addEventListener('pointerdown',e=>{if(e.target.closest('input,form,.story-close,#storyMore,#storyHeart,#storyCommentOpen'))return;storyViewer.classList.add('hold-clean');pause()});
+ const releaseStoryHold=()=>{storyViewer.classList.remove('hold-clean');resume()};
+ layer.addEventListener('pointerup',releaseStoryHold);
  layer.addEventListener('pointercancel',releaseStoryHold);
  layer.addEventListener('pointerleave',releaseStoryHold);
  layer.querySelector('[data-story-prev]').addEventListener('click',previous);
