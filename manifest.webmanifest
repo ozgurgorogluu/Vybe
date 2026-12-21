@@ -1,0 +1,25 @@
+{
+  "id": "./app.html",
+  "name": "VYBE — Sosyal alanın",
+  "short_name": "VYBE",
+  "description": "Arkadaşlarınla bağlantıda kal, toplulukları keşfet ve anlarını paylaş.",
+  "lang": "tr",
+  "start_url": "./app.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait-primary",
+  "background_color": "#090b14",
+  "theme_color": "#090b14",
+  "icons": [
+    {
+      "src": "./icons/vybe-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
