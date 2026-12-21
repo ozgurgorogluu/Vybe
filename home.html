@@ -912,7 +912,6 @@ layer.querySelector('#storyHeart').addEventListener('click',async()=>{
  layer.querySelector('#storyOwnerMoreClose').addEventListener('click',closeOwnerSheets);
  layer.querySelector('#storyOwnerMoreCancel').addEventListener('click',closeOwnerSheets);
  layer.querySelector('#storyOwnerSay').addEventListener('click',()=>{openStoryComment();commentInput.focus()});
- layer.querySelector('#storyCommentOpen').addEventListener('click',()=>{openStoryComment();commentInput.focus()});
  layer.querySelector('#storyOwnerShare').addEventListener('click',showShare);
  layer.querySelector('#storySendOpen').addEventListener('click',showShare);
  layer.querySelector('#storyMentionOpen').addEventListener('click',()=>{openStoryComment();commentInput.value='@';commentInput.dispatchEvent(new Event('input',{bubbles:true}));commentInput.focus()});
