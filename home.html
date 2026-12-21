@@ -258,6 +258,17 @@
 .story-action-menu button+button{border-top:1px solid #ffffff12;}
 .story-action-menu button:active{background:#ffffff18;}
 .story-action-menu button:first-child{color:#ffb4c8;}
+
+
+/* Klavye acikken mesaj/yorum cubugu gorunen klavye alaninin hemen ustunde kalir; hikaye medyasi layout viewportta sabit kalir */
+.story-fullscreen{height:100lvh!important;min-height:100lvh!important;max-height:100lvh!important;overflow:hidden!important}
+.story-fullscreen .story-full-viewer{position:absolute!important;inset:0!important;height:100lvh!important;min-height:100lvh!important;max-height:100lvh!important;overflow:hidden!important}
+.story-fullscreen .story-media-slot,.story-fullscreen .story-media-slot .story-view{height:100lvh!important;max-height:100lvh!important}
+.story-fullscreen .story-bottom-tools{position:absolute!important;left:0!important;right:0!important;bottom:calc(var(--story-keyboard-inset,0px) + env(safe-area-inset-bottom) + 8px)!important;z-index:20!important;transform:none!important;visibility:visible!important;display:flex!important}
+.story-fullscreen .story-bottom-tools form{display:flex!important;flex:1 1 auto!important;min-width:0!important}
+.story-fullscreen .story-bottom-tools input{display:block!important;min-width:0!important;flex:1 1 auto!important}
+.story-fullscreen .story-comment-sheet:not([hidden]){position:absolute!important;left:0!important;right:0!important;bottom:calc(var(--story-keyboard-inset,0px) + env(safe-area-inset-bottom))!important;z-index:21!important;display:block!important}
+.story-fullscreen .story-comment-sheet[hidden]{display:none!important}
 </style></head>
 <body><div class="app">
 <aside><div class="brand">VYBE</div><nav class="nav" id="sideNav">
@@ -760,10 +771,21 @@ layer.querySelector('#storyHeart').addEventListener('click',async()=>{
   }
   input.value='';toast('Mesajın gönderildi.');
  });
- const updateStoryKeyboard=()=>{const vv=window.visualViewport;const inset=vv?Math.max(0,window.innerHeight-vv.height-vv.offsetTop):0;layer.style.setProperty('--story-keyboard-inset',inset+'px')};
- if(window.visualViewport){window.visualViewport.addEventListener('resize',updateStoryKeyboard);window.visualViewport.addEventListener('scroll',updateStoryKeyboard)}
- const removeStoryKeyboardListeners=()=>{if(window.visualViewport){window.visualViewport.removeEventListener('resize',updateStoryKeyboard);window.visualViewport.removeEventListener('scroll',updateStoryKeyboard)}};
- layer.querySelectorAll('#storyReplyInput,#storyCommentInput').forEach(el=>{el.addEventListener('focus',()=>{updateStoryKeyboard();setTimeout(updateStoryKeyboard,80)});el.addEventListener('blur',()=>setTimeout(updateStoryKeyboard,120))});
+ const updateStoryKeyboard=()=>{
+  const vv=window.visualViewport;
+  const layoutHeight=Math.max(document.documentElement.clientHeight||0,window.innerHeight||0);
+  const visibleBottom=vv?Math.max(0,vv.height+vv.offsetTop):layoutHeight;
+  const inset=vv?Math.max(0,layoutHeight-visibleBottom):0;
+  layer.style.setProperty('--story-keyboard-inset',inset+'px');
+ };
+ const refreshStoryKeyboard=()=>{updateStoryKeyboard();requestAnimationFrame(updateStoryKeyboard);setTimeout(updateStoryKeyboard,120);setTimeout(updateStoryKeyboard,280)};
+ if(window.visualViewport){window.visualViewport.addEventListener('resize',refreshStoryKeyboard);window.visualViewport.addEventListener('scroll',refreshStoryKeyboard)}
+ window.addEventListener('resize',refreshStoryKeyboard);
+ const removeStoryKeyboardListeners=()=>{if(window.visualViewport){window.visualViewport.removeEventListener('resize',refreshStoryKeyboard);window.visualViewport.removeEventListener('scroll',refreshStoryKeyboard)}window.removeEventListener('resize',refreshStoryKeyboard)};
+ layer.querySelectorAll('#storyReplyInput,#storyCommentInput').forEach(el=>{
+  el.addEventListener('focus',refreshStoryKeyboard);
+  el.addEventListener('blur',()=>setTimeout(refreshStoryKeyboard,180));
+ });
  const commentSheet=layer.querySelector('#storyCommentSheet'),commentInput=layer.querySelector('#storyCommentInput'),mentionBox=layer.querySelector('#storyMentionResults');
  layer.querySelector('#storyCommentOpen').addEventListener('click',()=>{if(!commentSheet.hidden){commentSheet.hidden=true;mentionBox.hidden=true;resume();return}layer.querySelector('#storyShareSheet').hidden=true;commentSheet.hidden=false;pause()});
  
