@@ -660,7 +660,7 @@ async function openStoryGroup(ownerId){
   groups=[...groups,{ownerId,items:data,profile:data[0].profile||{},allSeen:false}];groupIndex=groups.length-1;
  }
  let storyIndex=0,timer=null,startedAt=0,remaining=5500,paused=false,layer=null,progressFrame=null;
- const storyPageScrollY=window.scrollY||window.pageYOffset||0,storyHtmlOverflow=document.documentElement.style.overflow,storyBodyOverflow=document.body.style.overflow;
+ const storyPageScrollY=window.scrollY||window.pageYOffset||0,storyLayoutViewportHeight=window.innerHeight,storyHtmlOverflow=document.documentElement.style.overflow,storyBodyOverflow=document.body.style.overflow;
  document.documentElement.classList.add('story-keyboard-lock');document.body.classList.add('story-keyboard-lock');document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden';
  const duration=st=>st.media_type==='video'?Math.max(5000,Math.min(60000,((Number(st.duration)||12)*1000))):4500;
  layer=document.createElement('div');layer.className='story-overlay story-fullscreen';
@@ -814,9 +814,8 @@ layer.querySelector('#storyHeart').addEventListener('click',async()=>{
  const keepStoryViewport=()=>{if(Math.abs((window.scrollY||window.pageYOffset||0)-storyPageScrollY)>1)window.scrollTo(0,storyPageScrollY)};
  const updateStoryKeyboard=()=>{
   const vv=window.visualViewport;
-  const layoutHeight=Math.max(document.documentElement.clientHeight||0,window.innerHeight||0);
-  const visibleBottom=vv?Math.max(0,vv.height+vv.offsetTop):layoutHeight;
-  const inset=vv?Math.max(0,layoutHeight-visibleBottom):0;
+  const visibleBottom=vv?Math.max(0,vv.height+vv.offsetTop):storyLayoutViewportHeight;
+  const inset=vv?Math.max(0,storyLayoutViewportHeight-visibleBottom):0;
   layer.style.setProperty('--story-keyboard-inset',inset+'px');
   keepStoryViewport();
  };
