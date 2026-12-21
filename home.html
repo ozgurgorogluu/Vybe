@@ -678,18 +678,18 @@ layer.querySelector('#storyHeart').addEventListener('click',async()=>{
  layer.querySelectorAll('[data-comment-emoji]').forEach(b=>b.addEventListener('click',()=>{commentInput.value+=b.dataset.commentEmoji;commentInput.focus()}));
  let mentionMatches=[];
  commentInput.addEventListener('input',async()=>{
-  const before=commentInput.value.slice(0,commentInput.selectionStart),match=before.match(/(?:^|\\s)@([\\w.]{1,24})$/);
+  const before=commentInput.value.slice(0,commentInput.selectionStart),match=before.match(/(?:^|\s)@([\w.]{1,24})$/);
   if(!match){mentionBox.hidden=true;return}
   const term=match[1];if(!term){mentionBox.hidden=true;return}
   const {data}=await sb.from('profiles').select('id,username,display_name,avatar_url').ilike('username',term+'%').neq('id',user.id).limit(6);
   mentionMatches=data||[];mentionBox.innerHTML=mentionMatches.map(p=>'<button type="button" data-mention-user="'+esc(p.id)+'">@'+esc(p.username)+' · '+esc(p.display_name||'VYBE üyesi')+'</button>').join('')||'<small>Arkadaş bulunamadı.</small>';mentionBox.hidden=false;
  });
- mentionBox.addEventListener('click',e=>{const b=e.target.closest('[data-mention-user]');if(!b)return;const p=mentionMatches.find(x=>x.id===b.dataset.mentionUser);if(!p)return;const pos=commentInput.selectionStart,before=commentInput.value.slice(0,pos),after=commentInput.value.slice(pos);commentInput.value=before.replace(/@([\\w.]{1,24})$/,'@'+p.username+' ')+after;mentionBox.hidden=true;commentInput.focus()});
+ mentionBox.addEventListener('click',e=>{const b=e.target.closest('[data-mention-user]');if(!b)return;const p=mentionMatches.find(x=>x.id===b.dataset.mentionUser);if(!p)return;const pos=commentInput.selectionStart,before=commentInput.value.slice(0,pos),after=commentInput.value.slice(pos);commentInput.value=before.replace(/@([\w.]{1,24})$/,'@'+p.username+' ')+after;mentionBox.hidden=true;commentInput.focus()});
  layer.querySelector('#storyCommentSend').addEventListener('click',async()=>{
   const st=currentStory(),body=commentInput.value.trim();if(!body)return;
   const {error}=await sb.from('story_interactions').insert({story_id:st.id,actor_id:user.id,interaction_type:'comment',body});
   if(error){toast('Yorum gönderilemedi: '+error.message);return}
-  const handles=[...body.matchAll(/@([\\w.]{1,24})/g)].map(x=>x[1]);
+  const handles=[...body.matchAll(/@([\w.]{1,24})/g)].map(x=>x[1]);
   if(st.user_id!==user.id)await sb.from('notifications').insert({user_id:st.user_id,actor_id:user.id,type:'story_comment',entity_type:'story',entity_id:st.id,title:'Hikâyene yorum yaptı',body:(profile?.display_name||'Bir kullanıcı')+' hikâyene yorum yaptı.'});
   if(handles.length){const {data:tagged}=await sb.from('profiles').select('id,username').in('username',handles);for(const p of tagged||[])if(p.id!==user.id&&p.id!==st.user_id)await sb.from('notifications').insert({user_id:p.id,actor_id:user.id,type:'story_mention',entity_type:'story',entity_id:st.id,title:'Bir hikâye yorumunda etiketlendin',body:(profile?.display_name||'Bir kullanıcı')+' seni bir hikâye yorumunda etiketledi.'})}
   commentInput.value='';mentionBox.hidden=true;commentSheet.hidden=true;layer.querySelector('#storyShareSheet').hidden=false;toast('Yorumun paylaşıldı. Şimdi istersen hikâyeyi gönderebilirsin.');
