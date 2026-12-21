@@ -873,14 +873,24 @@ layer.querySelector('#storyHeart').addEventListener('click',async()=>{
  layer.querySelector('#storyShareClose')?.addEventListener('click',closeShare);
  shareBackdrop.addEventListener('click',closeShare);
  layer.addEventListener('click',e=>{
-  if(!shareSheet.hidden){
-   const insideShare=e.target.closest('#storyShareSheet');
-   const shareControl=e.target.closest('#storyShare,[data-share-user],[data-share-own-story],[data-share-vybe],[data-share-whatsapp],[data-share-external],[data-share-copy],#storyShareAdd,#storyShareClose');
-   if(!insideShare&&!shareControl){closeShare();return}
+  const replyInput=layer.querySelector('#storyReplyInput');
+  const replyIsActive=document.activeElement===replyInput;
+  const shareOpen=!shareSheet.hidden;
+  const commentOpen=!commentSheet.hidden;
+  const insideShare=e.target.closest('#storyShareSheet');
+  const insideComment=e.target.closest('#storyCommentSheet,#storyCommentOpen,#storyReplyForm');
+  const insideReply=e.target.closest('#storyReplyForm');
+  if(shareOpen&&!insideShare){
+   closeShare();
+   e.preventDefault();e.stopImmediatePropagation();return;
   }
-  if(!commentSheet.hidden){
-   const insideComment=e.target.closest('#storyCommentSheet,#storyCommentOpen,#storyReplyForm');
-   if(!insideComment){commentSheet.hidden=true;mentionBox.hidden=true;commentInput.blur();resume()}
+  if(commentOpen&&!insideComment){
+   commentSheet.hidden=true;mentionBox.hidden=true;commentInput.blur();resume();
+   e.preventDefault();e.stopImmediatePropagation();return;
+  }
+  if(replyIsActive&&!insideReply&&!e.target.closest('#storyShare,#storyCommentOpen')){
+   replyInput.blur();
+   e.preventDefault();e.stopImmediatePropagation();return;
   }
  });
  shareSearch.addEventListener('input',()=>renderSharePeople(shareSearch.value));
