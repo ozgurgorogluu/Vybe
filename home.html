@@ -824,11 +824,8 @@ layer.querySelector('#storyHeart').addEventListener('click',async()=>{
  layer.querySelector('#storyReplyForm').addEventListener('submit',async e=>{
   e.preventDefault();const st=currentStory(),input=layer.querySelector('#storyReplyInput'),body=input.value.trim();if(!body||storyReplySending)return;storyReplySending=true;pause();
   if(st.user_id===user.id){storyReplySending=false;toast('Kendi hikâyene yanıt gönderemezsin.');return}
-  const {data:conversationId,error:chatError}=await sb.rpc('start_direct_conversation',{p_peer_id:st.user_id});
-  if(chatError||!conversationId){storyReplySending=false;toast('Sohbet açılamadı: '+(chatError?.message||'Konuşma oluşturulamadı.'));input.focus();return}
-  const {error:messageError}=await sb.from('messages').insert({conversation_id:conversationId,sender_id:user.id,body:'Hikâyene yanıt: '+body,message_type:'text'});
-  if(messageError){storyReplySending=false;toast('Yanıt gönderilemedi: '+messageError.message);input.focus();return}
-  await sb.from('notifications').insert({user_id:st.user_id,actor_id:user.id,type:'story_reply',entity_type:'story',entity_id:st.id,title:'Hikâyene mesaj gönderdi',body:(profile?.display_name||'Bir kullanıcı')+' hikâyene yanıt verdi.'});
+  const {error:replyError}=await sb.rpc('send_story_reply',{p_story_id:st.id,p_body:body});
+  if(replyError){storyReplySending=false;toast('Yanıt gönderilemedi: '+replyError.message);input.focus();return}
   input.value='';storyReplySending=false;input.blur();resume();toast('Mesajın gönderildi.');
  });
  const keepStoryViewport=()=>{if(Math.abs((window.scrollY||window.pageYOffset||0)-storyPageScrollY)>1)window.scrollTo(0,storyPageScrollY)};
@@ -871,11 +868,8 @@ layer.querySelector('#storyHeart').addEventListener('click',async()=>{
   const st=currentStory(),body=commentInput.value.trim();if(!body||storyCommentSending)return;
   storyCommentSending=true;
   if(st.user_id===user.id){storyCommentSending=false;toast('Kendi hikâyene yanıt gönderemezsin.');return}
-  const {data:conversationId,error:chatError}=await sb.rpc('start_direct_conversation',{p_peer_id:st.user_id});
-  if(chatError||!conversationId){storyCommentSending=false;toast('Sohbet açılamadı: '+(chatError?.message||'Konuşma oluşturulamadı.'));return}
-  const {error:messageError}=await sb.from('messages').insert({conversation_id:conversationId,sender_id:user.id,body:'Hikâyene yanıt: '+body,message_type:'text'});
-  if(messageError){storyCommentSending=false;toast('Yanıt gönderilemedi: '+messageError.message);return}
-  await sb.from('notifications').insert({user_id:st.user_id,actor_id:user.id,type:'story_reply',entity_type:'story',entity_id:st.id,title:'Hikâyene mesaj gönderdi',body:(profile?.display_name||'Bir kullanıcı')+' hikâyene yanıt verdi.'});
+  const {error:replyError}=await sb.rpc('send_story_reply',{p_story_id:st.id,p_body:body});
+  if(replyError){storyCommentSending=false;toast('Yanıt gönderilemedi: '+replyError.message);return}
   commentInput.value='';mentionBox.hidden=true;closeStoryComment();storyCommentSending=false;toast('Yanıtın özel mesaj olarak gönderildi.');
  }
  commentInput.addEventListener('blur',()=>{
