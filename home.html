@@ -282,6 +282,8 @@ html.story-keyboard-lock,body.story-keyboard-lock{overflow:hidden!important;over
 /* Hikâye altındaki mesaj/beğeni/yorum/paylaşım araçlarının arkasındaki siyah şeridi kaldır */
 .story-fullscreen .story-bottom-tools,.story-fullscreen .story-bottom-tools::before,.story-fullscreen .story-bottom-tools::after{background:transparent!important;background-image:none!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:0!important;filter:none!important}
 .story-fullscreen .story-bottom-tools{padding:12px 0 calc(env(safe-area-inset-bottom) + 12px)!important}
+
+.story-owner-tools{position:absolute!important;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:22;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;padding:9px;border-radius:17px;background:#101522ed;backdrop-filter:blur(16px)}.story-owner-tools[hidden],.story-activity-sheet[hidden],.story-owner-more-sheet[hidden]{display:none!important}.story-owner-tools button{border:1px solid #ffffff28;border-radius:12px;background:#ffffff12;color:#fff;padding:9px 10px;font-size:11px;font-weight:750}.story-owner-tools button:first-child{flex:1;min-width:115px;text-align:left}.story-activity-sheet,.story-owner-more-sheet{position:absolute;z-index:35;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 8px);max-height:58%;overflow:auto;padding:13px;border:1px solid #ffffff30;border-radius:18px;background:#111827f7;box-shadow:0 -12px 36px #0008}.story-activity-summary{padding:10px 2px;color:#d8deed;font-size:12px}.story-activity-tabs{display:flex;gap:6px;margin-bottom:10px}.story-activity-tabs button,.story-owner-more-sheet>button{border:0;border-radius:10px;background:#ffffff12;color:#fff;padding:9px 11px}.story-owner-more-sheet>button{display:block;width:100%;margin-top:6px;text-align:left}.story-activity-person{display:flex;align-items:center;gap:9px;padding:9px 2px;border-bottom:1px solid #ffffff12;font-size:12px}.story-activity-person img,.story-activity-person i{width:32px;height:32px;border-radius:50%;object-fit:cover;background:#39334f;display:grid;place-items:center;font-style:normal}.story-activity-person b{flex:1}.story-activity-person span{color:#c4cada;max-width:52%;overflow:hidden;text-overflow:ellipsis}.story-fullscreen .story-bottom-tools{z-index:21}.story-fullscreen .story-activity-sheet,.story-fullscreen .story-owner-more-sheet{position:absolute}
 </style></head>
 <body><div class="app">
 <aside><div class="brand">VYBE</div><nav class="nav" id="sideNav">
@@ -867,8 +869,7 @@ layer.querySelector('#storyHeart').addEventListener('click',async()=>{
  const sendStoryComment=async()=>{
   const st=currentStory(),body=commentInput.value.trim();if(!body||storyCommentSending)return;
   storyCommentSending=true;
-  if(st.user_id===user.id){storyCommentSending=false;toast('Kendi hikâyene yanıt gönderemezsin.');return}
-  const {error:replyError}=await sb.rpc('send_story_reply',{p_story_id:st.id,p_body:body});
+    const {error:replyError}=await sb.rpc('send_story_reply',{p_story_id:st.id,p_body:body});
   if(replyError){storyCommentSending=false;toast('Yanıt gönderilemedi: '+replyError.message);return}
   commentInput.value='';mentionBox.hidden=true;closeStoryComment();storyCommentSending=false;toast('Yanıtın özel mesaj olarak gönderildi.');
  }
@@ -888,6 +889,62 @@ layer.querySelector('#storyHeart').addEventListener('click',async()=>{
  const showShare=async()=>{commentSheet.hidden=true;mentionBox.hidden=true;commentInput.blur();layer.querySelector('#storyReplyInput').blur();shareSheet.hidden=false;shareBackdrop.hidden=false;pause();shareSearch.value='';shareFriends.innerHTML='<div class="share-loading">Kişiler yükleniyor...</div>';if(!sharePeople.length){const {data,error}=await sb.from('profiles').select('id,username,display_name,avatar_url').neq('id',user.id).order('display_name',{ascending:true}).limit(60);if(error){shareFriends.innerHTML='<div class="share-loading">Kişiler yüklenemedi.</div>';return}sharePeople=data||[]}renderSharePeople('')};
  function renderSharePeople(q){const query=(q||'').toLocaleLowerCase('tr-TR');const rows=sharePeople.filter(p=>((p.display_name||'')+' '+(p.username||'')).toLocaleLowerCase('tr-TR').includes(query)).slice(0,30);shareFriends.innerHTML=rows.map(p=>'<button type="button" class="story-share-person" data-share-user="'+esc(p.id)+'">'+(p.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':'<span class="share-avatar">'+esc(initials(p.display_name||p.username||'V'))+'</span>')+'<b>'+esc(p.display_name||p.username||'VYBE üyesi')+'</b></button>').join('')||'<div class="share-loading">Kişi bulunamadı.</div>'}
  async function sendStoryToPerson(p){const st=currentStory();const {data:conversationId,error:chatError}=await sb.rpc('start_direct_conversation',{p_peer_id:p.id});if(chatError||!conversationId){toast('Sohbet açılamadı: '+(chatError?.message||''));return}const shareUrl=location.origin+location.pathname+'?story='+encodeURIComponent(st.id);const {error:messageError}=await sb.from('messages').insert({conversation_id:conversationId,sender_id:user.id,body:'Sana bir VYBE hikâyesi gönderdi: '+(st.caption||'Hikâyeyi görüntüle')+' '+shareUrl,message_type:'text'});if(messageError){toast('Hikâye gönderilemedi: '+messageError.message);return}await sb.from('notifications').insert({user_id:p.id,actor_id:user.id,type:'story_shared',entity_type:'story',entity_id:st.id,title:'Sana bir hikâye gönderdi',body:(profile?.display_name||'Bir kullanıcı')+' seninle bir hikâye paylaştı.'});toast('Hikâye gönderildi.');closeShare()}
+ 
+ const activitySheet=layer.querySelector('#storyActivitySheet'),ownerMoreSheet=layer.querySelector('#storyOwnerMoreSheet');
+ const closeOwnerSheets=()=>{activitySheet.hidden=true;ownerMoreSheet.hidden=true;resume()};
+ async function loadStoryActivity(tab='views'){
+  const st=currentStory();if(!st||st.user_id!==user.id)return;
+  const [viewsRes,likesRes,commentsRes]=await Promise.all([
+   sb.from('story_views').select('viewer_id,viewed_at').eq('story_id',st.id).order('viewed_at',{ascending:false}),
+   sb.from('story_reactions').select('user_id,reaction,created_at').eq('story_id',st.id).order('created_at',{ascending:false}),
+   sb.from('story_comments').select('id,author_id,body,mentions,created_at').eq('story_id',st.id).order('created_at',{ascending:false})
+  ]);
+  const views=viewsRes.data||[],likes=likesRes.data||[],comments=commentsRes.data||[];
+  layer.querySelector('#storyActivityCounts').textContent='· '+views.length+' görüntüleme';
+  layer.querySelector('#storyActivitySummary').textContent=views.length+' görüntüleme  ·  '+likes.length+' beğeni  ·  '+comments.length+' yorum';
+  const rows=tab==='views'?views:tab==='likes'?likes:comments;
+  const ids=[...new Set(rows.map(x=>tab==='views'?x.viewer_id:tab==='likes'?x.user_id:x.author_id).filter(Boolean))];
+  const {data:people}=ids.length?await sb.from('profiles').select('id,display_name,username,avatar_url').in('id',ids):{data:[]};
+  const byId=new Map((people||[]).map(p=>[p.id,p]));
+  const list=layer.querySelector('#storyActivityList');
+  list.innerHTML=rows.map(x=>{const id=tab==='views'?x.viewer_id:tab==='likes'?x.user_id:x.author_id,p=byId.get(id)||{},name=p.display_name||p.username||'VYBE üyesi',extra=tab==='comments'?'<span>'+esc(x.body)+'</span>':tab==='likes'?'<span>'+esc(x.reaction||'❤️')+'</span>':'<span>Görüntüledi</span>';return '<div class="story-activity-person">'+(p.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':'<i>'+esc(initials(name))+'</i>')+'<b>'+esc(name)+'</b>'+extra+'</div>'}).join('')||'<div class="share-loading">Henüz hareket yok.</div>';
+ }
+ layer.querySelector('#storyActivityOpen').addEventListener('click',async()=>{pause();activitySheet.hidden=false;ownerMoreSheet.hidden=true;await loadStoryActivity('views')});
+ layer.querySelector('#storyActivityClose').addEventListener('click',closeOwnerSheets);
+ layer.querySelectorAll('[data-story-activity-tab]').forEach(b=>b.addEventListener('click',()=>loadStoryActivity(b.dataset.storyActivityTab)));
+ layer.querySelector('#storyOwnerMore').addEventListener('click',()=>{pause();ownerMoreSheet.hidden=false;activitySheet.hidden=true;const st=currentStory();const disabled=st?.metadata?.comments_enabled===false;const toggle=ownerMoreSheet.querySelector('[data-owner-action="comments"]');if(toggle)toggle.textContent=disabled?'Yorum yapmayı aç':'Yorum yapmayı kapat'});
+ layer.querySelector('#storyOwnerMoreClose').addEventListener('click',closeOwnerSheets);
+ layer.querySelector('#storyOwnerMoreCancel').addEventListener('click',closeOwnerSheets);
+ layer.querySelector('#storyOwnerSay').addEventListener('click',()=>{openStoryComment();commentInput.focus()});
+ layer.querySelector('#storyCommentOpen').addEventListener('click',()=>{openStoryComment();commentInput.focus()});
+ layer.querySelector('#storyOwnerShare').addEventListener('click',showShare);
+ layer.querySelector('#storySendOpen').addEventListener('click',showShare);
+ layer.querySelector('#storyMentionOpen').addEventListener('click',()=>{openStoryComment();commentInput.value='@';commentInput.dispatchEvent(new Event('input',{bubbles:true}));commentInput.focus()});
+ layer.querySelector('#storyOwnerMoreSheet').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-owner-action]');if(!b)return;
+  const st=currentStory();if(!st||st.user_id!==user.id)return;
+  const action=b.dataset.ownerAction;b.disabled=true;
+  try{
+   if(action==='delete'){
+    if(!confirm('Bu hikâyeyi silmek istiyor musun?'))return;
+    const {error}=await sb.from('stories').delete().eq('id',st.id).eq('user_id',user.id);if(error)throw error;toast('Hikâye silindi.');close();
+   }else if(action==='feature'){
+    const next={...(st.metadata||{}),featured:true};const {error}=await sb.from('stories').update({metadata:next}).eq('id',st.id).eq('user_id',user.id);if(error)throw error;st.metadata=next;toast('Hikâye öne çıkarıldı.');
+   }else if(action==='save'){
+    const a=document.createElement('a');a.href=st.media_url;a.target='_blank';a.rel='noopener';a.download='vybe-hikaye';a.click();toast('Hikâye medyası açıldı; cihazından kaydedebilirsin.');
+   }else if(action==='promote'){
+    toast('Hikâye tanıtımı için reklam/ödeme adımı henüz bağlı değil.');
+   }else if(action==='settings'){
+    const enabled=st.metadata?.comments_enabled!==false;
+    const choice=confirm('Yorumlar şu anda '+(enabled?'açık':'kapalı')+'. Yorumları '+(enabled?'kapatmak':'açmak')+' ister misin?');
+    if(!choice)return;
+    const next={...(st.metadata||{}),comments_enabled:!enabled};const {error}=await sb.from('stories').update({metadata:next}).eq('id',st.id).eq('user_id',user.id);if(error)throw error;st.metadata=next;toast('Hikâye ayarı kaydedildi.');
+   }else if(action==='comments'){
+    const enabled=st.metadata?.comments_enabled!==false,next={...(st.metadata||{}),comments_enabled:!enabled};const {error}=await sb.from('stories').update({metadata:next}).eq('id',st.id).eq('user_id',user.id);if(error)throw error;st.metadata=next;toast(enabled?'Yorumlar kapatıldı.':'Yorumlar açıldı.');b.textContent=enabled?'Yorum yapmayı aç':'Yorum yapmayı kapat';
+   }
+  }catch(err){toast('İşlem tamamlanamadı: '+(err.message||'Bir hata oluştu'))}finally{b.disabled=false}
+ });
+
  layer.querySelector('#storyShare').addEventListener('click',showShare);
  layer.querySelector('#storyShareClose')?.addEventListener('click',closeShare);
  shareBackdrop.addEventListener('click',closeShare);
