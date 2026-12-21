@@ -700,6 +700,7 @@ async function openStoryGroup(ownerId){
   slot.innerHTML=st.media_type==='video'?'<video class="story-view" playsinline autoplay src="'+esc(st.media_url)+'"></video>':'<img class="story-view" src="'+esc(st.media_url)+'" alt="Hikâye">';
   const zoomMedia=slot.querySelector('.story-view');
   let pinchStart=0,pinchScale=1;
+  const pinchViewer=layer.querySelector('.story-full-viewer');
   slot.style.touchAction='none';
   zoomMedia.style.transformOrigin='center center';
   zoomMedia.style.touchAction='none';
@@ -707,12 +708,12 @@ async function openStoryGroup(ownerId){
   const pinchDistance=(a,b)=>Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
   layer.style.touchAction='none';
   layer.addEventListener('touchstart',e=>{
-   if(e.touches.length===2){e.preventDefault();e.stopPropagation();pinchStart=pinchDistance(e.touches[0],e.touches[1]);pinchScale=Number(zoomMedia.dataset.zoomScale||1);pause()}
+   if(e.touches.length===2){e.preventDefault();e.stopPropagation();pinchStart=pinchDistance(e.touches[0],e.touches[1]);pinchScale=Number(zoomMedia.dataset.zoomScale||1);pinchViewer?.classList.add('hold-clean');pause()}
   },{passive:false,capture:true});
   layer.addEventListener('touchmove',e=>{
    if(e.touches.length===2&&pinchStart>0){e.preventDefault();e.stopPropagation();const nextScale=Math.min(4,Math.max(1,pinchScale*pinchDistance(e.touches[0],e.touches[1])/pinchStart));zoomMedia.dataset.zoomScale=String(nextScale);zoomMedia.style.transform='scale('+nextScale+')'}
   },{passive:false,capture:true});
-  const finishPinch=e=>{if(pinchStart&&e.touches.length===0){pinchStart=0;pinchScale=1;zoomMedia.dataset.zoomScale='1';zoomMedia.style.transform='';resume()}};
+  const finishPinch=e=>{if(pinchStart&&e.touches.length<2){pinchStart=0;pinchScale=1;zoomMedia.dataset.zoomScale='1';zoomMedia.style.transform='';pinchViewer?.classList.remove('hold-clean');resume()}};
   layer.addEventListener('touchend',finishPinch,{passive:true,capture:true});
   layer.addEventListener('touchcancel',finishPinch,{passive:true,capture:true});
   drawProgress();markStoryViewed(st);showMeta(st);
