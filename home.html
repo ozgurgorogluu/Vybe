@@ -156,7 +156,8 @@
 @media(max-width:700px){
  .main:has(#page-discover.active){padding:0 0 calc(58px + env(safe-area-inset-bottom));height:100dvh;overflow:hidden}
  .main:has(#page-discover.active)>.top{display:none}
- #page-discover.active{height:100%;overflow-y:auto;overscroll-behavior:contain;padding:0}
+ #page-discover.active{height:100%;overflow-y:auto;overscroll-behavior:contain;padding:0;touch-action:pan-y pinch-zoom}
+ #page-discover .discover-reels-list,#page-discover .discover-reel-card{touch-action:pan-y pinch-zoom;overscroll-behavior-x:none}
  #page-discover .discover-reels-section{margin:0}
  #page-discover .discover-reels-heading{position:absolute;z-index:8;top:9px;left:12px;right:12px;margin:0;pointer-events:none}
  #page-discover .discover-reels-heading>*{pointer-events:auto}
