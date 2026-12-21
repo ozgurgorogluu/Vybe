@@ -838,7 +838,7 @@ layer.querySelector('#storyHeart').addEventListener('click',async()=>{
  const replyInput=layer.querySelector('#storyReplyInput'),expandedReply=layer.querySelector('#storyReplyExpanded'),expandedInput=layer.querySelector('#storyReplyExpandedInput'),expandedSend=layer.querySelector('#storyReplyExpandedSend'),storyMic=layer.querySelector('#storyReplyMic'),audioPreview=layer.querySelector('#storyReplyAudioPreview'),audioPlayer=layer.querySelector('#storyReplyAudioPlayer');
  const openExpandedReply=()=>{expandedReply.hidden=false;pause();updateStoryKeyboard();expandedInput.focus({preventScroll:true});refreshStoryKeyboard()};
  const resetStoryAudio=()=>{expandedReply.classList.remove('audio-mode');layer.querySelector('#storyReplyAudioCancel').classList.remove('deleting');if(storyAudioTimer){clearInterval(storyAudioTimer);storyAudioTimer=null}if(storyAudioRecorder&&storyAudioRecorder.state==='recording'){storyAudioRecorder.onstop=null;storyAudioRecorder.stop()}storyAudioStream?.getTracks().forEach(t=>t.stop());storyAudioStream=null;storyAudioRecorder=null;storyAudioChunks=[];storyAudioBlob=null;storyAudioStartedAt=0;if(storyAudioUrl){URL.revokeObjectURL(storyAudioUrl);storyAudioUrl=null}audioPlayer.removeAttribute('src');audioPlayer.load();audioPreview.hidden=true;layer.querySelector('#storyReplyAudioLive').hidden=false;layer.querySelector('#storyReplyAudioLive').classList.remove('recording');layer.querySelector('#storyReplyAudioTime').textContent='00:00';storyAudioSendAfterStop=false;expandedInput.hidden=false;expandedInput.value='';storyMic.hidden=false;expandedSend.hidden=true;storyMic.classList.remove('recording');storyMic.textContent='🎙';storyMic.setAttribute('aria-label','Ses kaydını başlat');storyMic.disabled=false;expandedSend.disabled=false};
- const closeExpandedReply=()=>{resetStoryAudio();expandedInput.value='';replyInput.value='';replyInput.blur();expandedInput.blur();refreshStoryKeyboard();resume();expandedReply.classList.remove('audio-mode');expandedReply.hidden=true;expandedReply.setAttribute('hidden','')};
+ const closeExpandedReply=()=>{expandedReply.hidden=true;expandedReply.setAttribute('hidden','');expandedReply.classList.remove('audio-mode');resetStoryAudio();expandedInput.value='';replyInput.value='';replyInput.blur();expandedInput.blur();refreshStoryKeyboard();resume()};
  replyInput.addEventListener('click',openExpandedReply);
  layer.querySelector('#storyReplyForm').addEventListener('submit',e=>{e.preventDefault();openExpandedReply()});
  expandedInput.addEventListener('input',()=>{const hasText=!!expandedInput.value.trim();storyMic.hidden=hasText;expandedSend.hidden=!hasText});
@@ -888,7 +888,7 @@ layer.querySelector('#storyHeart').addEventListener('click',async()=>{
  /* iOS klavyedeki Bitti ile odak kaybolduğunda yazma panelini de kapat */
  expandedInput.addEventListener('blur',()=>setTimeout(()=>{
   const inset=parseFloat(layer.style.getPropertyValue('--story-keyboard-inset'))||0;
-  if(!storyReplySending&&!storyReplyControlTap&&storyAudioRecorder?.state!=='recording'&&audioPreview.hidden&&!expandedReply.contains(document.activeElement)&&inset<100)closeExpandedReply();
+  if(!storyReplySending&&!storyReplyControlTap&&!expandedReply.contains(document.activeElement)&&inset<100)closeExpandedReply();
  },260));
  /* Mesaj alanı açıkken hikâye ekranının boş bir yerine dokunulursa klavye ve mesaj alanı kapatılır. */
  layer.addEventListener('pointerdown',e=>{
