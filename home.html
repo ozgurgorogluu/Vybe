@@ -547,8 +547,9 @@ async function loadStories(){
  $('profileAvatar')?.classList.toggle('has-story',!!own);
  const inviteBox=$('storyInviteBar');
  if(inviteBox){
-  const {data:invites}=await sb.from('story_collaborators').select('id,story_id,owner_id,profiles:profiles!story_collaborators_owner_id_fkey(display_name)').eq('collaborator_id',user.id).eq('status','pending').order('created_at',{ascending:false}).limit(5);
-  inviteBox.innerHTML=(invites||[]).map(x=>'<div class="story-invite"><span>' + esc(x.profiles?.display_name||'Bir kullanıcı')+' ortak hikâyeye davet etti</span><button type="button" data-story-invite-accept="'+esc(x.id)+'">Katıl</button><button type="button" data-story-invite-decline="'+esc(x.id)+'">Reddet</button></div>').join('');
+  const {data:invites}=await sb.from('story_collaborators').select('id,story_id,owner_id').eq('collaborator_id',user.id).eq('status','pending').order('created_at',{ascending:false}).limit(5);
+  const ownerIds=[...new Set((invites||[]).map(x=>x.owner_id))];const {data:owners}=ownerIds.length?await sb.from('profiles').select('id,display_name').in('id',ownerIds):{data:[]};const ownerNames=new Map((owners||[]).map(x=>[x.id,x.display_name]));
+  inviteBox.innerHTML=(invites||[]).map(x=>'<div class="story-invite"><span>' + esc(ownerNames.get(x.owner_id)||'Bir kullanıcı')+' ortak hikâyeye davet etti</span><button type="button" data-story-invite-accept="'+esc(x.id)+'">Katıl</button><button type="button" data-story-invite-decline="'+esc(x.id)+'">Reddet</button></div>').join('');
  }
 }
 async function markStoryViewed(st){
