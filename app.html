@@ -2,6 +2,12 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#090b14">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="./icons/vybe-icon.svg">
+<link rel="apple-touch-icon" href="./icons/vybe-icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="VYBE">
 <title>VYBE — Giriş ve Şifre Yenileme</title>
 <style>
 :root{color-scheme:dark;--bg:#090b14;--line:#303751;--muted:#aab2c7;--pink:#ff559f;--violet:#8b6cff;--cyan:#59dbe8}
@@ -66,4 +72,6 @@ h1{font-size:26px;margin:0 0 8px}.sub{margin:0 0 25px;color:var(--muted);font-si
   if(!error&&data.session)location.replace('./home.html');
  }).catch(e=>tell(e.message||'Giriş servisi başlatılamadı.'));
 })();
-</script></body></html>
+</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js',{scope:'./'}).catch(e=>console.warn('VYBE service worker:',e)));}</script>
+</body></html>
