@@ -872,6 +872,17 @@ layer.querySelector('#storyHeart').addEventListener('click',async()=>{
  layer.querySelector('#storyShare').addEventListener('click',showShare);
  layer.querySelector('#storyShareClose')?.addEventListener('click',closeShare);
  shareBackdrop.addEventListener('click',closeShare);
+ layer.addEventListener('click',e=>{
+  if(!shareSheet.hidden){
+   const insideShare=e.target.closest('#storyShareSheet');
+   const shareControl=e.target.closest('#storyShare,[data-share-user],[data-share-own-story],[data-share-vybe],[data-share-whatsapp],[data-share-external],[data-share-copy],#storyShareAdd,#storyShareClose');
+   if(!insideShare&&!shareControl){closeShare();return}
+  }
+  if(!commentSheet.hidden){
+   const insideComment=e.target.closest('#storyCommentSheet,#storyCommentOpen,#storyReplyForm');
+   if(!insideComment){commentSheet.hidden=true;mentionBox.hidden=true;commentInput.blur();resume()}
+  }
+ });
  shareSearch.addEventListener('input',()=>renderSharePeople(shareSearch.value));
  shareFriends.addEventListener('click',async e=>{const btn=e.target.closest('[data-share-user]');if(!btn)return;const p=sharePeople.find(x=>x.id===btn.dataset.shareUser);if(p)await sendStoryToPerson(p)});
  layer.querySelector('#storyShareAdd').addEventListener('click',()=>{shareSearch.focus();shareSearch.placeholder='Kullanıcı adı veya isim ara...'});
