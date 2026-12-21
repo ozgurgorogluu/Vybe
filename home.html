@@ -781,7 +781,7 @@ async function openStoryGroup(ownerId){
  storyMore.addEventListener('click',()=>{if(storyMenu.hidden){pause();storyMenu.hidden=false}else{storyMenu.hidden=true;resume()}});
  layer.addEventListener('click',async e=>{
   const actionButton=e.target.closest('[data-story-menu-action]');
-  if(!actionButton){if(!e.target.closest('#storyActionMenu')&&!e.target.closest('#storyMore')&&!storyMenu.hidden){storyMenu.hidden=true;resume()}return}
+  if(!actionButton){if(!e.target.closest('#storyActionMenu')&&!e.target.closest('#storyMore')&&!e.target.closest('#storyViewerMore')&&!storyMenu.hidden){storyMenu.hidden=true;storyMenu.classList.remove('viewer-bottom');resume()}return}
   const action=actionButton.dataset.storyMenuAction,st=currentStory(),target=st?.user_id;
   if(!target||target===user.id)return;
   actionButton.disabled=true;
