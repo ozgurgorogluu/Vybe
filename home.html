@@ -277,6 +277,10 @@ html.story-keyboard-lock,body.story-keyboard-lock{overflow:hidden!important;over
 
 /* iOS PWA: klavye odaklaninca visual viewport kaymasini hikaye katmaninda telafi et */
 .story-fullscreen{transform:translate3d(0,var(--story-viewport-offset,0px),0)!important;will-change:transform}
+
+/* Hikâye altındaki mesaj/beğeni/yorum/paylaşım araçlarının arkasındaki siyah şeridi kaldır */
+.story-fullscreen .story-bottom-tools,.story-fullscreen .story-bottom-tools::before,.story-fullscreen .story-bottom-tools::after{background:transparent!important;background-image:none!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:0!important;filter:none!important}
+.story-fullscreen .story-bottom-tools{padding:12px 0 calc(env(safe-area-inset-bottom) + 12px)!important}
 </style></head>
 <body><div class="app">
 <aside><div class="brand">VYBE</div><nav class="nav" id="sideNav">
