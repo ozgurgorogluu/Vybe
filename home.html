@@ -1178,7 +1178,7 @@ layer.querySelector('#storyHeart').addEventListener('click',async()=>{
  });
  render();
 }
-$('storyFile').addEventListener('change',e=>{const file=e.target.files?.[0];if(!file)return;showVYBEReview(file);vybeShareKind='story';$('vybeStoryExtras').hidden=false;$('vybeReviewNext').textContent='İleri →';$('vybeShareCaption').placeholder='Hikâyene bir açıklama ekle...';$('storyFile').value='';});
+ $('storyFile').addEventListener('change',e=>{const file=e.target.files?.[0];if(!file)return;$('vybeCamera').hidden=false;document.body.style.overflow='hidden';showVYBEReview(file);vybeShareKind='story';$('vybeStoryExtras').hidden=false;$('vybeReviewNext').textContent='İleri →';$('vybeShareCaption').placeholder='Hikâyene bir açıklama ekle...';document.querySelectorAll('[data-vybe-share]').forEach(b=>b.classList.toggle('selected',b.dataset.vybeShare==='story'));$('storyFile').value='';});
 $('newPostsStrip')?.addEventListener('click',e=>{const b=e.target.closest('[data-new-post]');if(!b)return;const card=document.querySelector('[data-post="'+CSS.escape(b.dataset.newPost)+'"]');if(!card){toast('Bu gönderi akışta bulunamadı.');return}card.scrollIntoView({behavior:'smooth',block:'center'});card.classList.add('new-post-highlight');setTimeout(()=>card.classList.remove('new-post-highlight'),1800)});
 
 
