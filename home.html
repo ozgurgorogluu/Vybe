@@ -323,12 +323,12 @@ button,button:hover,button:active,button:focus{background:transparent!important;
 .story-owner-tools button{min-height:39px!important;padding:9px 11px!important;font-size:12px!important;}
 .story-owner-tools button:first-child{min-width:116px!important;}
 
-/* Hikâye beğenisi: mor iç dolumdan kırmızıya yumuşak geçiş */
-.story-bottom-tools #storyHeart{font-size:27px!important;line-height:1!important;color:#fff!important;transition:transform .22s ease,color .3s ease;}
-.story-bottom-tools #storyHeart.story-heart-liked{color:transparent!important;-webkit-text-stroke:1px #ff526e;background:linear-gradient(90deg,#a855f7 0%,#a855f7 42%,#ff315d 100%);background-size:220% 100%;background-position:100% 0;background-clip:text;-webkit-background-clip:text;animation:vybeHeartFill 1.45s cubic-bezier(.2,.7,.25,1) forwards,vybeHeartPop .35s ease-out;}
-@keyframes vybeHeartFill{0%{background-position:0 0;-webkit-text-stroke:1px #a855f7}100%{background-position:100% 0;-webkit-text-stroke:0 #ff315d}}
-@keyframes vybeHeartPop{0%{transform:scale(.82)}65%{transform:scale(1.18)}100%{transform:scale(1)}}
-@media(prefers-reduced-motion:reduce){.story-bottom-tools #storyHeart.story-heart-liked{animation:none;background-position:100% 0}}
+/* Hikâye beğenisi: mor kalp butondan yükselip yavaşça geri inerken kırmızıya dönüşür */
+.story-bottom-tools #storyHeart{position:relative;font-size:27px!important;line-height:1!important;color:#fff!important;transition:color .35s ease,transform .25s ease;}
+.story-bottom-tools #storyHeart.story-heart-liked{color:#ff315d!important;transform:scale(1.04);}
+.story-heart-flight{position:fixed;z-index:10050;pointer-events:none;font-size:34px;line-height:1;color:#a855f7;text-shadow:0 2px 12px #a855f755;will-change:transform,color;}
+@keyframes vybeHeartFlight{0%{transform:translate3d(0,0,0) scale(.8);color:#a855f7}28%{transform:translate3d(0,-76px,0) scale(1.18);color:#a855f7}55%{transform:translate3d(0,-55px,0) scale(1.12);color:#c04bdc}78%{transform:translate3d(0,-22px,0) scale(1.04);color:#e63c9a}100%{transform:translate3d(0,0,0) scale(1);color:#ff315d}}
+@media(prefers-reduced-motion:reduce){.story-heart-flight{display:none!important}}
 </style></head>
 <body><div class="app">
 <aside><div class="brand">VYBE</div><nav class="nav" id="sideNav">
@@ -864,7 +864,7 @@ layer.querySelector('#storyHeart').addEventListener('click',async()=>{
   const st=currentStory(),btn=layer.querySelector('#storyHeart');
   const existing=await sb.from('story_reactions').select('id').eq('story_id',st.id).eq('user_id',user.id).maybeSingle();
   if(existing.data){await sb.from('story_reactions').delete().eq('story_id',st.id).eq('user_id',user.id);btn.textContent='♡';btn.classList.remove('story-heart-liked')}
-  else{const {error}=await sb.from('story_reactions').insert({story_id:st.id,user_id:user.id,reaction:'❤️'});if(error){toast('Beğeni gönderilemedi: '+error.message);return}btn.textContent='♥';btn.classList.remove('story-heart-liked');void btn.offsetWidth;btn.classList.add('story-heart-liked');if(st.user_id!==user.id)await sb.from('notifications').insert({user_id:st.user_id,actor_id:user.id,type:'story_like',entity_type:'story',entity_id:st.id,title:'Hikâyeni beğendi',body:(profile?.display_name||'Bir kullanıcı')+' hikâyeni beğendi.'})}
+  else{const {error}=await sb.from('story_reactions').insert({story_id:st.id,user_id:user.id,reaction:'❤️'});if(error){toast('Beğeni gönderilemedi: '+error.message);return}btn.textContent='♥';btn.classList.remove('story-heart-liked');const heartRect=btn.getBoundingClientRect();const flyingHeart=document.createElement('span');flyingHeart.className='story-heart-flight';flyingHeart.textContent='♥';flyingHeart.style.left=(heartRect.left+heartRect.width/2-17)+'px';flyingHeart.style.top=(heartRect.top+heartRect.height/2-17)+'px';document.body.appendChild(flyingHeart);const heartMotion=flyingHeart.animate([{transform:'translate3d(0,0,0) scale(.8)',color:'#a855f7',offset:0},{transform:'translate3d(0,-76px,0) scale(1.18)',color:'#a855f7',offset:.28},{transform:'translate3d(0,-55px,0) scale(1.12)',color:'#c04bdc',offset:.55},{transform:'translate3d(0,-22px,0) scale(1.04)',color:'#e63c9a',offset:.78},{transform:'translate3d(0,0,0) scale(1)',color:'#ff315d',offset:1}],{duration:1900,easing:'cubic-bezier(.22,.7,.25,1)',fill:'forwards'});heartMotion.onfinish=()=>{flyingHeart.remove();btn.classList.add('story-heart-liked')};if(st.user_id!==user.id)await sb.from('notifications').insert({user_id:st.user_id,actor_id:user.id,type:'story_like',entity_type:'story',entity_id:st.id,title:'Hikâyeni beğendi',body:(profile?.display_name||'Bir kullanıcı')+' hikâyeni beğendi.'})}
  });
 
  let storyReplySending=false,storyReplyControlTap=false,storyAudioRecorder=null,storyAudioStream=null,storyAudioChunks=[],storyAudioBlob=null,storyAudioUrl=null,storyAudioTimer=null,storyAudioStartedAt=0,storyAudioSendAfterStop=false,storyAudioContext=null,storyAudioAnalyser=null,storyAudioVizFrame=0,storyAudioVizData=null;
