@@ -329,6 +329,37 @@ button,button:hover,button:active,button:focus{background:transparent!important;
 .story-heart-flight{position:fixed;z-index:10050;pointer-events:none;font-size:34px;line-height:1;color:#a855f7;text-shadow:0 2px 12px #a855f755;will-change:transform,color;}
 @keyframes vybeHeartFlight{0%{transform:translate3d(0,0,0) scale(.8);color:#a855f7}28%{transform:translate3d(0,-76px,0) scale(1.18);color:#a855f7}55%{transform:translate3d(0,-55px,0) scale(1.12);color:#c04bdc}78%{transform:translate3d(0,-22px,0) scale(1.04);color:#e63c9a}100%{transform:translate3d(0,0,0) scale(1);color:#ff315d}}
 @media(prefers-reduced-motion:reduce){.story-heart-flight{display:none!important}}
+
+/* Hikaye izleyicide medya alanini alt aksiyonlar icin gercekten %15 bos birak */
+.story-fullscreen .story-media-slot{
+  position:absolute!important;top:0!important;left:0!important;right:0!important;
+  bottom:15%!important;width:100%!important;height:auto!important;min-height:0!important;
+  margin:0!important;display:block!important;z-index:0!important;overflow:hidden!important;
+}
+.story-fullscreen .story-media-slot .story-view{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  max-width:none!important;max-height:none!important;object-fit:contain!important;
+  object-position:center!important;
+}
+.story-fullscreen .story-tap-zones{bottom:15%!important;}
+.story-fullscreen .story-bottom-tools{
+  position:absolute!important;left:0!important;right:0!important;
+  bottom:calc(env(safe-area-inset-bottom) + 8px)!important;
+  min-height:42px!important;padding:8px 14px!important;z-index:7!important;
+}
+.story-fullscreen .story-view-count{
+  position:absolute!important;left:14px!important;
+  bottom:calc(env(safe-area-inset-bottom) + 62px)!important;z-index:7!important;
+}
+.story-fullscreen .story-full-viewer.media-expanded .story-media-slot{
+  top:0!important;right:0!important;bottom:0!important;left:0!important;
+}
+.story-fullscreen .story-full-viewer.media-expanded .story-media-slot .story-view{
+  object-fit:cover!important;
+}
+.story-fullscreen .story-full-viewer.media-expanded .story-tap-zones{bottom:0!important;}
+.story-fullscreen .story-full-viewer.media-expanded .story-bottom-tools,
+.story-fullscreen .story-full-viewer.media-expanded .story-view-count{display:none!important;}
 </style></head>
 <body><div class="app">
 <aside><div class="brand">VYBE</div><nav class="nav" id="sideNav">
