@@ -360,6 +360,48 @@ button,button:hover,button:active,button:focus{background:transparent!important;
 .story-fullscreen .story-full-viewer.media-expanded .story-tap-zones{bottom:0!important;}
 .story-fullscreen .story-full-viewer.media-expanded .story-bottom-tools,
 .story-fullscreen .story-full-viewer.media-expanded .story-view-count{display:none!important;}
+
+/* Hikaye alt kontrolleri: cihaz boyutu ve iPhone safe-area alanina uyumlu */
+.story-fullscreen,.story-fullscreen .story-full-viewer{
+  height:100vh!important;height:100dvh!important;min-height:100vh!important;min-height:100dvh!important;
+  max-height:100vh!important;max-height:100dvh!important;
+}
+.story-fullscreen{
+  --story-action-height:clamp(68px,10dvh,92px);
+}
+.story-fullscreen .story-media-slot{
+  position:absolute!important;top:0!important;left:0!important;right:0!important;
+  bottom:calc(var(--story-action-height) + env(safe-area-inset-bottom))!important;
+  width:100%!important;height:auto!important;min-height:0!important;margin:0!important;
+  display:block!important;z-index:0!important;overflow:hidden!important;
+}
+.story-fullscreen .story-media-slot .story-view{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  max-width:none!important;max-height:none!important;object-fit:contain!important;object-position:center!important;
+}
+.story-fullscreen .story-tap-zones{
+  top:90px!important;bottom:calc(var(--story-action-height) + env(safe-area-inset-bottom))!important;
+}
+.story-fullscreen .story-bottom-tools{
+  position:absolute!important;left:0!important;right:0!important;
+  bottom:calc(env(safe-area-inset-bottom) + 8px)!important;
+  min-height:48px!important;padding:6px 14px!important;box-sizing:border-box!important;
+  z-index:7!important;background:linear-gradient(transparent,#0008)!important;
+}
+.story-fullscreen .story-view-count{
+  position:absolute!important;left:14px!important;
+  bottom:calc(var(--story-action-height) + env(safe-area-inset-bottom) + 2px)!important;z-index:7!important;
+}
+.story-fullscreen .story-full-viewer.media-expanded .story-media-slot{
+  top:0!important;left:0!important;right:0!important;bottom:0!important;
+}
+.story-fullscreen .story-full-viewer.media-expanded .story-media-slot .story-view{object-fit:cover!important;}
+.story-fullscreen .story-full-viewer.media-expanded .story-tap-zones{bottom:0!important;}
+.story-fullscreen .story-full-viewer.media-expanded .story-bottom-tools,
+.story-fullscreen .story-full-viewer.media-expanded .story-view-count{display:none!important;}
+@supports not (height:100dvh){
+ .story-fullscreen{--story-action-height:clamp(68px,10vh,92px);}
+}
 </style></head>
 <body><div class="app">
 <aside><div class="brand">VYBE</div><nav class="nav" id="sideNav">
