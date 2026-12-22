@@ -322,6 +322,13 @@ button,button:hover,button:active,button:focus{background:transparent!important;
 .story-owner-tools{gap:7px!important;padding:9px!important;}
 .story-owner-tools button{min-height:39px!important;padding:9px 11px!important;font-size:12px!important;}
 .story-owner-tools button:first-child{min-width:116px!important;}
+
+/* Hikâye beğenisi: mor iç dolumdan kırmızıya yumuşak geçiş */
+.story-bottom-tools #storyHeart{font-size:27px!important;line-height:1!important;color:#fff!important;transition:transform .22s ease,color .3s ease;}
+.story-bottom-tools #storyHeart.story-heart-liked{color:transparent!important;-webkit-text-stroke:1px #ff526e;background:linear-gradient(90deg,#a855f7 0%,#a855f7 42%,#ff315d 100%);background-size:220% 100%;background-position:100% 0;background-clip:text;-webkit-background-clip:text;animation:vybeHeartFill 1.45s cubic-bezier(.2,.7,.25,1) forwards,vybeHeartPop .35s ease-out;}
+@keyframes vybeHeartFill{0%{background-position:0 0;-webkit-text-stroke:1px #a855f7}100%{background-position:100% 0;-webkit-text-stroke:0 #ff315d}}
+@keyframes vybeHeartPop{0%{transform:scale(.82)}65%{transform:scale(1.18)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.story-bottom-tools #storyHeart.story-heart-liked{animation:none;background-position:100% 0}}
 </style></head>
 <body><div class="app">
 <aside><div class="brand">VYBE</div><nav class="nav" id="sideNav">
@@ -724,7 +731,7 @@ async function openStoryGroup(ownerId){
  }
  async function showMeta(st){
   const liked=await sb.from('story_reactions').select('id').eq('story_id',st.id).eq('user_id',user.id).maybeSingle();
-  layer.querySelector('#storyHeart').textContent=liked.data?'♥':'♡';
+  layer.querySelector('#storyHeart').textContent=liked.data?'♥':'♡';layer.querySelector('#storyHeart').classList.toggle('story-heart-liked',!!liked.data);
  }
  let storyTotalDuration=0;
  function pause(){if(paused)return;paused=true;clearTimeout(timer);const elapsed=Date.now()-startedAt;remaining=Math.max(0,remaining-elapsed);const bar=layer.querySelector('.story-progress span.current i');if(bar){const width=getComputedStyle(bar).width;bar.style.transition='none';bar.style.width=width}layer.querySelector('.story-full-viewer').classList.add('paused');const v=layer.querySelector('video');if(v)v.pause()}
@@ -856,8 +863,8 @@ async function openStoryGroup(ownerId){
 layer.querySelector('#storyHeart').addEventListener('click',async()=>{
   const st=currentStory(),btn=layer.querySelector('#storyHeart');
   const existing=await sb.from('story_reactions').select('id').eq('story_id',st.id).eq('user_id',user.id).maybeSingle();
-  if(existing.data){await sb.from('story_reactions').delete().eq('story_id',st.id).eq('user_id',user.id);btn.textContent='♡'}
-  else{const {error}=await sb.from('story_reactions').insert({story_id:st.id,user_id:user.id,reaction:'❤️'});if(error){toast('Beğeni gönderilemedi: '+error.message);return}btn.textContent='♥';if(st.user_id!==user.id)await sb.from('notifications').insert({user_id:st.user_id,actor_id:user.id,type:'story_like',entity_type:'story',entity_id:st.id,title:'Hikâyeni beğendi',body:(profile?.display_name||'Bir kullanıcı')+' hikâyeni beğendi.'})}
+  if(existing.data){await sb.from('story_reactions').delete().eq('story_id',st.id).eq('user_id',user.id);btn.textContent='♡';btn.classList.remove('story-heart-liked')}
+  else{const {error}=await sb.from('story_reactions').insert({story_id:st.id,user_id:user.id,reaction:'❤️'});if(error){toast('Beğeni gönderilemedi: '+error.message);return}btn.textContent='♥';btn.classList.remove('story-heart-liked');void btn.offsetWidth;btn.classList.add('story-heart-liked');if(st.user_id!==user.id)await sb.from('notifications').insert({user_id:st.user_id,actor_id:user.id,type:'story_like',entity_type:'story',entity_id:st.id,title:'Hikâyeni beğendi',body:(profile?.display_name||'Bir kullanıcı')+' hikâyeni beğendi.'})}
  });
 
  let storyReplySending=false,storyReplyControlTap=false,storyAudioRecorder=null,storyAudioStream=null,storyAudioChunks=[],storyAudioBlob=null,storyAudioUrl=null,storyAudioTimer=null,storyAudioStartedAt=0,storyAudioSendAfterStop=false,storyAudioContext=null,storyAudioAnalyser=null,storyAudioVizFrame=0,storyAudioVizData=null;
