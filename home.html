@@ -838,6 +838,8 @@ async function openStoryGroup(ownerId){
   const slot=layer.querySelector('#storyMediaSlot');
   slot.innerHTML=st.media_type==='video'?'<video class="story-view" playsinline autoplay src="'+esc(st.media_url)+'"></video>':'<img class="story-view" src="'+esc(st.media_url)+'" alt="Hikâye">';
   const zoomMedia=slot.querySelector('.story-view');
+  const storyCrop=meta.crop||{};if(storyCrop.zoom&&storyCrop.zoom!==1)zoomMedia.style.transform='translate('+(Number(storyCrop.x)||0)/4+'%,'+(Number(storyCrop.y)||0)/4+'%) scale('+Number(storyCrop.zoom)+')';
+  if(meta.text_overlay){const textLayer=document.createElement('div');textLayer.className='story-text-overlay';textLayer.textContent=meta.text_overlay;textLayer.style.cssText='position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);max-width:80%;padding:8px 12px;border-radius:10px;background:#0005;color:#fff;font-size:24px;font-weight:850;text-align:center;text-shadow:0 2px 8px #000;pointer-events:none';slot.style.position='relative';slot.append(textLayer)}
   slot.addEventListener('click',e=>{if(e.target.closest('.story-tap-zones,button,a,input,textarea'))return;pinchViewer.classList.toggle('media-expanded')});
   let pinchStart=0,pinchScale=1;
   const pinchViewer=layer.querySelector('.story-full-viewer');
