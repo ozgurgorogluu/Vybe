@@ -1740,6 +1740,25 @@ init();
 .vybe-custom-hue{width:100%;height:18px;margin:0;accent-color:#ff559f}
 .vybe-custom-color-foot span{font-variant-numeric:tabular-nums;color:#cbd2e5}
 .vybe-custom-color-foot button{border:0;border-radius:9px;padding:7px 13px;background:linear-gradient(100deg,#7657ed,#5865df);color:#fff;font-weight:800}
+</style><style>
+/* Renk paleti telefonda tek satırda yatay kaydırılabilir */
+#vybeInlineFontTools .vybe-inline-color-options{
+  box-sizing:border-box!important;
+  width:calc(100vw - 24px)!important;
+  max-width:calc(100vw - 24px)!important;
+  justify-content:flex-start!important;
+  flex-wrap:nowrap!important;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  white-space:nowrap!important;
+  scrollbar-width:none!important;
+  -webkit-overflow-scrolling:touch!important;
+  touch-action:pan-x!important;
+  overscroll-behavior-x:contain!important;
+}
+#vybeInlineFontTools .vybe-inline-color-options::-webkit-scrollbar{display:none!important}
+#vybeInlineFontTools .vybe-inline-color-options>button{flex:0 0 25px!important}
+#vybeInlineFontTools .vybe-inline-color-options>.vybe-custom-color-trigger{flex-basis:30px!important}
 </style></body></html>
 <style>
 /* Hikâye mesaj, yorum ve beğeni alanı: uygulama zeminiyle aynı, tam genişlikte ve köşesiz */
