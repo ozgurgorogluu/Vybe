@@ -1552,7 +1552,7 @@ function startVYBEInlineTextEntry(){
  sizeControl.addEventListener('pointerdown',e=>{e.preventDefault();sizeControl.setPointerCapture(e.pointerId);setTextSize(e.clientY)});
  sizeControl.addEventListener('pointermove',e=>{if(e.buttons||e.pressure>0)setTextSize(e.clientY)});
  const done=document.createElement('button');done.type='button';done.id='vybeInlineTextDone';done.textContent='Bitti';stage.append(done);
- const finish=()=>{overlay.contentEditable='false';overlay.removeAttribute('role');sizeControl.remove();done.remove();stage.classList.remove('vybe-typing-mode');if(tools)tools.hidden=false;if(footer)footer.hidden=false;overlay.blur()};
+ let finishing=false;const finish=()=>{if(finishing)return;finishing=true;overlay.contentEditable='false';overlay.removeAttribute('role');sizeControl.classList.add('vybe-size-slider-exit');sizeControl.addEventListener('animationend',()=>sizeControl.remove(),{once:true});setTimeout(()=>sizeControl.remove(),360);done.remove();stage.classList.remove('vybe-typing-mode');if(tools)tools.hidden=false;if(footer)footer.hidden=false;overlay.blur()};
  done.addEventListener('click',finish,{once:true});
  requestAnimationFrame(()=>{overlay.focus({preventScroll:true});const sel=window.getSelection();if(sel){sel.selectAllChildren(overlay);sel.collapseToEnd()}});
 }
@@ -1684,6 +1684,11 @@ init();
 }
 
 #vybeReviewStage.vybe-typing-mode #vybeInlineTextSize{position:fixed;z-index:99999;left:12px;right:auto;top:calc(50% - 150px);bottom:auto;transform:none;width:40px;height:200px;min-height:200px;max-height:200px;touch-action:none;display:flex;align-items:center;justify-content:center;cursor:ns-resize}
+#vybeReviewStage.vybe-typing-mode #vybeInlineTextSize{animation:vybeSizeSliderIn .32s cubic-bezier(.2,.8,.25,1) both}
+#vybeInlineTextSize.vybe-size-slider-exit{animation:vybeSizeSliderOut .32s cubic-bezier(.55,.05,.8,.4) both!important;pointer-events:none}
+@keyframes vybeSizeSliderIn{from{opacity:0;transform:translate(64px,34px)}to{opacity:1;transform:translate(0,0)}}
+@keyframes vybeSizeSliderOut{from{opacity:1;transform:translate(0,0)}to{opacity:0;transform:translate(64px,34px)}}
+@media(prefers-reduced-motion:reduce){#vybeReviewStage.vybe-typing-mode #vybeInlineTextSize,#vybeInlineTextSize.vybe-size-slider-exit{animation-duration:.01ms!important}}
 #vybeReviewStage.vybe-typing-mode #vybeInlineTextSize:before{content:"";position:absolute;left:50%;top:0;bottom:0;width:13px;transform:translateX(-50%);border-radius:2px;clip-path:polygon(0 0,100% 0,58% 100%,42% 100%);background:linear-gradient(to bottom,#fff 0%,#ffffffb8 100%);filter:drop-shadow(0 0 4px #fff9) drop-shadow(0 0 3px #000b)}
 #vybeReviewStage.vybe-typing-mode #vybeInlineTextSize:after{content:"";position:absolute;left:50%;bottom:var(--vybe-size-progress,16%);width:14px;height:14px;transform:translate(-50%,50%);border:2px solid #fff;border-radius:50%;background:#fff;box-shadow:0 0 8px #fff,0 0 6px #000b;pointer-events:none}
 /* Klavyeyle doğrudan görsel üzerinde yazı yazma modu */
