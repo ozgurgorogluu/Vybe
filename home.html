@@ -1578,10 +1578,11 @@ function startVYBEInlineTextEntry(){
    const baseHeight=Number(stage.dataset.vybeKeyboardBaseHeight||fontViewport.height);
    const keyboardOpen=fontViewport.height<baseHeight-120;
    if(keyboardOpen){keyboardWasVisible=true;return;}
-   if(keyboardWasVisible)closeKeyboard();
+   // Klavye kullanıcı tarafından kapatıldıysa düzenleme modundan tamamen çık.
+   if(keyboardWasVisible)finish();
  };
  const closeKeyboard=()=>{
-   if(keyboardDone||finishing)return;
+   if(keyboardDone)return;
    keyboardDone=true;
    overlay.contentEditable='false';
    overlay.blur();
@@ -1594,7 +1595,6 @@ function startVYBEInlineTextEntry(){
      fontViewport.removeEventListener('scroll',keyboardViewportHandler);
    }
    window.removeEventListener('resize',keyboardViewportHandler);
-   done.textContent='Bitti';
  };
  const finish=()=>{
    if(finishing)return;
@@ -1609,9 +1609,7 @@ function startVYBEInlineTextEntry(){
    if(tools)tools.hidden=false;
    if(footer)footer.hidden=false;
  };
- // Klavyedeki Bitti/Geç tuşları: klavye kapanınca araçları kaldır,
- // ancak boyut çizgisini ve üstteki Bitti düğmesini bırak.
- // Klavye açılmadan önce tam ekran yüksekliğini kaydet; iOS'ta focus öncesi ölçüm şart.
+ // Klavye açık kaldığı sürece düzenleme modu sürer; klavyenin kapanması tam çıkış yapar.
  const keyboardBaseHeight=Math.max(window.innerHeight,fontViewport?.height||0);
  stage.dataset.vybeKeyboardBaseHeight=String(keyboardBaseHeight);
  if(fontViewport){
@@ -1619,10 +1617,10 @@ function startVYBEInlineTextEntry(){
    fontViewport.addEventListener('scroll',keyboardViewportHandler);
  }
  window.addEventListener('resize',keyboardViewportHandler);
- overlay.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();closeKeyboard();}});
- overlay.addEventListener('blur',()=>{if(!finishing)closeKeyboard();});
- overlay.addEventListener('focusout',()=>{setTimeout(()=>{if(!finishing&&!keyboardDone&&document.activeElement!==overlay)closeKeyboard();},80);});
- [fontTools,sizeControl].forEach(el=>el.addEventListener('pointerdown',e=>{if(e.target!==done)e.preventDefault();}));
+ overlay.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();finish();}});
+ overlay.addEventListener('blur',()=>{if(!finishing)finish();});
+ overlay.addEventListener('focusout',()=>{setTimeout(()=>{if(!finishing&&!keyboardDone&&document.activeElement!==overlay)finish();},80);});
+ [fontTools,sizeControl].forEach(el=>el.addEventListener('pointerdown',e=>{e.preventDefault();}));
  done.addEventListener('click',finish,{once:true});
  const outsideTap=e=>{
    if(finishing)return;
