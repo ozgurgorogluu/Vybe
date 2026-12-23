@@ -1546,13 +1546,17 @@ function startVYBEInlineTextEntry(){
  let overlay=$('vybeEditOverlayText');
  if(!overlay){overlay=document.createElement('div');overlay.id='vybeEditOverlayText';overlay.style.cssText='position:absolute;z-index:12;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;max-width:86%;min-width:2px;padding:4px 2px;color:#fff;font-size:28px;font-weight:700;text-align:center;text-shadow:0 2px 8px #000;white-space:pre-wrap;overflow-wrap:anywhere;outline:none;cursor:text';stage.append(overlay)}
  overlay.contentEditable='true';overlay.setAttribute('role','textbox');overlay.setAttribute('aria-label','Hikâye üzerinde yazı yaz');overlay.setAttribute('data-placeholder','Yazmaya başla');overlay.focus({preventScroll:true});
+ const fontTools=document.createElement('div');fontTools.id='vybeInlineFontTools';fontTools.innerHTML='<div class="vybe-inline-font-options" hidden><button type="button" data-inline-font="Arial" class="active">Aa</button><button type="button" data-inline-font="Georgia" style="font-family:Georgia,serif">Ag</button><button type="button" data-inline-font="serif" style="font-family:serif">Serif</button><button type="button" data-inline-font="monospace" style="font-family:monospace">Mono</button><button type="button" data-inline-font="cursive" style="font-family:cursive">El yazısı</button></div><button type="button" class="vybe-inline-font-toggle" aria-label="Yazı tiplerini aç" aria-expanded="false">A</button>';stage.append(fontTools);
+ const fontToggle=fontTools.querySelector('.vybe-inline-font-toggle'),fontOptions=fontTools.querySelector('.vybe-inline-font-options');
+ fontToggle.addEventListener('click',()=>{const open=fontOptions.hidden;fontOptions.hidden=!open;fontToggle.setAttribute('aria-expanded',String(open))});
+ fontOptions.addEventListener('click',e=>{const b=e.target.closest('[data-inline-font]');if(!b)return;fontOptions.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));const font=b.dataset.inlineFont;overlay.style.fontFamily=font==='Arial'?'Arial, sans-serif':font;overlay.focus({preventScroll:true});fontToggle.textContent=b.textContent.trim().slice(0,2)||'A'});
  const sizeControl=document.createElement('div');sizeControl.id='vybeInlineTextSize';sizeControl.setAttribute('role','slider');sizeControl.setAttribute('aria-label','Yazı boyutu');sizeControl.setAttribute('aria-valuemin','14');sizeControl.setAttribute('aria-valuemax','100');sizeControl.setAttribute('aria-valuenow',String(parseFloat(overlay.style.fontSize)||28));stage.append(sizeControl);
  let currentSize=parseFloat(overlay.style.fontSize)||28;
  const setTextSize=clientY=>{const rect=sizeControl.getBoundingClientRect(),ratio=Math.max(0,Math.min(1,(rect.bottom-clientY)/rect.height));currentSize=Math.round(14+ratio*86);overlay.style.fontSize=currentSize+'px';sizeControl.setAttribute('aria-valuenow',String(currentSize));sizeControl.style.setProperty('--vybe-size-progress',(ratio*100)+'%')};
  sizeControl.addEventListener('pointerdown',e=>{e.preventDefault();sizeControl.setPointerCapture(e.pointerId);setTextSize(e.clientY)});
  sizeControl.addEventListener('pointermove',e=>{if(e.buttons||e.pressure>0)setTextSize(e.clientY)});
  const done=document.createElement('button');done.type='button';done.id='vybeInlineTextDone';done.textContent='Bitti';stage.append(done);
- let finishing=false;const finish=()=>{if(finishing)return;finishing=true;overlay.contentEditable='false';overlay.removeAttribute('role');sizeControl.classList.add('vybe-size-slider-exit');sizeControl.addEventListener('animationend',()=>sizeControl.remove(),{once:true});setTimeout(()=>sizeControl.remove(),360);done.remove();stage.classList.remove('vybe-typing-mode');if(tools)tools.hidden=false;if(footer)footer.hidden=false;overlay.blur()};
+ let finishing=false;const finish=()=>{if(finishing)return;finishing=true;overlay.contentEditable='false';overlay.removeAttribute('role');sizeControl.classList.add('vybe-size-slider-exit');sizeControl.addEventListener('animationend',()=>sizeControl.remove(),{once:true});setTimeout(()=>sizeControl.remove(),360);done.remove();fontTools.remove();stage.classList.remove('vybe-typing-mode');if(tools)tools.hidden=false;if(footer)footer.hidden=false;overlay.blur()};
  done.addEventListener('click',finish,{once:true});
  requestAnimationFrame(()=>{overlay.focus({preventScroll:true});const sel=window.getSelection();if(sel){sel.selectAllChildren(overlay);sel.collapseToEnd()}});
 }
@@ -1683,6 +1687,13 @@ init();
   object-position:center center!important;border-radius:14px!important;
 }
 
+#vybeReviewStage.vybe-typing-mode #vybeInlineFontTools{position:fixed;z-index:100000;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:7px;pointer-events:auto}
+#vybeInlineFontTools .vybe-inline-font-toggle{width:42px;height:38px;border:1px solid #ffffff65;border-radius:10px;background:#171b29ed;color:#fff;font-size:21px;font-weight:800;box-shadow:0 4px 16px #0008}
+#vybeInlineFontTools .vybe-inline-font-options{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;padding:6px;border:1px solid #ffffff30;border-radius:12px;background:#171b29ed;box-shadow:0 4px 18px #0009;max-width:calc(100vw - 24px);overflow-x:auto}
+#vybeInlineFontTools .vybe-inline-font-options[hidden]{display:none!important}
+#vybeInlineFontTools .vybe-inline-font-options button{min-width:44px;height:34px;padding:0 9px;border:1px solid #ffffff20;border-radius:8px;background:#ffffff0d;color:#fff;font-size:14px;white-space:nowrap}
+#vybeInlineFontTools .vybe-inline-font-options button.active{border-color:#ff559f;background:#ff559f30}
+#vybeReviewStage.vybe-typing-mode #vybeInlineTextDone{z-index:100001}
 #vybeReviewStage.vybe-typing-mode #vybeInlineTextSize{position:fixed;z-index:99999;left:12px;right:auto;top:calc(50% - 150px);bottom:auto;transform:none;width:40px;height:200px;min-height:200px;max-height:200px;touch-action:none;display:flex;align-items:center;justify-content:center;cursor:ns-resize}
 #vybeReviewStage.vybe-typing-mode #vybeInlineTextSize{animation:vybeSizeSliderIn .32s cubic-bezier(.2,.8,.25,1) both}
 #vybeInlineTextSize.vybe-size-slider-exit{animation:vybeSizeSliderOut .32s cubic-bezier(.55,.05,.8,.4) both!important;pointer-events:none}
