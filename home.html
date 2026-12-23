@@ -751,12 +751,38 @@ async function convertVYBEHEIF(file){
  const type=(file.type||'').toLowerCase(),name=(file.name||'').toLowerCase();
  const isHEIF=['image/heic','image/heif','image/heic-sequence','image/heif-sequence'].includes(type)||/\.(heic|heif)$/.test(name);
  if(!isHEIF)return file;
- if(typeof window.heic2any!=='function')throw new Error('HEIF fotoğraf dönüştürücüsü yüklenemedi. İnternet bağlantını kontrol edip tekrar dene.');
- let converted=await window.heic2any({blob:file,toType:'image/jpeg',quality:0.92});
- if(Array.isArray(converted))converted=converted[0];
- if(!(converted instanceof Blob))throw new Error('HEIF fotoğraf JPEG formatına dönüştürülemedi.');
  const base=(file.name||'vybe-photo').replace(/\.[^.]+$/,'')||'vybe-photo';
- return new File([converted],base+'.jpg',{type:'image/jpeg',lastModified:Date.now()});
+ // Önce iPhone/Safari'nin kendi HEIC çözücüsünü dene.
+ try{
+  if(typeof createImageBitmap==='function'){
+   const bitmap=await createImageBitmap(file);
+   const canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;
+   const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Fotoğraf dönüştürme alanı oluşturulamadı.');
+   ctx.drawImage(bitmap,0,0);bitmap.close?.();
+   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.92));
+   if(blob&&blob.size)return new File([blob],base+'.jpg',{type:'image/jpeg',lastModified:Date.now()});
+  }else{
+   const objectURL=URL.createObjectURL(file);
+   try{
+    const img=await new Promise((resolve,reject)=>{
+     const el=new Image();el.onload=()=>resolve(el);el.onerror=()=>reject(new Error('Tarayıcı HEIF fotoğrafını açamadı.'));el.src=objectURL;
+    });
+    const canvas=document.createElement('canvas');canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
+    const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Fotoğraf dönüştürme alanı oluşturulamadı.');
+    ctx.drawImage(img,0,0);const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.92));
+    if(blob&&blob.size)return new File([blob],base+'.jpg',{type:'image/jpeg',lastModified:Date.now()});
+   }finally{URL.revokeObjectURL(objectURL)}
+  }
+ }catch(nativeError){console.warn('Yerel HEIF çözme başarısız, alternatif dönüştürücü denenecek:',nativeError)}
+ // Yerel çözüm desteklemezse heic2any ile dene.
+ if(typeof window.heic2any==='function'){
+  try{
+   let converted=await window.heic2any({blob:file,toType:'image/jpeg',quality:0.92});
+   if(Array.isArray(converted))converted=converted[0];
+   if(converted instanceof Blob&&converted.size)return new File([converted],base+'.jpg',{type:'image/jpeg',lastModified:Date.now()});
+  }catch(converterError){console.error('HEIF alternatif dönüştürme hatası:',converterError)}
+ }
+ throw new Error('Bu iPhone HEIC fotoğrafının kodlama biçimi desteklenmiyor. iPhone’da Ayarlar > Kamera > Biçimler > En Uyumlu seçeneğini açıp fotoğrafı yeniden çekerek deneyebilirsin.');
 }
 async function optimizeVYBEImage(file){
  if(!file||!file.type.startsWith('image/')||file.type==='image/gif')return file;
