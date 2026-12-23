@@ -499,6 +499,7 @@ button,button:hover,button:active,button:focus{background:transparent!important;
 </div><div class="vybe-final-spacer"></div><button type="button" id="vybePublishMedia" class="primary">VYBE'da paylaş</button></div></div>
 </div></main></div>
 <nav class="mobilebar" id="mobileNav"><button class="active" data-page="feed"><span>⌂</span>Akış</button><button data-page="discover"><span>⌕</span>Keşfet</button><button type="button" class="mobile-create-button" id="openCameraMobile" aria-label="Kamera aç">＋</button><button data-page="chat"><span>▤</span>Sohbet</button><button data-page="rooms"><span>◉</span>Odalar</button><button data-page="profile"><span>◎</span>Profil</button></nav>
+<script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.90.1/dist/umd/supabase.min.js"></script>
 <script>
 (() => {
@@ -746,6 +747,17 @@ $('discoverReelsList')?.addEventListener('click',async e=>{
  if(send){const id=send.dataset.reelCommentSend,input=box.querySelector('[data-reel-comment-input="'+id+'"]'),body=input?.value.trim();if(!body)return;send.disabled=true;try{const {error}=await sb.from('comments').insert({post_id:id,author_id:user.id,body});if(error)throw error;const list=$('reel-comments-'+id)?.querySelector('.discover-reel-comment-list');if(list){const line=document.createElement('div');line.className='discover-reel-comment';line.textContent=body;list.append(line)}const panel=$('reel-comments-'+id);const heading=panel?.querySelector('h4');if(heading){const count=Number(heading.textContent.match(/\d+/)?.[0]||0)+1;heading.textContent='Yorumlar · '+count}const commentBtn=box.querySelector('[data-reel-comments="'+id+'"] small');if(commentBtn)commentBtn.textContent=String(Number(commentBtn.textContent||0)+1);input.value='';toast('Yorumun eklendi.')}catch(err){toast('Yorum gönderilemedi: '+err.message)}finally{send.disabled=false}}
 });
 
+async function convertVYBEHEIF(file){
+ const type=(file.type||'').toLowerCase(),name=(file.name||'').toLowerCase();
+ const isHEIF=['image/heic','image/heif','image/heic-sequence','image/heif-sequence'].includes(type)||/\\.(heic|heif)$/.test(name);
+ if(!isHEIF)return file;
+ if(typeof window.heic2any!=='function')throw new Error('HEIF fotoğraf dönüştürücüsü yüklenemedi. İnternet bağlantını kontrol edip tekrar dene.');
+ let converted=await window.heic2any({blob:file,toType:'image/jpeg',quality:0.92});
+ if(Array.isArray(converted))converted=converted[0];
+ if(!(converted instanceof Blob))throw new Error('HEIF fotoğraf JPEG formatına dönüştürülemedi.');
+ const base=(file.name||'vybe-photo').replace(/\\.[^.]+$/,'')||'vybe-photo';
+ return new File([converted],base+'.jpg',{type:'image/jpeg',lastModified:Date.now()});
+}
 async function optimizeVYBEImage(file){
  if(!file||!file.type.startsWith('image/')||file.type==='image/gif')return file;
  if(!['image/jpeg','image/png','image/webp'].includes(file.type))return file;
@@ -762,14 +774,15 @@ async function optimizeVYBEImage(file){
   const blob=await new Promise(resolve=>canvas.toBlob(resolve,outputType,0.93));
   if(!blob||blob.size>=file.size)return file;
   const ext=outputType==='image/webp'?'webp':'jpg';
-  return new File([blob],(file.name.replace(/\.[^.]+$/,'')||'vybe-photo')+'.'+ext,{type:outputType,lastModified:Date.now()});
+  return new File([blob],(file.name.replace(/\\.[^.]+$/,'')||'vybe-photo')+'.'+ext,{type:outputType,lastModified:Date.now()});
  }catch(err){console.warn('Fotoğraf optimize edilemedi, orijinal dosya kullanılacak:',err);return file}
 }
 async function uploadVYBEMedia(file,folder){
  if(!file)return null;
+ const uploadSource=await convertVYBEHEIF(file);
  const allowed=['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','video/quicktime'];
- if(!allowed.includes(file.type))throw new Error('Bu dosya türüne izin verilmiyor.');
- const uploadFile=file.type.startsWith('image/')?await optimizeVYBEImage(file):file;
+ if(!allowed.includes(uploadSource.type))throw new Error('Bu dosya türüne izin verilmiyor.');
+ const uploadFile=uploadSource.type.startsWith('image/')?await optimizeVYBEImage(uploadSource):uploadSource;
  if(uploadFile.size>50*1024*1024)throw new Error('Fotoğraf/video 50 MB sınırını aşıyor. Daha küçük bir dosya seç.');
  const ext=uploadFile.type==='image/jpeg'?'jpg':uploadFile.type==='image/png'?'png':uploadFile.type==='image/webp'?'webp':uploadFile.type==='image/gif'?'gif':uploadFile.type==='video/mp4'?'mp4':uploadFile.type==='video/webm'?'webm':uploadFile.type==='video/quicktime'?'mov':'bin';
  const path=user.id+'/'+folder+'/'+crypto.randomUUID()+'.'+ext;
