@@ -746,7 +746,38 @@ $('discoverReelsList')?.addEventListener('click',async e=>{
  if(send){const id=send.dataset.reelCommentSend,input=box.querySelector('[data-reel-comment-input="'+id+'"]'),body=input?.value.trim();if(!body)return;send.disabled=true;try{const {error}=await sb.from('comments').insert({post_id:id,author_id:user.id,body});if(error)throw error;const list=$('reel-comments-'+id)?.querySelector('.discover-reel-comment-list');if(list){const line=document.createElement('div');line.className='discover-reel-comment';line.textContent=body;list.append(line)}const panel=$('reel-comments-'+id);const heading=panel?.querySelector('h4');if(heading){const count=Number(heading.textContent.match(/\d+/)?.[0]||0)+1;heading.textContent='Yorumlar · '+count}const commentBtn=box.querySelector('[data-reel-comments="'+id+'"] small');if(commentBtn)commentBtn.textContent=String(Number(commentBtn.textContent||0)+1);input.value='';toast('Yorumun eklendi.')}catch(err){toast('Yorum gönderilemedi: '+err.message)}finally{send.disabled=false}}
 });
 
-async function uploadVYBEMedia(file,folder){if(!file)return null;const allowed=['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','video/quicktime'];if(!allowed.includes(file.type))throw new Error('Bu dosya türüne izin verilmiyor.');if(file.size>50*1024*1024)throw new Error('Dosya en fazla 50 MB olabilir.');const ext=(file.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'');const path=user.id+'/'+folder+'/'+crypto.randomUUID()+'.'+ext;const {data,error}=await sb.storage.from('vybe-media').upload(path,file,{contentType:file.type,upsert:false,cacheControl:'3600'});if(error)throw error;const pub=sb.storage.from('vybe-media').getPublicUrl(data.path);return {path:data.path,url:pub.data.publicUrl,type:file.type.startsWith('video/')?'video':'image'}}$('postFile').addEventListener('change',()=>$('postFileName').textContent=$('postFile').files[0]?.name||'');$('publish').addEventListener('click',async()=>{const body=$('postText').value.trim(),file=$('postFile').files[0];if(!body&&!file){toast('Bir yazı veya fotoğraf/video ekle.');return}const btn=$('publish');btn.disabled=true;btn.textContent='Yükleniyor...';try{const media=await uploadVYBEMedia(file,'posts');const payload={author_id:user.id,body,visibility:'public',...(media?{media_path:media.path,media_url:media.url,media_type:media.type}:{})};const {error}=await sb.from('posts').insert(payload);if(error)throw error;$('postText').value='';$('postFile').value='';$('postFileName').textContent='';toast('Paylaşımın yayınlandı.');await loadFeed()}catch(error){toast('Paylaşım yapılamadı: '+(error.message||'Bilinmeyen hata'))}finally{btn.disabled=false;btn.textContent='Paylaş'}});
+async function optimizeVYBEImage(file){
+ if(!file||!file.type.startsWith('image/')||file.type==='image/gif')return file;
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type))return file;
+ try{
+  const bitmap=await createImageBitmap(file);
+  const maxSide=3000;
+  if(file.size<=8*1024*1024&&Math.max(bitmap.width,bitmap.height)<=maxSide){bitmap.close?.();return file}
+  const scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height));
+  const width=Math.max(1,Math.round(bitmap.width*scale)),height=Math.max(1,Math.round(bitmap.height*scale));
+  const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
+  const ctx=canvas.getContext('2d',{alpha:true});if(!ctx){bitmap.close?.();return file}
+  ctx.drawImage(bitmap,0,0,width,height);bitmap.close?.();
+  const outputType=file.type==='image/jpeg'?'image/jpeg':'image/webp';
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,outputType,0.93));
+  if(!blob||blob.size>=file.size)return file;
+  const ext=outputType==='image/webp'?'webp':'jpg';
+  return new File([blob],(file.name.replace(/\.[^.]+$/,'')||'vybe-photo')+'.'+ext,{type:outputType,lastModified:Date.now()});
+ }catch(err){console.warn('Fotoğraf optimize edilemedi, orijinal dosya kullanılacak:',err);return file}
+}
+async function uploadVYBEMedia(file,folder){
+ if(!file)return null;
+ const allowed=['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','video/quicktime'];
+ if(!allowed.includes(file.type))throw new Error('Bu dosya türüne izin verilmiyor.');
+ const uploadFile=file.type.startsWith('image/')?await optimizeVYBEImage(file):file;
+ if(uploadFile.size>50*1024*1024)throw new Error('Fotoğraf/video 50 MB sınırını aşıyor. Daha küçük bir dosya seç.');
+ const ext=uploadFile.type==='image/jpeg'?'jpg':uploadFile.type==='image/png'?'png':uploadFile.type==='image/webp'?'webp':uploadFile.type==='image/gif'?'gif':uploadFile.type==='video/mp4'?'mp4':uploadFile.type==='video/webm'?'webm':uploadFile.type==='video/quicktime'?'mov':'bin';
+ const path=user.id+'/'+folder+'/'+crypto.randomUUID()+'.'+ext;
+ const {data,error}=await sb.storage.from('vybe-media').upload(path,uploadFile,{contentType:uploadFile.type,upsert:false,cacheControl:'3600'});
+ if(error)throw error;
+ const pub=sb.storage.from('vybe-media').getPublicUrl(data.path);
+ return {path:data.path,url:pub.data.publicUrl,type:uploadFile.type.startsWith('video/')?'video':'image'}
+}$('postFile').addEventListener('change',()=>$('postFileName').textContent=$('postFile').files[0]?.name||'');$('publish').addEventListener('click',async()=>{const body=$('postText').value.trim(),file=$('postFile').files[0];if(!body&&!file){toast('Bir yazı veya fotoğraf/video ekle.');return}const btn=$('publish');btn.disabled=true;btn.textContent='Yükleniyor...';try{const media=await uploadVYBEMedia(file,'posts');const payload={author_id:user.id,body,visibility:'public',...(media?{media_path:media.path,media_url:media.url,media_type:media.type}:{})};const {error}=await sb.from('posts').insert(payload);if(error)throw error;$('postText').value='';$('postFile').value='';$('postFileName').textContent='';toast('Paylaşımın yayınlandı.');await loadFeed()}catch(error){toast('Paylaşım yapılamadı: '+(error.message||'Bilinmeyen hata'))}finally{btn.disabled=false;btn.textContent='Paylaş'}});
 let vybeStoryGroups=[];
 let vybeStorySettings=null;
 async function getMyStorySettings(){
