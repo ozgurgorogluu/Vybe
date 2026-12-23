@@ -1540,8 +1540,13 @@ function startVYBEInlineTextEntry(){
  let overlay=$('vybeEditOverlayText');
  if(!overlay){overlay=document.createElement('div');overlay.id='vybeEditOverlayText';overlay.style.cssText='position:absolute;z-index:12;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;max-width:86%;min-width:2px;padding:4px 2px;color:#fff;font-size:28px;font-weight:700;text-align:center;text-shadow:0 2px 8px #000;white-space:pre-wrap;overflow-wrap:anywhere;outline:none;cursor:text';stage.append(overlay)}
  overlay.contentEditable='true';overlay.setAttribute('role','textbox');overlay.setAttribute('aria-label','Hikâye üzerinde yazı yaz');overlay.setAttribute('data-placeholder','Yazmaya başla');overlay.focus({preventScroll:true});
+ const sizeControl=document.createElement('div');sizeControl.id='vybeInlineTextSize';sizeControl.setAttribute('role','slider');sizeControl.setAttribute('aria-label','Yazı boyutu');sizeControl.setAttribute('aria-valuemin','14');sizeControl.setAttribute('aria-valuemax','100');sizeControl.setAttribute('aria-valuenow',String(parseFloat(overlay.style.fontSize)||28));stage.append(sizeControl);
+ let currentSize=parseFloat(overlay.style.fontSize)||28;
+ const setTextSize=clientY=>{const rect=sizeControl.getBoundingClientRect(),ratio=Math.max(0,Math.min(1,(rect.bottom-clientY)/rect.height));currentSize=Math.round(14+ratio*86);overlay.style.fontSize=currentSize+'px';sizeControl.setAttribute('aria-valuenow',String(currentSize));sizeControl.style.setProperty('--vybe-size-progress',(ratio*100)+'%')};
+ sizeControl.addEventListener('pointerdown',e=>{e.preventDefault();sizeControl.setPointerCapture(e.pointerId);setTextSize(e.clientY)});
+ sizeControl.addEventListener('pointermove',e=>{if(e.buttons||e.pressure>0)setTextSize(e.clientY)});
  const done=document.createElement('button');done.type='button';done.id='vybeInlineTextDone';done.textContent='Bitti';stage.append(done);
- const finish=()=>{overlay.contentEditable='false';overlay.removeAttribute('role');done.remove();stage.classList.remove('vybe-typing-mode');if(tools)tools.hidden=false;if(footer)footer.hidden=false;overlay.blur()};
+ const finish=()=>{overlay.contentEditable='false';overlay.removeAttribute('role');sizeControl.remove();done.remove();stage.classList.remove('vybe-typing-mode');if(tools)tools.hidden=false;if(footer)footer.hidden=false;overlay.blur()};
  done.addEventListener('click',finish,{once:true});
  requestAnimationFrame(()=>{overlay.focus({preventScroll:true});const sel=window.getSelection();if(sel){sel.selectAllChildren(overlay);sel.collapseToEnd()}});
 }
@@ -1672,6 +1677,9 @@ init();
   object-position:center center!important;border-radius:14px!important;
 }
 
+#vybeReviewStage.vybe-typing-mode #vybeInlineTextSize{position:absolute;z-index:29;left:12px;top:50%;transform:translateY(-50%);width:30px;height:42%;min-height:150px;max-height:300px;touch-action:none;display:flex;align-items:center;justify-content:center;cursor:ns-resize}
+#vybeReviewStage.vybe-typing-mode #vybeInlineTextSize:before{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;transform:translateX(-50%);border-radius:8px;background:linear-gradient(to top,#ffffff55 0%,#fff 100%);box-shadow:0 0 5px #0009}
+#vybeReviewStage.vybe-typing-mode #vybeInlineTextSize:after{content:"";position:absolute;left:50%;bottom:var(--vybe-size-progress,16%);width:9px;height:9px;transform:translate(-50%,50%);border:2px solid #fff;border-radius:50%;background:#ffffff55;box-shadow:0 0 5px #000b;pointer-events:none}
 /* Klavyeyle doğrudan görsel üzerinde yazı yazma modu */
 #vybeReviewStage.vybe-typing-mode .vybe-editor-tools,
 #vybeReviewStage.vybe-typing-mode #vybeEditPanel,
