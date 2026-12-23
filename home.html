@@ -1677,9 +1677,9 @@ init();
   object-position:center center!important;border-radius:14px!important;
 }
 
-#vybeReviewStage.vybe-typing-mode #vybeInlineTextSize{position:absolute;z-index:29;left:12px;top:50%;transform:translateY(-50%);width:30px;height:42%;min-height:150px;max-height:300px;touch-action:none;display:flex;align-items:center;justify-content:center;cursor:ns-resize}
-#vybeReviewStage.vybe-typing-mode #vybeInlineTextSize:before{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;transform:translateX(-50%);border-radius:8px;background:linear-gradient(to top,#ffffff55 0%,#fff 100%);box-shadow:0 0 5px #0009}
-#vybeReviewStage.vybe-typing-mode #vybeInlineTextSize:after{content:"";position:absolute;left:50%;bottom:var(--vybe-size-progress,16%);width:9px;height:9px;transform:translate(-50%,50%);border:2px solid #fff;border-radius:50%;background:#ffffff55;box-shadow:0 0 5px #000b;pointer-events:none}
+#vybeReviewStage.vybe-typing-mode #vybeInlineTextSize{position:fixed;z-index:99999;left:12px;top:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:none;width:34px;height:min(38dvh,300px);min-height:130px;max-height:300px;touch-action:none;display:flex;align-items:center;justify-content:center;cursor:ns-resize}
+#vybeReviewStage.vybe-typing-mode #vybeInlineTextSize:before{content:"";position:absolute;left:50%;top:0;bottom:0;width:6px;transform:translateX(-50%);border-radius:10px;background:linear-gradient(to top,#ffffffa8 0%,#fff 100%);box-shadow:0 0 0 1px #ffffff55,0 0 9px #fff9,0 0 7px #000b}
+#vybeReviewStage.vybe-typing-mode #vybeInlineTextSize:after{content:"";position:absolute;left:50%;bottom:var(--vybe-size-progress,16%);width:12px;height:12px;transform:translate(-50%,50%);border:2px solid #fff;border-radius:50%;background:#fff;box-shadow:0 0 8px #fff,0 0 6px #000b;pointer-events:none}
 /* Klavyeyle doğrudan görsel üzerinde yazı yazma modu */
 #vybeReviewStage.vybe-typing-mode .vybe-editor-tools,
 #vybeReviewStage.vybe-typing-mode #vybeEditPanel,
