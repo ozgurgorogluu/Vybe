@@ -1617,9 +1617,22 @@ init();
 <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js',{scope:'./'}).catch(e=>console.warn('VYBE service worker:',e)));}</script>
 </body></html>
 <style>
-/* Hikâye alt işlem alanı: mesaj, yorum ve beğeni tek siyah kutu içinde */
-.story-fullscreen .story-bottom-tools{left:10px!important;right:10px!important;width:auto!important;box-sizing:border-box!important;padding:9px 10px!important;gap:8px!important;background:#000!important;border:1px solid #252525!important;border-radius:16px!important;box-shadow:0 5px 20px #0009!important;}
-.story-fullscreen .story-bottom-tools form input{background:#171717!important;border:1px solid #3a3a3a!important;color:#fff!important;}
-.story-fullscreen .story-bottom-tools>button{background:#171717!important;border:1px solid #383838!important;color:#fff!important;}
+/* Hikâye mesaj, yorum ve beğeni alanı: uygulama zeminiyle aynı, tam genişlikte ve köşesiz */
+.story-fullscreen .story-bottom-tools{
+  left:0!important;right:0!important;width:100%!important;max-width:none!important;
+  box-sizing:border-box!important;align-self:stretch!important;margin:0!important;
+  padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))!important;
+  gap:8px!important;background:var(--bg)!important;border:0!important;
+  border-radius:0!important;box-shadow:none!important;
+}
+.story-fullscreen .story-bottom-tools form input{
+  background:var(--panel)!important;border:1px solid var(--line)!important;
+  border-radius:8px!important;color:#fff!important;
+}
+.story-fullscreen .story-bottom-tools>button{
+  background:var(--panel)!important;border:1px solid var(--line)!important;
+  border-radius:8px!important;color:#fff!important;
+}
 .story-fullscreen .story-bottom-tools #storyHeart.story-heart-liked{color:#ff315d!important;}
+.story-fullscreen .story-media-slot{margin:0!important;padding:0!important;}
 </style>
