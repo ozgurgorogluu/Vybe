@@ -1573,7 +1573,7 @@ function startVYBEInlineTextEntry(){
  sizeControl.addEventListener('pointermove',e=>{if(e.buttons||e.pressure>0)setTextSize(e.clientY)});
  const done=document.createElement('button');done.type='button';done.id='vybeInlineTextDone';done.textContent='Bitti';stage.append(done);
  let finishing=false,keyboardDone=false;
- const closeKeyboard=()=>{if(keyboardDone||finishing)return;keyboardDone=true;overlay.contentEditable='false';overlay.blur();overlay.removeAttribute('role');fontTools.remove();if(fontViewport){fontViewport.removeEventListener('resize',placeFontToolsAboveKeyboard);fontViewport.removeEventListener('scroll',placeFontToolsAboveKeyboard)}done.textContent='Bitti';};
+ const closeKeyboard=()=>{if(keyboardDone||finishing)return;keyboardDone=true;overlay.contentEditable='false';overlay.blur();overlay.removeAttribute('role');fontTools.remove();if(fontViewport){fontViewport.removeEventListener('resize',placeFontToolsAboveKeyboard);fontViewport.removeEventListener('scroll',placeFontToolsAboveKeyboard)}done.remove();};
  const finish=()=>{if(finishing)return;finishing=true;closeKeyboard();sizeControl.classList.add('vybe-size-slider-exit');sizeControl.addEventListener('animationend',()=>sizeControl.remove(),{once:true});setTimeout(()=>sizeControl.remove(),360);done.remove();stage.classList.remove('vybe-typing-mode');document.removeEventListener('pointerdown',outsideTap,true);if(tools)tools.hidden=false;if(footer)footer.hidden=false;};
  overlay.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();closeKeyboard();}});
  // iOS klavyesindeki Bitti/Geç tuşları contenteditable alanını blur eder.
