@@ -399,7 +399,7 @@ button,button:hover,button:active,button:focus{background:transparent!important;
 .vybe-camera-review.vybe-story-review{position:absolute!important;inset:0!important;padding:0!important;gap:0!important}
 #vybeCamera:has(.vybe-camera-review.vybe-story-review:not([hidden])){padding-top:0!important}
 .vybe-camera-review.vybe-story-publishing{transition:transform .38s ease,opacity .38s ease!important;transform:translateY(105%)!important;opacity:0!important;pointer-events:none!important}
-.vybe-camera-review.vybe-story-review .vybe-review-stage.vybe-story-canvas{flex:0 1 auto!important;width:min(100%,calc((100dvh - 190px)*.5625))!important;height:min(100%,calc(100dvh - 190px))!important;min-height:0!important;aspect-ratio:9/16!important;max-width:none!important;margin:0 auto!important;align-self:center!important;border-radius:10px!important;background:#000!important;isolation:isolate}
+.vybe-camera-review.vybe-story-review .vybe-review-stage.vybe-story-canvas{flex:1 1 0!important;width:100%!important;height:auto!important;min-width:100%!important;min-height:0!important;aspect-ratio:auto!important;max-width:none!important;margin:0!important;align-self:stretch!important;border-radius:0!important;background:#000!important;isolation:isolate}
 .vybe-camera-review.vybe-story-review .vybe-review-stage.vybe-story-canvas .vybe-review-media{border-radius:10px!important;background:transparent!important;z-index:1}
 .vybe-story-blur-backdrop{position:absolute;inset:-18px;z-index:0;overflow:hidden;pointer-events:none;filter:blur(22px) brightness(.58);transform:scale(1.08)}
 .vybe-story-blur-backdrop img,.vybe-story-blur-backdrop video{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;display:block}
@@ -408,7 +408,7 @@ button,button:hover,button:active,button:focus{background:transparent!important;
 .vybe-camera-review.vybe-story-review #vybeStoryPublishPreview[hidden],.vybe-camera-review.vybe-story-review #vybeReviewNext[hidden]{display:none!important}
 /* Paylaşım ön izlemesinde yayınlanacak hikâye kadrajını gösteren çerçeve */
 .vybe-camera-review.vybe-story-review .vybe-review-stage.vybe-story-canvas:after{
- content:"";position:absolute;inset:7px;z-index:6;pointer-events:none;
+ content:"";position:absolute;inset:0;z-index:6;pointer-events:none;
  border:1.5px solid rgba(255,255,255,.92);border-radius:3px;
  box-shadow:inset 0 0 0 1px rgba(0,0,0,.18),0 0 0 1px rgba(0,0,0,.22);
 }
