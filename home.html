@@ -1576,8 +1576,20 @@ function startVYBEInlineTextEntry(){
  const closeKeyboard=()=>{if(keyboardDone||finishing)return;keyboardDone=true;overlay.contentEditable='false';overlay.blur();overlay.removeAttribute('role');fontTools.remove();if(fontViewport){fontViewport.removeEventListener('resize',placeFontToolsAboveKeyboard);fontViewport.removeEventListener('scroll',placeFontToolsAboveKeyboard)}done.textContent='Bitti';};
  const finish=()=>{if(finishing)return;finishing=true;closeKeyboard();sizeControl.classList.add('vybe-size-slider-exit');sizeControl.addEventListener('animationend',()=>sizeControl.remove(),{once:true});setTimeout(()=>sizeControl.remove(),360);done.remove();stage.classList.remove('vybe-typing-mode');document.removeEventListener('pointerdown',outsideTap,true);if(tools)tools.hidden=false;if(footer)footer.hidden=false;};
  overlay.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();closeKeyboard();}});
+ // iOS klavyesindeki Bitti/Geç tuşları contenteditable alanını blur eder.
+ // Bu durumda yalnızca klavye ve font araçları kapanır; boyut çizgisi ve üst Bitti kalır.
+ overlay.addEventListener('blur',()=>{if(!finishing)closeKeyboard();});
+ // Araçlara dokunmak yazı alanının odağını kaybettirmesin.
+ [fontTools,sizeControl].forEach(el=>el.addEventListener('pointerdown',e=>{if(e.target!==done)e.preventDefault();}));
  done.addEventListener('click',finish,{once:true});
- const outsideTap=e=>{if(finishing)return;const target=e.target;if(target===overlay||overlay.contains(target)||target===sizeControl||sizeControl.contains(target)||target===done||fontTools.contains(target))return;finish();};
+ const outsideTap=e=>{
+   if(finishing)return;
+   const path=e.composedPath?e.composedPath():[];
+   const inside=el=>path.includes(el)||el.contains(e.target);
+   if(inside(overlay)||inside(sizeControl)||inside(done)||inside(fontTools))return;
+   // Ön izleme sahnesi veya üst araçlar: metin düzenlemesini tamamen bitir.
+   finish();
+ };
  document.addEventListener('pointerdown',outsideTap,true);
  requestAnimationFrame(()=>{overlay.focus({preventScroll:true});const sel=window.getSelection();if(sel){sel.selectAllChildren(overlay);sel.collapseToEnd()}});
 }
