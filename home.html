@@ -925,7 +925,8 @@ async function openStoryGroup(ownerId){
   slot.innerHTML=st.media_type==='video'?'<video class="story-view" playsinline autoplay src="'+esc(st.media_url)+'"></video>':'<img class="story-view" src="'+esc(st.media_url)+'" alt="Hikâye">';
   const storyBg=document.createElement(st.media_type==='video'?'video':'img');storyBg.className='story-view-background';storyBg.src=esc(st.media_url);if(st.media_type==='video'){storyBg.muted=true;storyBg.autoplay=true;storyBg.loop=true;storyBg.playsInline=true;storyBg.play().catch(()=>{});}slot.prepend(storyBg);
   const zoomMedia=slot.querySelector('.story-view');
-  // Hikâye görüntüleyicide kaynak fotoğrafın tamamını ve orijinal oranını koru; kayıtlı yakınlaştırma/kırpma dönüşümlerini uygulama. if(meta.text_overlay){const textLayer=document.createElement('div');textLayer.className='story-text-overlay';textLayer.textContent=meta.text_overlay;textLayer.style.cssText='position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);max-width:80%;padding:8px 12px;border-radius:10px;background:#0005;color:#fff;font-size:24px;font-weight:850;text-align:center;text-shadow:0 2px 8px #000;pointer-events:none';slot.style.position='relative';slot.append(textLayer)}
+  const storyCrop=meta.crop||{};if(storyCrop.zoom&&storyCrop.zoom!==1)zoomMedia.style.transform='translate('+(Number(storyCrop.x)||0)/4+'%,'+(Number(storyCrop.y)||0)/4+'%) scale('+Number(storyCrop.zoom)+')';
+  if(meta.transform){const t=meta.transform,stageW=Math.max(1,Number(t.stageW)||window.innerWidth),stageH=Math.max(1,Number(t.stageH)||window.innerHeight),slotRect=slot.getBoundingClientRect(),moveX=(Number(t.x)||0)*slotRect.width/stageW,moveY=(Number(t.y)||0)*slotRect.height/stageH;zoomMedia.style.transform='translate('+moveX+'px,'+moveY+'px) scale('+Math.max(.35,Number(t.scale)||1)+') rotate('+(Number(t.rotation)||0)+'deg) scale('+(Number(t.flipX)||1)+','+(Number(t.flipY)||1)+')'}if(meta.text_overlay){const textLayer=document.createElement('div');textLayer.className='story-text-overlay';textLayer.textContent=meta.text_overlay;textLayer.style.cssText='position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);max-width:80%;padding:8px 12px;border-radius:10px;background:#0005;color:#fff;font-size:24px;font-weight:850;text-align:center;text-shadow:0 2px 8px #000;pointer-events:none';slot.style.position='relative';slot.append(textLayer)}
   slot.addEventListener('click',e=>{if(e.target.closest('.story-tap-zones,button,a,input,textarea'))return;pinchViewer.classList.toggle('media-expanded')});
   let pinchStart=0,pinchScale=1;
   const pinchViewer=layer.querySelector('.story-full-viewer');
@@ -1616,19 +1617,17 @@ init();
 <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js',{scope:'./'}).catch(e=>console.warn('VYBE service worker:',e)));}</script>
 
 <style id="vybe-story-landscape-final-fix">
-/* Ön plan: kaynak fotoğrafın tamamı, orijinal en-boy oranı korunarak gösterilir. */
-.story-fullscreen .story-full-viewer .story-media-slot > .story-view{
-  position:relative!important;inset:auto!important;display:block!important;
-  width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;
-  object-fit:contain!important;object-position:center center!important;
-  transform:none!important;z-index:1!important;border:0!important;border-radius:0!important;
+/* Son geçersiz cover kurallarını geçersiz kıl: ana hikâye medyası oranını korusun. */
+.story-fullscreen .story-full-viewer .story-media-slot > .story-view:not(.story-view-background){
+  object-fit:contain!important;
+  object-position:center center!important;
+  transform-origin:center center!important;
 }
-/* Arka plan kopyası yalnız boş alanları doldurur. */
-.story-fullscreen .story-full-viewer .story-media-slot > .story-view-background{
-  position:absolute!important;inset:-18px!important;width:calc(100% + 36px)!important;height:calc(100% + 36px)!important;
-  object-fit:cover!important;object-position:center center!important;
-  filter:blur(22px) brightness(.58)!important;transform:scale(1.06)!important;z-index:0!important;pointer-events:none!important;
+/* Yalnız bulanık arka plan ekranı doldursun. */
+.story-fullscreen .story-full-viewer .story-media-slot > .story-view.story-view-background{
+  object-fit:cover!important;
+  object-position:center center!important;
+  z-index:0!important;
 }
-.story-fullscreen .story-full-viewer .story-media-slot{position:absolute!important;inset:0!important;display:grid!important;place-items:center!important;overflow:hidden!important;isolation:isolate!important;}
 </style>
 </body></html>
