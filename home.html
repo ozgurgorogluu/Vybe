@@ -1554,7 +1554,7 @@ function startVYBEInlineTextEntry(){
  overlay.style.top='8px';overlay.style.transform='translateX(-50%)';overlay.addEventListener('input',()=>requestAnimationFrame(placeFontToolsAboveKeyboard));
  fontToggle.addEventListener('pointerdown',e=>e.preventDefault());
  fontOptions.addEventListener('pointerdown',e=>e.preventDefault());
- const activateStoryTool=button=>{fontTools.querySelectorAll('.vybe-inline-font-toggle,.vybe-story-tool').forEach(x=>x.classList.toggle('vybe-tool-active',x===button));if(button!==fontTools.querySelector('[data-story-tool="color"]'))colorOptions.hidden=true;if(button!==fontToggle)fontOptions.hidden=true;};fontToggle.addEventListener('click',()=>{const open=fontOptions.hidden;activateStoryTool(fontToggle);fontOptions.hidden=!open;fontToggle.setAttribute('aria-expanded',String(open));requestAnimationFrame(()=>{placeFontToolsAboveKeyboard();requestAnimationFrame(placeFontToolsAboveKeyboard);});});
+ const activateStoryTool=button=>{fontTools.querySelectorAll('.vybe-inline-font-toggle,.vybe-story-tool').forEach(x=>x.classList.toggle('vybe-tool-active',x===button));if(button!==fontTools.querySelector('[data-story-tool="color"]'))colorOptions.hidden=true;if(button!==fontToggle)fontOptions.hidden=true;if(button!==boldButton)formatOptions.hidden=true;};fontToggle.addEventListener('click',()=>{const open=fontOptions.hidden;activateStoryTool(fontToggle);fontOptions.hidden=!open;fontToggle.setAttribute('aria-expanded',String(open));requestAnimationFrame(()=>{placeFontToolsAboveKeyboard();requestAnimationFrame(placeFontToolsAboveKeyboard);});});
  fontOptions.addEventListener('click',e=>{const b=e.target.closest('[data-inline-font]');if(!b)return;fontOptions.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));const font=b.dataset.inlineFont;overlay.style.fontFamily=font;fontToggle.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 19 10 5h4l6 14M7 13h10"/></svg>'});
  const colorOptions=fontTools.querySelector('.vybe-inline-color-options');
  fontTools.querySelectorAll('[data-story-tool]').forEach(btn=>btn.addEventListener('pointerdown',e=>e.preventDefault()));
@@ -1847,4 +1847,30 @@ init();
   to{opacity:1;transform:translateX(-50%)}
 }
 @media(prefers-reduced-motion:reduce){#vybeInlineFontTools .vybe-inline-font-options:not([hidden]){animation:none!important}}
+</style>
+<style>
+/* A ve B menüleri aynı şekilde düğmenin üstünden açılır */
+#vybeInlineFontTools .vybe-inline-font-options,
+#vybeInlineFontTools .vybe-inline-format-options{
+ position:absolute!important;left:50%!important;right:auto!important;
+ bottom:calc(100% + 9px)!important;top:auto!important;
+ transform:translateX(-50%)!important;
+ width:calc(100vw - 24px)!important;max-width:calc(100vw - 24px)!important;
+ max-height:76px!important;display:flex!important;align-items:center!important;
+ justify-content:flex-start!important;gap:7px!important;padding:7px!important;
+ overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none!important;
+ white-space:nowrap!important;touch-action:pan-x!important;
+ border:1px solid #ffffff35!important;border-radius:12px!important;
+ background:#171b29f5!important;box-shadow:0 4px 18px #0009!important;
+}
+#vybeInlineFontTools .vybe-inline-font-options[hidden],
+#vybeInlineFontTools .vybe-inline-format-options[hidden]{display:none!important}
+#vybeInlineFontTools .vybe-inline-format-options::-webkit-scrollbar{display:none!important}
+#vybeInlineFontTools .vybe-inline-format-options button{flex:0 0 58px!important;width:58px!important;min-width:58px!important;height:52px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;padding:4px 3px!important;border:1px solid #ffffff20!important;border-radius:9px!important;background:#ffffff0d!important;color:#fff!important;font-size:17px!important}
+#vybeInlineFontTools .vybe-inline-format-options button small{font-size:8px!important;line-height:11px!important;color:#c7cbe0!important}
+#vybeInlineFontTools .vybe-inline-format-options button.active{background:linear-gradient(135deg,#7657ed,#5865df)!important;border-color:#a99aff!important}
+#vybeInlineFontTools .vybe-inline-font-options:not([hidden]),
+#vybeInlineFontTools .vybe-inline-format-options:not([hidden]){animation:vybeMenusRise .28s cubic-bezier(.2,.8,.25,1) both!important}
+@keyframes vybeMenusRise{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
+@media(prefers-reduced-motion:reduce){#vybeInlineFontTools .vybe-inline-font-options:not([hidden]),#vybeInlineFontTools .vybe-inline-format-options:not([hidden]){animation:none!important}}
 </style>
