@@ -1636,11 +1636,24 @@ init();
 .story-fullscreen .story-bottom-tools #storyHeart.story-heart-liked{color:#ff315d!important;}
 .story-fullscreen .story-media-slot{margin:0!important;padding:0!important;}
 
-/* Hikâye alt işlem alanı tüm ekranlarda ekranın en altına sıfırlanır */
+/* Hikâye alt işlem alanı ekranın en altında; medya alanı bu bölümün üstünde kalır */
 .story-fullscreen .story-bottom-tools{
   position:absolute!important;left:0!important;right:0!important;bottom:0!important;
   top:auto!important;width:100%!important;transform:none!important;
   margin:0!important;z-index:20!important;
   padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;
+}
+/* Görsel kadrajı mesaj/yorum/beğeni alanında bitmez; onun hemen üstünde başlar ve hafif oval köşeli görünür */
+.story-fullscreen .story-media-slot{
+  position:absolute!important;top:0!important;left:0!important;right:0!important;
+  bottom:calc(66px + env(safe-area-inset-bottom,0px))!important;
+  width:auto!important;height:auto!important;min-height:0!important;
+  margin:0!important;padding:0!important;overflow:hidden!important;
+  border-radius:14px!important;
+}
+.story-fullscreen .story-media-slot .story-view{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  max-width:none!important;max-height:none!important;object-fit:cover!important;
+  object-position:center center!important;border-radius:14px!important;
 }
 </style>
