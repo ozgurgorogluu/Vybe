@@ -1615,4 +1615,19 @@ init();
 })();
 </script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js',{scope:'./'}).catch(e=>console.warn('VYBE service worker:',e)));}</script>
+
+<style id="vybe-story-landscape-final-fix">
+/* Son geçersiz cover kurallarını geçersiz kıl: ana hikâye medyası oranını korusun. */
+.story-fullscreen .story-full-viewer .story-media-slot > .story-view:not(.story-view-background){
+  object-fit:contain!important;
+  object-position:center center!important;
+  transform-origin:center center!important;
+}
+/* Yalnız bulanık arka plan ekranı doldursun. */
+.story-fullscreen .story-full-viewer .story-media-slot > .story-view.story-view-background{
+  object-fit:cover!important;
+  object-position:center center!important;
+  z-index:0!important;
+}
+</style>
 </body></html>
