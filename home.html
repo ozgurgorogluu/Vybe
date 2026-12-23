@@ -338,18 +338,10 @@ button,button:hover,button:active,button:focus{background:transparent!important;
 @keyframes vybeHeartFlight{0%{transform:translate3d(0,0,0) scale(.8);color:#a855f7}28%{transform:translate3d(0,-76px,0) scale(1.18);color:#a855f7}55%{transform:translate3d(0,-55px,0) scale(1.12);color:#c04bdc}78%{transform:translate3d(0,-22px,0) scale(1.04);color:#e63c9a}100%{transform:translate3d(0,0,0) scale(1);color:#ff315d}}
 @media(prefers-reduced-motion:reduce){.story-heart-flight{display:none!important}}
 
-/* Hikaye izleyicide medya alanini alt aksiyonlar icin gercekten %15 bos birak */
-.story-fullscreen .story-media-slot{
-  position:absolute!important;top:0!important;left:0!important;right:0!important;
-  bottom:15%!important;width:100%!important;height:auto!important;min-height:0!important;
-  margin:0!important;display:block!important;z-index:0!important;overflow:hidden!important;
-}
-.story-fullscreen .story-media-slot .story-view{
-  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
-  max-width:none!important;max-height:none!important;object-fit:contain!important;
-  object-position:center!important;
-}
-.story-fullscreen .story-tap-zones{bottom:15%!important;}
+/* Hikaye görseli tüm ekranı kaplar; kontroller görselin üzerinde kalır */
+.story-fullscreen .story-media-slot{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:100%!important;margin:0!important;display:block!important;z-index:0!important;overflow:hidden!important}
+.story-fullscreen .story-media-slot .story-view{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center center!important}
+.story-fullscreen .story-tap-zones{top:0!important;bottom:0!important}
 .story-fullscreen .story-bottom-tools{
   position:absolute!important;left:0!important;right:0!important;
   bottom:calc(env(safe-area-inset-bottom) + 8px)!important;
@@ -377,16 +369,8 @@ button,button:hover,button:active,button:focus{background:transparent!important;
 .story-fullscreen{
   --story-action-height:clamp(68px,10dvh,92px);
 }
-.story-fullscreen .story-media-slot{
-  position:absolute!important;top:0!important;left:0!important;right:0!important;
-  bottom:calc(var(--story-action-height) + env(safe-area-inset-bottom))!important;
-  width:100%!important;height:auto!important;min-height:0!important;margin:0!important;
-  display:block!important;z-index:0!important;overflow:hidden!important;
-}
-.story-fullscreen .story-media-slot .story-view{
-  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
-  max-width:none!important;max-height:none!important;object-fit:contain!important;object-position:center!important;
-}
+.story-fullscreen .story-media-slot{position:absolute!important;top:0!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;height:100%!important;min-height:100%!important;margin:0!important;display:block!important;z-index:0!important;overflow:hidden!important}
+.story-fullscreen .story-media-slot .story-view{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center center!important}
 .story-fullscreen .story-tap-zones{
   top:90px!important;bottom:calc(var(--story-action-height) + env(safe-area-inset-bottom))!important;
 }
