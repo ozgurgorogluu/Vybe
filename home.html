@@ -1631,7 +1631,6 @@ function startVYBEInlineTextEntry(){
  };
  document.addEventListener('pointerdown',outsideTap,true);
  requestAnimationFrame(()=>{
-   if(fontViewport)stage.dataset.vybeKeyboardBaseHeight=String(fontViewport.height);
    overlay.focus({preventScroll:true});
    const sel=window.getSelection();
    if(sel){sel.selectAllChildren(overlay);sel.collapseToEnd();}
