@@ -1541,7 +1541,6 @@ function applyVYBEStoryFilter(index){
 function startVYBEInlineTextEntry(){
  const stage=$('vybeReviewStage'),media=$('vybeReviewMedia'),panel=$('vybeEditPanel'),tools=document.querySelector('.vybe-editor-tools'),footer=$('vybeReviewFooter');
  if(!stage||!media)return;
- const keyboardBaselineHeight=window.visualViewport?.height||window.innerHeight;
  panel.hidden=true;stage.classList.add('vybe-typing-mode');
  if(tools)tools.hidden=true;if(footer)footer.hidden=true;
  let overlay=$('vybeEditOverlayText');
@@ -1573,17 +1572,13 @@ function startVYBEInlineTextEntry(){
  sizeControl.addEventListener('pointerdown',e=>{e.preventDefault();sizeControl.setPointerCapture(e.pointerId);setTextSize(e.clientY)});
  sizeControl.addEventListener('pointermove',e=>{if(e.buttons||e.pressure>0)setTextSize(e.clientY)});
  const done=document.createElement('button');done.type='button';done.id='vybeInlineTextDone';done.textContent='Bitti';stage.append(done);
- let finishing=false,keyboardDone=false,keyboardWasOpen=false;
- const detachKeyboardWatch=()=>{if(fontViewport){fontViewport.removeEventListener('resize',handleKeyboardViewport);fontViewport.removeEventListener('scroll',handleKeyboardViewport);fontViewport.removeEventListener('resize',placeFontToolsAboveKeyboard);fontViewport.removeEventListener('scroll',placeFontToolsAboveKeyboard)}window.removeEventListener('resize',handleKeyboardViewport);overlay.removeEventListener('focusout',handleEditorFocusOut)};
- const handleKeyboardViewport=()=>{if(!fontViewport)return;const keyboardOpen=keyboardBaselineHeight-fontViewport.height>120;if(keyboardOpen){keyboardWasOpen=true;return}if(keyboardWasOpen&&fontViewport.height>=keyboardBaselineHeight-80)closeKeyboard()};
- const handleEditorFocusOut=()=>{if(!finishing)closeKeyboard()};
- const closeKeyboard=()=>{if(keyboardDone||finishing)return;keyboardDone=true;overlay.contentEditable='false';overlay.removeAttribute('role');fontTools.remove();detachKeyboardWatch();if(document.activeElement===overlay)overlay.blur()};
- if(fontViewport){fontViewport.addEventListener('resize',handleKeyboardViewport);fontViewport.addEventListener('scroll',handleKeyboardViewport)}window.addEventListener('resize',handleKeyboardViewport);overlay.addEventListener('focusout',handleEditorFocusOut);
+ let finishing=false,keyboardDone=false;
+ const closeKeyboard=()=>{if(keyboardDone||finishing)return;keyboardDone=true;overlay.contentEditable='false';overlay.blur();overlay.removeAttribute('role');fontTools.remove();if(fontViewport){fontViewport.removeEventListener('resize',placeFontToolsAboveKeyboard);fontViewport.removeEventListener('scroll',placeFontToolsAboveKeyboard)}done.textContent='Bitti';};
  const finish=()=>{if(finishing)return;finishing=true;closeKeyboard();sizeControl.classList.add('vybe-size-slider-exit');sizeControl.addEventListener('animationend',()=>sizeControl.remove(),{once:true});setTimeout(()=>sizeControl.remove(),360);done.remove();stage.classList.remove('vybe-typing-mode');document.removeEventListener('pointerdown',outsideTap,true);if(tools)tools.hidden=false;if(footer)footer.hidden=false;};
- const handleEditorKey=e=>{if((e.key==='Enter'&&!e.shiftKey)||e.key==='Escape'||e.key==='Tab'){if(e.key==='Enter')e.preventDefault();closeKeyboard()}};
- overlay.addEventListener('keydown',handleEditorKey);
- overlay.addEventListener('keyup',e=>{if(e.key==='Enter'||e.key==='Escape')closeKeyboard()});
- overlay.addEventListener('beforeinput',e=>{if(e.inputType==='insertParagraph'||e.inputType==='insertLineBreak')closeKeyboard()});
+ overlay.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();closeKeyboard();}});
+ // iOS klavyesindeki Bitti/Geç tuşları contenteditable alanını blur eder.
+ // Bu durumda yalnızca klavye ve font araçları kapanır; boyut çizgisi ve üst Bitti kalır.
+ overlay.addEventListener('blur',()=>{if(!finishing)closeKeyboard();});
  // Araçlara dokunmak yazı alanının odağını kaybettirmesin.
  [fontTools,sizeControl].forEach(el=>el.addEventListener('pointerdown',e=>{if(e.target!==done)e.preventDefault();}));
  done.addEventListener('click',finish,{once:true});
