@@ -1541,6 +1541,7 @@ function applyVYBEStoryFilter(index){
 function startVYBEInlineTextEntry(){
  const stage=$('vybeReviewStage'),media=$('vybeReviewMedia'),panel=$('vybeEditPanel'),tools=document.querySelector('.vybe-editor-tools'),footer=$('vybeReviewFooter');
  if(!stage||!media)return;
+ const keyboardBaselineHeight=window.visualViewport?.height||window.innerHeight;
  panel.hidden=true;stage.classList.add('vybe-typing-mode');
  if(tools)tools.hidden=true;if(footer)footer.hidden=true;
  let overlay=$('vybeEditOverlayText');
@@ -1572,8 +1573,10 @@ function startVYBEInlineTextEntry(){
  sizeControl.addEventListener('pointerdown',e=>{e.preventDefault();sizeControl.setPointerCapture(e.pointerId);setTextSize(e.clientY)});
  sizeControl.addEventListener('pointermove',e=>{if(e.buttons||e.pressure>0)setTextSize(e.clientY)});
  const done=document.createElement('button');done.type='button';done.id='vybeInlineTextDone';done.textContent='Bitti';stage.append(done);
- let finishing=false,keyboardDone=false;
- const handleKeyboardViewport=()=>{if(!fontViewport)return;const keyboardOpen=window.innerHeight-fontViewport.height>120;if(keyboardOpen)keyboardWasOpen=true;else if(keyboardWasOpen)closeKeyboard()};let keyboardWasOpen=false;const closeKeyboard=()=>{if(keyboardDone||finishing)return;keyboardDone=true;overlay.contentEditable='false';overlay.blur();overlay.removeAttribute('role');fontTools.remove();if(fontViewport){fontViewport.removeEventListener('resize',placeFontToolsAboveKeyboard);fontViewport.removeEventListener('scroll',placeFontToolsAboveKeyboard);fontViewport.removeEventListener('resize',handleKeyboardViewport)}done.remove();};if(fontViewport)fontViewport.addEventListener('resize',handleKeyboardViewport);
+ let finishing=false,keyboardDone=false,keyboardWasOpen=false;
+ const handleKeyboardViewport=()=>{if(!fontViewport)return;const keyboardOpen=keyboardBaselineHeight-fontViewport.height>120;if(keyboardOpen)keyboardWasOpen=true;else if(keyboardWasOpen)closeKeyboard()};
+ const closeKeyboard=()=>{if(keyboardDone||finishing)return;keyboardDone=true;overlay.contentEditable='false';overlay.blur();overlay.removeAttribute('role');fontTools.remove();if(fontViewport){fontViewport.removeEventListener('resize',placeFontToolsAboveKeyboard);fontViewport.removeEventListener('scroll',placeFontToolsAboveKeyboard);fontViewport.removeEventListener('resize',handleKeyboardViewport)}};
+ if(fontViewport)fontViewport.addEventListener('resize',handleKeyboardViewport);
  const finish=()=>{if(finishing)return;finishing=true;closeKeyboard();sizeControl.classList.add('vybe-size-slider-exit');sizeControl.addEventListener('animationend',()=>sizeControl.remove(),{once:true});setTimeout(()=>sizeControl.remove(),360);done.remove();stage.classList.remove('vybe-typing-mode');document.removeEventListener('pointerdown',outsideTap,true);if(tools)tools.hidden=false;if(footer)footer.hidden=false;};
  overlay.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();closeKeyboard();}});
  // iOS klavyesindeki Bitti/Geç tuşları contenteditable alanını blur eder.
