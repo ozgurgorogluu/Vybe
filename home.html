@@ -1746,29 +1746,34 @@ function bindVYBEStickerLayerGestures(){
  const dist=(a,b)=>Math.max(1,Math.hypot(a.x-b.x,a.y-b.y));
  const angle=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
  const read=el=>({x:Number(el.dataset.gestureX||0),y:Number(el.dataset.gestureY||0),scale:Number(el.dataset.gestureScale||1),rotation:Number(el.dataset.gestureRotation||0)});
- const paint=(el,v)=>{el.dataset.gestureX=String(v.x);el.dataset.gestureY=String(v.y);el.dataset.gestureScale=String(v.scale);el.dataset.gestureRotation=String(v.rotation);el.style.transform='translate(-50%,-50%) translate('+v.x+'px,'+v.y+'px) rotate('+v.rotation+'deg) scale('+v.scale+')'};
+ const paint=(el,v)=>{
+  el.dataset.gestureX=String(v.x);el.dataset.gestureY=String(v.y);el.dataset.gestureScale=String(v.scale);el.dataset.gestureRotation=String(v.rotation);
+  el.style.setProperty('--vybe-sticker-x',v.x+'px');el.style.setProperty('--vybe-sticker-y',v.y+'px');
+  el.style.setProperty('--vybe-sticker-scale',String(v.scale));el.style.setProperty('--vybe-sticker-rotation',v.rotation+'deg');
+  el.style.transform='translate(-50%,-50%) translate3d('+v.x+'px,'+v.y+'px,0) rotate('+v.rotation+'deg) scale('+v.scale+')';
+ };
  const showTrash=v=>{trash.classList.toggle('visible',v);if(!v){trash.classList.remove('hover');overTrash=false}};
  const checkTrash=p=>{const r=trash.getBoundingClientRect();overTrash=p.x>=r.left-18&&p.x<=r.right+18&&p.y>=r.top-18&&p.y<=r.bottom+18;trash.classList.toggle('hover',overTrash)};
  const snapshot=()=>{
-  const ps=[...touches.values()];
-  if(!active||!ps.length)return;
+  const ps=[...touches.values()];if(!active||!ps.length)return;
   const c=ps.length>1?mid(ps[0],ps[1]):ps[0];
   active.base=read(active.el);active.center=c;active.start=c;
-  active.distance=ps.length>1?dist(ps[0],ps[1]):1;
-  active.angle=ps.length>1?angle(ps[0],ps[1]):0;
+  active.distance=ps.length>1?dist(ps[0],ps[1]):1;active.angle=ps.length>1?angle(ps[0],ps[1]):0;
  };
  stage.addEventListener('touchstart',e=>{
-  const el=e.target.closest('.vybe-giphy-gif-layer,.vybe-sticker-layer');
-  if(!el||e.target.closest('button'))return;
+  if(!active){
+   const el=e.target.closest('.vybe-giphy-gif-layer,.vybe-sticker-layer');
+   if(!el||e.target.closest('button'))return;
+   active={el,base:read(el)};moved=false;overTrash=false;showTrash(false);
+   el.classList.add('vybe-sticker-moving');
+  }
+  // İkinci parmak çıkartmanın dışına konsa bile aynı hareketin parçası olarak izlenir.
   e.preventDefault();
-  if(!touches.size){active={el,base:read(el)};moved=false;overTrash=false;showTrash(false);el.classList.add('vybe-sticker-moving')}
-  if(active?.el!==el)return;
   for(const t of e.changedTouches)touches.set(t.identifier,point(t));
   snapshot();
  },{capture:true,passive:false});
  stage.addEventListener('touchmove',e=>{
-  if(!active||!touches.size)return;
-  e.preventDefault();
+  if(!active||!touches.size)return;e.preventDefault();
   for(const t of e.changedTouches)if(touches.has(t.identifier))touches.set(t.identifier,point(t));
   const ps=[...touches.values()],c=ps.length>1?mid(ps[0],ps[1]):ps[0];
   if(ps.length===1){
@@ -1780,7 +1785,8 @@ function bindVYBEStickerLayerGestures(){
    if(Math.abs(d-active.distance)>2||Math.abs(a-active.angle)>1||Math.hypot(c.x-active.center.x,c.y-active.center.y)>2){
     if(!moved){moved=true;stage.classList.add('vybe-text-gesture-active');showTrash(true)}
    }
-   if(moved){paint(active.el,{x:active.base.x+c.x-active.center.x,y:active.base.y+c.y-active.center.y,scale:Math.max(.25,Math.min(5,active.base.scale*d/active.distance)),rotation:active.base.rotation+a-active.angle});checkTrash(c)}
+   if(moved)paint(active.el,{x:active.base.x+c.x-active.center.x,y:active.base.y+c.y-active.center.y,scale:Math.max(.25,Math.min(5,active.base.scale*d/active.distance)),rotation:active.base.rotation+a-active.angle});
+   checkTrash(c);
   }
  },{capture:true,passive:false});
  const finish=e=>{
@@ -2185,6 +2191,6 @@ init();
 .vybe-giphy-gif-layer{width:min(62%,260px);padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;text-shadow:none!important;filter:drop-shadow(0 4px 9px #0008)!important}
 .vybe-giphy-gif-layer img{display:block;width:100%;height:auto;max-height:230px;object-fit:contain;pointer-events:none}
 /* GIF ve çıkartmalar için metinle aynı taşı-büyüt-küçült-sil hareketleri */
-.vybe-giphy-gif-layer,.vybe-sticker-layer{transform:translate(-50%,-50%);touch-action:none;user-select:none;-webkit-user-select:none}
+.vybe-giphy-gif-layer,.vybe-sticker-layer{transform:translate(-50%,-50%);transform-origin:center center;touch-action:none!important;user-select:none;-webkit-user-select:none;animation:none!important;will-change:transform}
 .vybe-giphy-gif-layer img{pointer-events:none}
 </style>
