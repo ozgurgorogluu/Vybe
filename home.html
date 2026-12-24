@@ -1777,7 +1777,7 @@ function bindVYBEStickerLayerGestures(){
    pointers.set(e.pointerId,point(e));try{stage.setPointerCapture(e.pointerId)}catch(_){}
    snapshot();return;
   }
-  if(e.target.closest?.('.vybe-question-title,input,textarea,select,button,[contenteditable="true"]'))return;
+  if(e.target.closest?.('.vybe-question-title,input,textarea,select,button,[contenteditable="true"]')&&!e.target.closest?.('.vybe-question-editor-layer .vybe-question-input'))return;
   const el=e.target.closest?.('.vybe-giphy-gif-layer,.vybe-sticker-layer');
   if(!el)return;
   e.preventDefault();e.stopImmediatePropagation();
@@ -2364,6 +2364,7 @@ init();
 
 
 <style id="vybe-question-color-visibility-fix">
+.vybe-question-editor-layer .vybe-question-input{touch-action:none!important;cursor:grab!important;user-select:none!important;-webkit-user-select:none!important}.vybe-question-editor-layer.vybe-sticker-moving .vybe-question-input{cursor:grabbing!important}
 /* Soru sticker renkleri: genel buton stillerinden bağımsız, görünür renk örnekleri */
 .vybe-question-style-tools .vybe-question-swatches{
  display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:12px!important;
