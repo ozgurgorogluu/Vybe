@@ -1625,8 +1625,8 @@ function startStoryEyedropper(){if(eyedropperActive)return;eyedropperActive=true
  }
  window.addEventListener('resize',keyboardViewportHandler);
  overlay.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();finish();}});
- overlay.addEventListener('blur',e=>{if(!finishing&&!e.relatedTarget?.closest?.('.vybe-custom-color-panel'))finish();});
- overlay.addEventListener('focusout',()=>{setTimeout(()=>{if(!finishing&&!keyboardDone&&document.activeElement!==overlay&&!document.activeElement?.closest?.('.vybe-custom-color-panel'))finish();},80);});
+ overlay.addEventListener('blur',e=>{if(eyedropperActive)return;if(!finishing&&!e.relatedTarget?.closest?.('.vybe-custom-color-panel'))finish();});
+ overlay.addEventListener('focusout',()=>{setTimeout(()=>{if(eyedropperActive)return;if(!finishing&&!keyboardDone&&document.activeElement!==overlay&&!document.activeElement?.closest?.('.vybe-custom-color-panel'))finish();},80);});
  [fontTools,sizeControl].forEach(el=>el.addEventListener('pointerdown',e=>{e.preventDefault();}));
  done.addEventListener('click',finish,{once:true});
  const outsideTap=e=>{
