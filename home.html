@@ -2299,9 +2299,9 @@ init();
 /* Konum seçici: GIF paneli gibi ekranın altından yükselen sayfa */
 .vybe-location-picker{position:fixed!important;inset:0!important;z-index:2147483000!important;display:flex!important;align-items:flex-end!important;justify-content:center!important;padding:0!important;background:#05040a00!important;backdrop-filter:blur(0)!important;-webkit-backdrop-filter:blur(0)!important;opacity:0;visibility:hidden;transition:opacity .22s ease,visibility .22s ease;touch-action:pan-y!important}
 .vybe-location-picker.is-open{opacity:1;visibility:visible;background:#05040ab8!important;backdrop-filter:blur(7px)!important;-webkit-backdrop-filter:blur(7px)!important}
-.vybe-location-card{position:relative!important;width:100%!important;max-width:520px!important;max-height:min(72dvh,620px)!important;margin:0 auto!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;padding:18px 15px calc(18px + env(safe-area-inset-bottom))!important;border-radius:22px 22px 0 0!important;transform:translate3d(0,105%,0);transition:transform .28s cubic-bezier(.2,.75,.25,1)!important;will-change:transform;touch-action:pan-y!important}
+.vybe-location-card{position:relative!important;width:100%!important;height:100dvh!important;max-width:none!important;max-height:100dvh!important;min-height:100dvh!important;margin:0 auto!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;padding:max(18px,env(safe-area-inset-top)) 15px calc(18px + env(safe-area-inset-bottom))!important;border-radius:22px 22px 0 0!important;transform:translate3d(0,105%,0);transition:transform .28s cubic-bezier(.2,.75,.25,1)!important;will-change:transform;touch-action:pan-y!important}
 .vybe-location-picker.is-open .vybe-location-card{transform:translate3d(0,0,0)}
 .vybe-location-head{position:sticky;top:-18px;z-index:2;padding:4px 0 10px;background:#171629}
 .vybe-location-search,.vybe-location-search input{min-width:0!important;box-sizing:border-box!important}
-@media(max-width:520px){.vybe-location-card{max-height:72dvh!important}}
+@media(max-width:520px){.vybe-location-card{height:100dvh!important;max-height:100dvh!important;min-height:100dvh!important}}
 </style>
