@@ -1738,37 +1738,62 @@ bindVYBEPreviewTextGestures();
 
 function bindVYBEStickerLayerGestures(){
  const stage=$('vybeReviewStage');if(!stage)return;
- let pointers=new Map(),gesture=null,moved=false,overTrash=false;
+ let touches=new Map(),active=null,moved=false,overTrash=false;
  let trash=$('vybeTextGestureTrash');
  if(!trash){trash=document.createElement('div');trash.id='vybeTextGestureTrash';trash.setAttribute('aria-label','Çıkartmayı silmek için buraya bırak');trash.innerHTML='<span aria-hidden="true">🗑️</span>';stage.append(trash)}
- const pt=e=>({x:e.clientX,y:e.clientY}),mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2}),dist=(a,b)=>Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),ang=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
- const state=el=>({x:Number(el.dataset.gestureX||0),y:Number(el.dataset.gestureY||0),scale:Number(el.dataset.gestureScale||1),rotation:Number(el.dataset.gestureRotation||0)});
- const paint=(el,v)=>{el.dataset.gestureX=v.x;el.dataset.gestureY=v.y;el.dataset.gestureScale=v.scale;el.dataset.gestureRotation=v.rotation;el.style.transform='translate(-50%,-50%) translate('+v.x+'px,'+v.y+'px) rotate('+v.rotation+'deg) scale('+v.scale+')'};
- const trashShow=v=>{trash.classList.toggle('visible',v);if(!v){trash.classList.remove('hover');overTrash=false}};
- const check=p=>{const r=trash.getBoundingClientRect();overTrash=p.x>=r.left-12&&p.x<=r.right+12&&p.y>=r.top-12&&p.y<=r.bottom+12;trash.classList.toggle('hover',overTrash)};
- stage.addEventListener('pointerdown',e=>{
-  const el=e.target.closest('.vybe-giphy-gif-layer,.vybe-sticker-layer');if(!el||e.target.closest('button'))return;
-  e.preventDefault();e.stopImmediatePropagation();
-  if(!pointers.size){moved=false;overTrash=false;trashShow(false);gesture=null}
-  pointers.set(e.pointerId,pt(e));try{el.setPointerCapture(e.pointerId)}catch(_){}
-  if(pointers.size===1){gesture={el,base:state(el),start:pt(e),center:pt(e),distance:1,angle:0}}
-  else if(pointers.size===2){const a=[...pointers.values()][0],b=[...pointers.values()][1];gesture={el,base:state(el),start:mid(a,b),center:mid(a,b),distance:dist(a,b),angle:ang(a,b)}}
-  el.classList.add('vybe-sticker-moving');
- },true);
- stage.addEventListener('pointermove',e=>{
-  if(!pointers.has(e.pointerId)||!gesture)return;
-  pointers.set(e.pointerId,pt(e));const ps=[...pointers.values()],el=gesture.el;
-  if(ps.length===1){const p=ps[0],dx=p.x-gesture.start.x,dy=p.y-gesture.start.y;if(Math.hypot(dx,dy)>3&&!moved){moved=true;stage.classList.add('vybe-text-gesture-active');trashShow(true)}if(moved){paint(el,{...gesture.base,x:gesture.base.x+dx,y:gesture.base.y+dy});check(p)}}
-  else if(ps.length>=2){const c=mid(ps[0],ps[1]),d=dist(ps[0],ps[1]),a=ang(ps[0],ps[1]);if(Math.abs(d-gesture.distance)>2||Math.abs(a-gesture.angle)>1||Math.hypot(c.x-gesture.center.x,c.y-gesture.center.y)>2){if(!moved){moved=true;stage.classList.add('vybe-text-gesture-active');trashShow(true)}}if(moved){paint(el,{x:gesture.base.x+c.x-gesture.center.x,y:gesture.base.y+c.y-gesture.center.y,scale:Math.max(.25,Math.min(5,gesture.base.scale*d/gesture.distance)),rotation:gesture.base.rotation+a-gesture.angle});check(c)}}
- },true);
- const finish=e=>{
-  if(!pointers.has(e.pointerId))return;pointers.delete(e.pointerId);
-  if(pointers.size){const p=[...pointers.values()][0];gesture={el:gesture.el,base:state(gesture.el),start:p,center:p,distance:1,angle:0};return}
-  const el=gesture?.el; if(el){el.classList.remove('vybe-sticker-moving');if(moved&&overTrash)el.remove()}
-  gesture=null;stage.classList.remove('vybe-text-gesture-active');trashShow(false);moved=false;
+ const point=t=>({x:t.clientX,y:t.clientY});
+ const mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+ const dist=(a,b)=>Math.max(1,Math.hypot(a.x-b.x,a.y-b.y));
+ const angle=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
+ const read=el=>({x:Number(el.dataset.gestureX||0),y:Number(el.dataset.gestureY||0),scale:Number(el.dataset.gestureScale||1),rotation:Number(el.dataset.gestureRotation||0)});
+ const paint=(el,v)=>{el.dataset.gestureX=String(v.x);el.dataset.gestureY=String(v.y);el.dataset.gestureScale=String(v.scale);el.dataset.gestureRotation=String(v.rotation);el.style.transform='translate(-50%,-50%) translate('+v.x+'px,'+v.y+'px) rotate('+v.rotation+'deg) scale('+v.scale+')'};
+ const showTrash=v=>{trash.classList.toggle('visible',v);if(!v){trash.classList.remove('hover');overTrash=false}};
+ const checkTrash=p=>{const r=trash.getBoundingClientRect();overTrash=p.x>=r.left-18&&p.x<=r.right+18&&p.y>=r.top-18&&p.y<=r.bottom+18;trash.classList.toggle('hover',overTrash)};
+ const snapshot=()=>{
+  const ps=[...touches.values()];
+  if(!active||!ps.length)return;
+  const c=ps.length>1?mid(ps[0],ps[1]):ps[0];
+  active.base=read(active.el);active.center=c;active.start=c;
+  active.distance=ps.length>1?dist(ps[0],ps[1]):1;
+  active.angle=ps.length>1?angle(ps[0],ps[1]):0;
  };
- stage.addEventListener('pointerup',finish,true);
- stage.addEventListener('pointercancel',finish,true);
+ stage.addEventListener('touchstart',e=>{
+  const el=e.target.closest('.vybe-giphy-gif-layer,.vybe-sticker-layer');
+  if(!el||e.target.closest('button'))return;
+  e.preventDefault();
+  if(!touches.size){active={el,base:read(el)};moved=false;overTrash=false;showTrash(false);el.classList.add('vybe-sticker-moving')}
+  if(active?.el!==el)return;
+  for(const t of e.changedTouches)touches.set(t.identifier,point(t));
+  snapshot();
+ },{capture:true,passive:false});
+ stage.addEventListener('touchmove',e=>{
+  if(!active||!touches.size)return;
+  e.preventDefault();
+  for(const t of e.changedTouches)if(touches.has(t.identifier))touches.set(t.identifier,point(t));
+  const ps=[...touches.values()],c=ps.length>1?mid(ps[0],ps[1]):ps[0];
+  if(ps.length===1){
+   const dx=c.x-active.start.x,dy=c.y-active.start.y;
+   if(Math.hypot(dx,dy)>3&&!moved){moved=true;stage.classList.add('vybe-text-gesture-active');showTrash(true)}
+   if(moved){paint(active.el,{...active.base,x:active.base.x+dx,y:active.base.y+dy});checkTrash(c)}
+  }else{
+   const d=dist(ps[0],ps[1]),a=angle(ps[0],ps[1]);
+   if(Math.abs(d-active.distance)>2||Math.abs(a-active.angle)>1||Math.hypot(c.x-active.center.x,c.y-active.center.y)>2){
+    if(!moved){moved=true;stage.classList.add('vybe-text-gesture-active');showTrash(true)}
+   }
+   if(moved){paint(active.el,{x:active.base.x+c.x-active.center.x,y:active.base.y+c.y-active.center.y,scale:Math.max(.25,Math.min(5,active.base.scale*d/active.distance)),rotation:active.base.rotation+a-active.angle});checkTrash(c)}
+  }
+ },{capture:true,passive:false});
+ const finish=e=>{
+  if(!active)return;
+  for(const t of e.changedTouches)touches.delete(t.identifier);
+  if(touches.size){snapshot();return}
+  const el=active.el,remove=moved&&overTrash;
+  el.classList.remove('vybe-sticker-moving');
+  if(remove)el.remove();
+  active=null;moved=false;stage.classList.remove('vybe-text-gesture-active');showTrash(false);
+ };
+ stage.addEventListener('touchend',finish,{capture:true,passive:false});
+ stage.addEventListener('touchcancel',finish,{capture:true,passive:false});
 }
 bindVYBEStickerLayerGestures();
 const vybeEditPanel=$('vybeEditPanel');
