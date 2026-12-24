@@ -1960,16 +1960,19 @@ modal.querySelector('.vybe-location-current').addEventListener('click',()=>{if(!
   const filtered=source.filter(t=>(t.title+' '+t.artist+' '+(t.category||'')).toLocaleLowerCase('tr-TR').includes(term));
   const emptyTitle=musicView==='personal'?'Müzikler yükleniyor':'Bu listede henüz şarkı yok';
   const emptyText=musicView==='personal'?'Dinleme alışkanlığına göre öneriler zamanla kişiselleşecek.':'Şarkılar bu bölüme eklendikçe burada görünecek.';
-  catalogList.innerHTML=filtered.length?filtered.map((t,i)=>'<div class="vybe-music-catalog-row" data-track-index="'+i+'"><span class="vybe-music-cover">'+(t.cover_path?'<img src="'+esc(publicAudioUrl(t.cover_path))+'" alt="">':'♫')+'</span><span class="vybe-music-track-info"><b class="vybe-music-title"><span class="vybe-music-title-text">'+esc(t.title)+'</span>'+(selectedTrack?.id===t.id?'<span class="vybe-music-wave" aria-label="Ön dinleme çalıyor"><i></i><i></i><i></i><i></i><i></i></span>':'')+'</b><small>'+esc(t.artist)+(t.is_test?' · DENEME':'')+'</small></span></div>').join(''):'<div class="vybe-music-empty">🎧<b>'+emptyTitle+'</b><span>'+emptyText+'</span></div>';
+  catalogList.innerHTML=filtered.length?filtered.map((t,i)=>'<div class="vybe-music-catalog-row" data-track-index="'+i+'"><span class="vybe-music-cover">'+(t.cover_path?'<img src="'+esc(publicAudioUrl(t.cover_path))+'" alt="">':'♫')+'</span><span class="vybe-music-track-info"><b class="vybe-music-title"><span class="vybe-music-title-text">'+esc(t.title)+'</span>'+(selectedTrack?.id===t.id?'<span class="vybe-music-wave" aria-label="Ön dinleme çalıyor"><i></i><i></i><i></i><i></i><i></i></span>':'')+'</b><small>'+esc(t.artist)+' · '+(t.loop_usage_count==null?'— Loop':Number(t.loop_usage_count).toLocaleString('tr-TR')+' Loop')+' · '+(t.duration_seconds>0?Math.floor(t.duration_seconds/60).toString().padStart(2,'0')+':'+(t.duration_seconds%60).toString().padStart(2,'0'):'Süre bilinmiyor')+(t.is_test?' · DENEME':'')+'</small></span></div>').join(''):'<div class="vybe-music-empty">🎧<b>'+emptyTitle+'</b><span>'+emptyText+'</span></div>';
   filtered.forEach((t,i)=>{const row=catalogList.querySelector('[data-track-index="'+i+'"]');const title=row.querySelector('.vybe-music-title');const titleText=title.querySelector('.vybe-music-title-text');if(titleText.scrollWidth>title.clientWidth+4)title.classList.add('is-marquee');row.onclick=()=>{if(selectedTrack?.id===t.id){addBtn.click();return}chooseTrack(t)};});
  }
 
  let catalogRows=[];
  async function loadMusicCatalog(){
   catalogList.innerHTML='<div class="vybe-music-empty">🎧<b>Katalog yükleniyor...</b><span>Biraz bekle.</span></div>';
-  const {data,error}=await sb.from('music_tracks').select('id,title,artist,category,audio_path,cover_path,is_test,is_active').or('is_active.eq.true,is_test.eq.true').order('created_at',{ascending:false});
+  const {data,error}=await sb.from('music_tracks').select('id,title,artist,category,audio_path,cover_path,duration_seconds,is_test,is_active').or('is_active.eq.true,is_test.eq.true').order('created_at',{ascending:false});
   if(error){catalogList.innerHTML='<div class="vybe-music-empty">⚠️<b>Katalog açılamadı</b><span>'+esc(error.message)+'</span></div>';return}
-  catalogRows=data||[];renderCatalog(catalogRows);
+  const {data:loopRows,error:loopError}=await sb.from('posts').select('music_track_id').eq('content_type','reel').eq('visibility','public').not('music_track_id','is',null);
+  if(loopError)console.warn('Loop müzik kullanım sayıları alınamadı:',loopError.message);
+  const loopCounts={};(loopRows||[]).forEach(row=>{if(row.music_track_id)loopCounts[row.music_track_id]=(loopCounts[row.music_track_id]||0)+1});
+  catalogRows=(data||[]).map(track=>({...track,loop_usage_count:loopError?null:(loopCounts[track.id]||0)}));renderCatalog(catalogRows);
  }
  loadMusicCatalog();
  catalogSearch.oninput=()=>renderCatalog(catalogRows);
