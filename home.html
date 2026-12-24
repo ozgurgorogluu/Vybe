@@ -1948,6 +1948,7 @@ modal.querySelector('.vybe-location-current').addEventListener('click',()=>{if(!
   if(error){catalogList.innerHTML='<div class="vybe-music-empty">⚠️<b>Katalog açılamadı</b><span>'+esc(error.message)+'</span></div>';return}
   catalogRows=data||[];renderCatalog(catalogRows);
  }
+ loadMusicCatalog();
  catalogSearch.oninput=()=>renderCatalog(catalogRows);
  sheet.querySelectorAll('[data-music-genre]').forEach(btn=>btn.onclick=()=>{sheet.dataset.musicGenre=btn.dataset.musicGenre;sheet.querySelectorAll('[data-music-genre]').forEach(x=>x.classList.toggle('active',x===btn));renderCatalog(catalogRows)});
  fileInput.onchange=()=>{const f=fileInput.files?.[0];if(!f)return;selectedTrack=null;if(musicUrl)URL.revokeObjectURL(musicUrl);musicFile=f;musicUrl=URL.createObjectURL(f);musicAudio.src=musicUrl;sheet.querySelector('#vybeMusicTrack').hidden=false;sheet.querySelector('#vybeMusicTrackTitle').textContent=nameInput.value.trim()||f.name.replace(/\\.[^.]+$/,'');sheet.querySelector('#vybeMusicTrack').querySelector('small').textContent='Telefonundan seçildi';addBtn.disabled=false;musicAudio.load()};
