@@ -1671,7 +1671,7 @@ function startStoryEyedropper(){if(eyedropperActive)return;eyedropperActive=true
 }
 function bindVYBEPreviewTextGestures(){
  const stage=$('vybeReviewStage');if(!stage)return;
- let pointers=new Map(),gesture=null,moved=false;
+ let pointers=new Map(),gesture=null,moved=false,maxPointers=0;
  const overlay=()=>stage.querySelector('#vybeEditOverlayText');
  const read=el=>({x:Number(el.dataset.textX||0),y:Number(el.dataset.textY||0),scale:Number(el.dataset.textScale||1),rotation:Number(el.dataset.textRotation||0)});
  const apply=(el,t)=>{el.dataset.textX=String(t.x);el.dataset.textY=String(t.y);el.dataset.textScale=String(t.scale);el.dataset.textRotation=String(t.rotation);el.style.setProperty('--vybe-text-x',t.x+'px');el.style.setProperty('--vybe-text-y',t.y+'px');el.style.setProperty('--vybe-text-scale',String(t.scale));el.style.setProperty('--vybe-text-rotation',t.rotation+'deg');};
@@ -1681,7 +1681,7 @@ function bindVYBEPreviewTextGestures(){
  const angle=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
  stage.addEventListener('pointerdown',e=>{
   const el=e.target.closest('#vybeEditOverlayText');if(!el||stage.classList.contains('vybe-typing-mode'))return;
-  e.preventDefault();e.stopPropagation();el.setPointerCapture?.(e.pointerId);pointers.set(e.pointerId,point(e));moved=false;
+  e.preventDefault();e.stopPropagation();if(pointers.size===0){moved=false;maxPointers=0;}el.setPointerCapture?.(e.pointerId);pointers.set(e.pointerId,point(e));maxPointers=Math.max(maxPointers,pointers.size);
   if(pointers.size===1){gesture={base:read(el),start:point(e),center:point(e),distance:1,angle:0};}
   else if(pointers.size===2){const a=[...pointers.values()][0],b=[...pointers.values()][1];gesture={base:read(el),start:midpoint(a,b),center:midpoint(a,b),distance:distance(a,b),angle:angle(a,b)};}
   el.style.cursor='grabbing';
@@ -1695,7 +1695,7 @@ function bindVYBEPreviewTextGestures(){
  const end=e=>{
   if(!pointers.has(e.pointerId))return;pointers.delete(e.pointerId);
   if(pointers.size){const el=overlay();if(el&&pointers.size===1){const p=[...pointers.values()][0];gesture={base:read(el),start:p,center:p,distance:1,angle:0};}return}
-  const el=overlay();if(!el){gesture=null;return}el.style.cursor='grab';const shouldEdit=true;gesture=null;
+  const el=overlay();if(!el){gesture=null;return}el.style.cursor='grab';const shouldEdit=maxPointers===1&&!moved;gesture=null;maxPointers=0;
   if(shouldEdit&&document.contains(el)&&!stage.classList.contains('vybe-typing-mode'))startVYBEInlineTextEntry();
  };
  stage.addEventListener('pointerup',end);
