@@ -2304,4 +2304,7 @@ init();
 .vybe-location-head{position:sticky;top:-18px;z-index:2;padding:4px 0 10px;background:#171629}
 .vybe-location-search,.vybe-location-search input{min-width:0!important;box-sizing:border-box!important}
 @media(max-width:520px){.vybe-location-card{height:100dvh!important;max-height:100dvh!important;min-height:100dvh!important}}
+
+/* iPhone Safari: odaklanan alan 16px altindaysa otomatik sayfa yakinlastirmasini engelle */
+@supports (-webkit-touch-callout:none){input,textarea,select{font-size:16px!important}}
 </style>
