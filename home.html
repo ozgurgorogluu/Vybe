@@ -1949,6 +1949,17 @@ init();
 @keyframes vybeStoryTextBounce{0%{opacity:0;transform:translateY(-24px)}45%{opacity:1;transform:translateY(0)}65%{transform:translateY(-10px)}82%{transform:translateY(0)}92%{transform:translateY(-4px)}100%{transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){#vybeInlineFontTools .vybe-inline-effect-options:not([hidden]){animation:none!important;opacity:1!important;transform:none!important}}
 </style>
+<style id="vybe-sticker-grid-overlap-fix">
+/* VYBE sticker grid fix: SVG artwork stays inside each tile */
+.vybe-sticker-sheet{width:100%;max-width:100%;box-sizing:border-box;overflow-x:hidden}
+.vybe-sticker-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;align-items:stretch!important;width:100%;box-sizing:border-box}
+.vybe-sticker-grid>.vybe-sticker-card{position:relative!important;display:flex!important;float:none!important;width:100%!important;min-width:0!important;max-width:100%!important;height:104px!important;min-height:104px!important;max-height:104px!important;box-sizing:border-box!important;overflow:hidden!important;padding:8px 4px!important;gap:5px!important;transform:none}
+.vybe-sticker-grid>.vybe-sticker-card .sticker-art{position:relative!important;display:grid!important;place-items:center!important;flex:0 0 58px!important;width:58px!important;height:58px!important;min-width:58px!important;max-width:58px!important;min-height:58px!important;max-height:58px!important;overflow:hidden!important;box-sizing:border-box!important;border-radius:13px!important}
+.vybe-sticker-grid>.vybe-sticker-card .sticker-art svg{display:block!important;width:52px!important;height:52px!important;max-width:52px!important;max-height:52px!important;min-width:0!important;min-height:0!important;overflow:hidden!important;flex:none!important}
+.vybe-sticker-grid>.vybe-sticker-card>b{display:block!important;position:static!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;line-height:14px!important;font-size:10px!important}
+.vybe-sticker-grid>.vybe-sticker-card:active{transform:scale(.97)!important}
+@media(max-width:360px){.vybe-sticker-grid{gap:7px!important}.vybe-sticker-grid>.vybe-sticker-card{height:98px!important;min-height:98px!important;max-height:98px!important}.vybe-sticker-grid>.vybe-sticker-card .sticker-art{flex-basis:52px!important;width:52px!important;height:52px!important;min-width:52px!important;max-width:52px!important;min-height:52px!important;max-height:52px!important}.vybe-sticker-grid>.vybe-sticker-card .sticker-art svg{width:47px!important;height:47px!important;max-width:47px!important;max-height:47px!important}}
+</style>
 </body></html>
 <style>
 /* Hikâye mesaj, yorum ve beğeni alanı: uygulama zeminiyle aynı, tam genişlikte ve köşesiz */
