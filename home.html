@@ -1942,25 +1942,25 @@ modal.querySelector('.vybe-location-current').addEventListener('click',()=>{if(!
  function renderCatalog(rows){
   const term=(catalogSearch.value||'').trim().toLocaleLowerCase('tr-TR');
   const favorites=musicStore('favorites'),saved=musicStore('saved'),recent=musicStore('recent'),plays=musicStore('plays');
+  const popularity=(t)=>Number(plays[String(t.id)]||0);
   let source=rows.slice();
   if(musicView==='recent')source=recent.map(id=>rows.find(t=>String(t.id)===String(id))).filter(Boolean);
   if(musicView==='favorite')source=rows.filter(t=>favorites.includes(String(t.id)));
   if(musicView==='saved')source=rows.filter(t=>saved.includes(String(t.id)));
   if(musicView==='personal'){
-   const ranked=rows.map(t=>({track:t,count:Number(plays[String(t.id)]||0)})).sort((a,b)=>b.count-a.count);
-   const listened=ranked.filter(x=>x.count>0);
-   const preferred={};listened.forEach(x=>{const c=x.track.category||'';if(c)preferred[c]=(preferred[c]||0)+x.count});
+   const ranked=rows.slice().sort((a,b)=>popularity(b)-popularity(a));
+   const listened=ranked.filter(t=>popularity(t)>0);
+   const preferred={};listened.forEach(t=>{const c=t.category||'';if(c)preferred[c]=(preferred[c]||0)+popularity(t)});
    const topCategory=Object.keys(preferred).sort((a,b)=>preferred[b]-preferred[a])[0];
-   const listenedIds=new Set(listened.map(x=>String(x.track.id)));
-   const similar=topCategory?rows.filter(t=>!listenedIds.has(String(t.id))&&t.category===topCategory):[];
-   source=[...listened.map(x=>x.track),...similar];
+   const listenedIds=new Set(listened.map(t=>String(t.id)));
+   const similar=topCategory?ranked.filter(t=>!listenedIds.has(String(t.id))&&t.category===topCategory):[];
+   source=listened.length?[...listened,...similar,...ranked.filter(t=>!listenedIds.has(String(t.id))&&!similar.includes(t))]:ranked;
   }
-  if(musicView==='trend'){
-   catalogList.innerHTML='<div class="vybe-music-empty">🌍<b>Dünya Reels trendleri</b><span>Gerçek global kullanım sıralamasını göstermek için Reels trend verisi kaynağı henüz bağlanmadı. Bağlanana kadar burada sahte trend listesi göstermeyeceğiz.</span></div>';
-   return;
-  }
+  if(musicView==='trend')source.sort((a,b)=>popularity(b)-popularity(a));
   const filtered=source.filter(t=>(t.title+' '+t.artist+' '+(t.category||'')).toLocaleLowerCase('tr-TR').includes(term));
-  catalogList.innerHTML=filtered.length?filtered.map((t,i)=>'<div class="vybe-music-catalog-row" data-track-index="'+i+'"><span class="vybe-music-cover">♫</span><span class="vybe-music-track-info"><b>'+esc(t.title)+(selectedTrack?.id===t.id?'<span class="vybe-music-wave" aria-label="Ön dinleme çalıyor"><i></i><i></i><i></i><i></i><i></i></span>':'')+'</b><small>'+esc(t.artist)+(t.is_test?' · DENEME':'')+'</small></span><button type="button" class="vybe-music-play" data-music-action="favorite" aria-label="Favori">'+(favorites.includes(String(t.id))?'♥':'♡')+'</button><button type="button" class="vybe-music-play" data-music-action="saved" aria-label="Kaydet">'+(saved.includes(String(t.id))?'▣':'▢')+'</button><button type="button" class="vybe-music-play" data-music-action="play">▶</button></div>').join(''):'<div class="vybe-music-empty">🎧<b>'+(musicView==='personal'?'Sana özel öneriler hazırlanıyor':'Burada henüz şarkı yok')+'</b><span>'+(musicView==='personal'?'Daha fazla şarkı dinledikçe en çok seçtiklerin ve benzer müzikler burada görünecek.':'Şarkı seçtikçe bu bölüm güncellenecek.')+'</span></div>';
+  const emptyTitle=musicView==='personal'?'Müzikler yükleniyor':'Bu listede henüz şarkı yok';
+  const emptyText=musicView==='personal'?'Dinleme alışkanlığına göre öneriler zamanla kişiselleşecek.':'Şarkılar bu bölüme eklendikçe burada görünecek.';
+  catalogList.innerHTML=filtered.length?filtered.map((t,i)=>'<div class="vybe-music-catalog-row" data-track-index="'+i+'"><span class="vybe-music-cover">♫</span><span class="vybe-music-track-info"><b>'+esc(t.title)+(selectedTrack?.id===t.id?'<span class="vybe-music-wave" aria-label="Ön dinleme çalıyor"><i></i><i></i><i></i><i></i><i></i></span>':'')+'</b><small>'+esc(t.artist)+(t.is_test?' · DENEME':'')+'</small></span><button type="button" class="vybe-music-play" data-music-action="favorite" aria-label="Favori">'+(favorites.includes(String(t.id))?'♥':'♡')+'</button><button type="button" class="vybe-music-play" data-music-action="saved" aria-label="Kaydet">'+(saved.includes(String(t.id))?'▣':'▢')+'</button><button type="button" class="vybe-music-play" data-music-action="play">▶</button></div>').join(''):'<div class="vybe-music-empty">🎧<b>'+emptyTitle+'</b><span>'+emptyText+'</span></div>';
   filtered.forEach((t,i)=>{const row=catalogList.querySelector('[data-track-index="'+i+'"]');row.querySelector('[data-music-action="play"]').onclick=()=>{if(selectedTrack?.id===t.id){addBtn.click();return}chooseTrack(t)};row.querySelector('[data-music-action="favorite"]').onclick=()=>{const a=musicStore('favorites'),id=String(t.id),next=a.includes(id)?a.filter(x=>x!==id):[...a,id];musicSave('favorites',next);renderCatalog(catalogRows)};row.querySelector('[data-music-action="saved"]').onclick=()=>{const a=musicStore('saved'),id=String(t.id),next=a.includes(id)?a.filter(x=>x!==id):[...a,id];musicSave('saved',next);renderCatalog(catalogRows)};});
  }
 
