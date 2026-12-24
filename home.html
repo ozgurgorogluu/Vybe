@@ -1668,6 +1668,14 @@ function startStoryEyedropper(){if(eyedropperActive)return;eyedropperActive=true
  setTimeout(keyboardViewportHandler,120);
  setTimeout(keyboardViewportHandler,350);
 }
+// Hikâye ön izlemesinde fotoğrafa dokunmak, sağdaki Aa aracıyla aynı şekilde yeni metin girişini açar.
+$('vybeReviewStage')?.addEventListener('click',e=>{
+ const stage=$('vybeReviewStage');
+ if(!stage||stage.classList.contains('vybe-typing-mode')||vybeShareKind!=='story')return;
+ if(e.target.closest('.vybe-text-layer,.vybe-editor-tools,#vybeReviewFooter,#vybeEditPanel,button,input,video'))return;
+ if(!e.target.closest('#vybeReviewMedia img'))return;
+ startVYBEInlineTextEntry(true);
+});
 function bindVYBEPreviewTextGestures(){
  const stage=$('vybeReviewStage');if(!stage)return;
  let pointers=new Map(),gesture=null,moved=false,maxPointers=0;
