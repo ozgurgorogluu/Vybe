@@ -1581,7 +1581,7 @@ function startStoryEyedropper(){if(eyedropperActive)return;eyedropperActive=true
  const done=document.createElement('button');done.type='button';done.id='vybeInlineTextDone';done.textContent='Bitti';stage.append(done);
  let finishing=false,keyboardDone=false,keyboardWasVisible=false;
  const keyboardViewportHandler=()=>{
-   if(keyboardDone||finishing||!fontViewport)return;
+   if(keyboardDone||finishing||!fontViewport||eyedropperActive)return;
    const baseHeight=Number(stage.dataset.vybeKeyboardBaseHeight||fontViewport.height);
    const keyboardOpen=fontViewport.height<baseHeight-120;
    if(keyboardOpen){keyboardWasVisible=true;return;}
