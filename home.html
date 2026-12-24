@@ -2550,3 +2550,32 @@ init();
   border-radius:inherit!important;
 }
 </style>
+
+
+<style id="vybe-music-cover-layer-fix">
+/* Hikâye müzik etiketinde albüm kapağını dairesel alanın üst katmanında göster. */
+.vybe-music-sticker-disc{
+  position:relative!important;
+  display:inline-grid!important;
+  overflow:hidden!important;
+  isolation:isolate!important;
+  background:#38245f!important;
+}
+.vybe-music-sticker-disc img{
+  position:absolute!important;
+  inset:0!important;
+  z-index:2!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:100%!important;
+  min-height:100%!important;
+  max-width:none!important;
+  max-height:none!important;
+  object-fit:cover!important;
+  object-position:center!important;
+  border-radius:50%!important;
+  opacity:1!important;
+  visibility:visible!important;
+}
+</style>
