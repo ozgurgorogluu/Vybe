@@ -1890,7 +1890,7 @@ modal.querySelector('.vybe-location-current').addEventListener('click',()=>{if(!
  const syncQuestion=()=>{const value=title.value.replace(/\n+$/,'').trim();card.dataset.questionPrompt=value;promptField.value=value;title.style.height='auto';title.style.height=Math.min(120,Math.max(48,title.scrollHeight))+'px'};
  title.addEventListener('input',syncQuestion);
  tools.querySelectorAll('[data-question-bg]').forEach(button=>button.addEventListener('click',ev=>{ev.preventDefault();ev.stopPropagation();applyBg(button.dataset.questionBg);tools.querySelectorAll('[data-question-bg]').forEach(x=>x.style.outline='none');button.style.outline='3px solid #fff'}));
- tools.querySelectorAll('[data-question-text]').forEach(button=>button.addEventListener('click',ev=>{ev.preventDefault();ev.stopPropagation();const color=button.dataset.questionText;card.dataset.questionTextColor=color;title.style.setProperty('color',color,'important');tools.querySelectorAll('[data-question-text]').forEach(x=>x.style.outline='none');button.style.outline='3px solid #b98cff';title.focus({preventScroll:true})}));
+ tools.querySelectorAll('[data-question-text]').forEach(button=>button.addEventListener('click',ev=>{ev.preventDefault();ev.stopPropagation();const color=button.dataset.questionText;card.dataset.questionTextColor=color;title.style.setProperty('color',color,'important');tools.querySelectorAll('[data-question-text]').forEach(x=>x.style.outline='none');button.style.outline='3px solid #b98cff'}));
 
 
 
