@@ -2360,3 +2360,34 @@ init();
 /* iPhone Safari: odaklanan alan 16px altindaysa otomatik sayfa yakinlastirmasini engelle */
 @supports (-webkit-touch-callout:none){input,textarea,select{font-size:16px!important}}
 \n/* VYBE konum haritadan seçme */\n.vybe-location-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0}.vybe-location-actions button,.vybe-location-map-confirm{min-height:44px;border:1px solid #ffffff20;border-radius:13px;background:#24213a;color:#fff;font-weight:650}.vybe-location-map-wrap{margin:10px 0 14px}.vybe-location-map-wrap[hidden]{display:none!important}.vybe-location-map{height:42dvh;min-height:250px;max-height:430px;border-radius:16px;overflow:hidden;background:#24213a;z-index:1}.vybe-location-map-confirm{width:100%;margin-top:9px;background:linear-gradient(110deg,#773cff,#bd36ff)}.vybe-location-map-confirm:disabled{opacity:.45}\n</style>
+
+
+<style id="vybe-question-color-visibility-fix">
+/* Soru sticker renkleri: genel buton stillerinden bağımsız, görünür renk örnekleri */
+.vybe-question-style-tools .vybe-question-swatches{
+ display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:12px!important;
+ min-height:42px!important;padding:3px 2px!important;overflow:visible!important;
+}
+.vybe-question-style-tools .vybe-question-swatches>button[data-question-bg],
+.vybe-question-style-tools .vybe-question-swatches>button[data-question-text]{
+ display:block!important;visibility:visible!important;opacity:1!important;
+ width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;
+ flex:0 0 34px!important;padding:0!important;margin:0!important;
+ border:2px solid rgba(255,255,255,.95)!important;border-radius:50%!important;
+ box-shadow:0 0 0 1px rgba(0,0,0,.28),0 2px 8px rgba(0,0,0,.45)!important;
+ cursor:pointer!important;-webkit-appearance:none!important;appearance:none!important;
+}
+.vybe-question-style-tools [data-question-bg="#7c3aed"]{background:#7c3aed!important}
+.vybe-question-style-tools [data-question-bg="#2563eb"]{background:#2563eb!important}
+.vybe-question-style-tools [data-question-bg="#ec4899"]{background:#ec4899!important}
+.vybe-question-style-tools [data-question-bg="#f97316"]{background:#f97316!important}
+.vybe-question-style-tools [data-question-bg="#111827"]{background:#111827!important}
+.vybe-question-style-tools [data-question-bg="#059669"]{background:#059669!important}
+.vybe-question-style-tools [data-question-text="#ffffff"]{background:#ffffff!important}
+.vybe-question-style-tools [data-question-text="#111827"]{background:#111827!important}
+.vybe-question-style-tools [data-question-text="#ffe66d"]{background:#ffe66d!important}
+.vybe-question-style-tools [data-question-text="#ffd1e8"]{background:#ffd1e8!important}
+.vybe-question-style-tools [data-question-text="#a7f3d0"]{background:#a7f3d0!important}
+.vybe-question-style-tools [data-question-text="#93c5fd"]{background:#93c5fd!important}
+.vybe-question-style-tools .vybe-question-tool-label{display:block!important;visibility:visible!important;color:#fff!important;font-size:11px!important;font-weight:800!important}
+</style>
