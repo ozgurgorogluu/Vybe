@@ -1591,7 +1591,7 @@ function startStoryEyedropper(){if(eyedropperActive)return;eyedropperActive=true
  effectOptions.addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault()});
  effectOptions.addEventListener('click',e=>{const appearance=e.target.closest('[data-text-effect]'),motion=e.target.closest('[data-text-motion]');if(appearance)applyTextAppearance(appearance.dataset.textEffect);if(motion)applyTextMotion(motion.dataset.textMotion);effectButton.classList.add('vybe-tool-active');});
  effectButton.setAttribute('aria-haspopup','true');effectButton.setAttribute('aria-expanded','false');
- effectButton.addEventListener('click',()=>{const open=effectOptions.hidden;activateStoryTool(effectButton);effectOptions.hidden=!open;effectButton.setAttribute('aria-expanded',String(open));});
+ effectButton.addEventListener('click',()=>{const open=effectOptions.hidden;activateStoryTool(effectButton);effectOptions.hidden=!open;effectButton.setAttribute('aria-expanded',String(open));requestAnimationFrame(()=>{placeFontToolsAboveKeyboard();requestAnimationFrame(placeFontToolsAboveKeyboard)});});
 
  const sizeControl=document.createElement('div');sizeControl.id='vybeInlineTextSize';sizeControl.setAttribute('role','slider');sizeControl.setAttribute('aria-label','Yazı boyutu');sizeControl.setAttribute('aria-valuemin','14');sizeControl.setAttribute('aria-valuemax','100');sizeControl.setAttribute('aria-valuenow',String(parseFloat(overlay.style.fontSize)||28));stage.append(sizeControl);
  let currentSize=parseFloat(overlay.style.fontSize)||28;
