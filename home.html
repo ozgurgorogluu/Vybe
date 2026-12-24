@@ -2255,3 +2255,10 @@ init();
 .vybe-story-poll .vybe-poll-option span,.vybe-story-poll .vybe-poll-option b{position:relative;z-index:1}
 .vybe-story-poll .vybe-poll-voters{display:block;max-height:70px;overflow:auto;text-align:left;line-height:1.5;overflow-wrap:anywhere}
 </style>
+<style>
+/* Story navigation layer must not cover interactive stickers such as polls. */
+.story-fullscreen .story-tap-zones{pointer-events:none!important}
+.story-fullscreen .story-tap-zones button{pointer-events:auto!important}
+.story-fullscreen .story-media-slot .story-sticker-overlay.vybe-story-poll{pointer-events:auto!important;z-index:30!important}
+.story-fullscreen .story-media-slot .story-sticker-overlay.vybe-story-poll button{pointer-events:auto!important;touch-action:manipulation!important;position:relative;z-index:2}
+</style>
