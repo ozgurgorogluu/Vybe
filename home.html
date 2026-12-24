@@ -2097,4 +2097,12 @@ init();
 .vybe-gif-search input{width:100%;min-width:0;border:0!important;outline:0!important;background:transparent!important;color:#fff!important;font-size:13px!important;padding:0!important}
 .vybe-gif-search input::placeholder{color:#aeb5c9;opacity:1}
 .vybe-gif-card[hidden]{display:none!important}
+
+/* GIF/çıkartma tam ekranında panel başlığını kaldır; geri oku arama satırında kalsın */
+#vybeCameraReview .vybe-edit-panel.vybe-picker-expanded>.panel-close,
+#vybeCameraReview .vybe-edit-panel.vybe-picker-expanded> b{display:none!important}
+#vybeCameraReview .vybe-edit-panel.vybe-picker-expanded>div{margin-top:0!important}
+#vybeCameraReview .vybe-edit-panel.vybe-picker-expanded .vybe-gif-search-head{width:100%!important;box-sizing:border-box!important;background:transparent!important;border:0!important}
+#vybeCameraReview .vybe-edit-panel.vybe-picker-expanded .vybe-gif-search-head>button{background:transparent!important;border:0!important;box-shadow:none!important;outline:0!important;border-radius:0!important;flex:0 0 30px!important;width:30px!important;height:42px!important;padding:0!important}
+#vybeCameraReview .vybe-edit-panel.vybe-picker-expanded .vybe-gif-search{width:100%!important;flex:1 1 auto!important;min-width:0!important;height:46px!important}
 </style>
