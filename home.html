@@ -1679,7 +1679,7 @@ function bindVYBEPreviewTextGestures(){
  const distance=(a,b)=>Math.max(1,Math.hypot(a.x-b.x,a.y-b.y));
  const angle=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
  let trash=$('vybeTextGestureTrash');
- if(!trash){trash=document.createElement('div');trash.id='vybeTextGestureTrash';trash.setAttribute('aria-label','Metni silmek için buraya bırak');trash.innerHTML='<span aria-hidden="true">⌫</span>';stage.append(trash)}
+ if(!trash){trash=document.createElement('div');trash.id='vybeTextGestureTrash';trash.setAttribute('aria-label','Metni silmek için buraya bırak');trash.innerHTML='<span aria-hidden="true">🗑️</span>';stage.append(trash)}
  const setTrash=active=>{trash.classList.toggle('visible',active);if(!active){trash.classList.remove('hover');overTrash=false}};
  const checkTrash=p=>{const r=trash.getBoundingClientRect(),inside=p.x>=r.left-12&&p.x<=r.right+12&&p.y>=r.top-12&&p.y<=r.bottom+12;overTrash=inside;trash.classList.toggle('hover',inside)};
  stage.addEventListener('pointerdown',e=>{
