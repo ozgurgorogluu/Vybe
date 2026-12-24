@@ -1759,7 +1759,7 @@ function closeVYBEStickerSheet(){
   if(startY===null)return;
   const dy=Number.parseFloat((vybeEditPanel.style.transform.match(/[\\d.]+/)||[])[0]||0);
   vybeEditPanel.style.transform='';
-  if(fromHandle&&dy>65){if(vybeEditPanel.classList.contains('vybe-picker-expanded'))vybeEditPanel.querySelector('[data-edit-action=\"back-picker-home\"]')?.click();else closeVYBEStickerSheet();}
+  if(fromHandle&&dy>65){closeVYBEStickerSheet();}
   startY=null;fromHandle=false;
  };
  stage.addEventListener('pointerup',finish,true);stage.addEventListener('pointercancel',finish,true);
