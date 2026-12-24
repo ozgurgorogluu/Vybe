@@ -1889,7 +1889,8 @@ modal.querySelector('.vybe-location-current').addEventListener('click',()=>{if(!
  const applyBg=value=>{card.dataset.questionBg=value;card.style.background=value};
  const syncQuestion=()=>{const value=title.value.replace(/\n+$/,'').trim();card.dataset.questionPrompt=value;promptField.value=value;title.style.height='auto';title.style.height=Math.min(120,Math.max(48,title.scrollHeight))+'px'};
  title.addEventListener('input',syncQuestion);
- tools.addEventListener('click',ev=>{const bg=ev.target.closest('[data-question-bg]'),tc=ev.target.closest('[data-question-text]');if(bg)applyBg(bg.dataset.questionBg);if(tc){card.dataset.questionTextColor=tc.dataset.questionText;title.style.color=tc.dataset.questionText}});
+ tools.querySelectorAll('[data-question-bg]').forEach(button=>button.addEventListener('click',ev=>{ev.preventDefault();ev.stopPropagation();applyBg(button.dataset.questionBg);tools.querySelectorAll('[data-question-bg]').forEach(x=>x.style.outline='none');button.style.outline='3px solid #fff'}));
+ tools.querySelectorAll('[data-question-text]').forEach(button=>button.addEventListener('click',ev=>{ev.preventDefault();ev.stopPropagation();const color=button.dataset.questionText;card.dataset.questionTextColor=color;title.style.setProperty('color',color,'important');tools.querySelectorAll('[data-question-text]').forEach(x=>x.style.outline='none');button.style.outline='3px solid #b98cff';title.focus({preventScroll:true})}));
 
 
 
@@ -2390,4 +2391,12 @@ init();
 .vybe-question-style-tools [data-question-text="#a7f3d0"]{background:#a7f3d0!important}
 .vybe-question-style-tools [data-question-text="#93c5fd"]{background:#93c5fd!important}
 .vybe-question-style-tools .vybe-question-tool-label{display:block!important;visibility:visible!important;color:#fff!important;font-size:11px!important;font-weight:800!important}
+</style>
+
+
+<style id="vybe-question-text-click-fix">
+.vybe-question-style-tools [data-question-text]{
+ position:relative!important;z-index:2!important;pointer-events:auto!important;touch-action:manipulation!important;
+}
+.vybe-question-style-tools{pointer-events:auto!important}
 </style>
