@@ -400,6 +400,9 @@ button,button:hover,button:active,button:focus{background:transparent!important;
 .chat-writing-mark i{display:block;height:3px;width:39px;border-radius:4px;background:linear-gradient(90deg,var(--pink),var(--violet))}
 .chat-writing-mark i+ i{height:1.5px;width:29px;opacity:.78}
 .chat-compose:focus-within .chat-writing-mark{display:flex}
+
+/* Çıkartma paneli: görselin üzerinde, telefon alt kenarından ekranın ortasına kadar */
+.vybe-edit-panel:has(.vybe-sticker-sheet){position:absolute!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;width:100%!important;height:50%!important;min-height:0!important;max-height:50%!important;box-sizing:border-box!important;overflow-y:auto!important;padding-bottom:calc(14px + env(safe-area-inset-bottom))!important;border-radius:22px 22px 0 0!important}
 </style></style><style>
 /* Hikâye önizlemesi: medya tam alan, paylaşım alanı altta siyah kalır. */
 .vybe-camera-review.vybe-story-review{position:absolute!important;inset:0!important;padding:0!important;gap:0!important}
