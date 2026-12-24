@@ -1832,7 +1832,7 @@ function closeVYBEStickerSheet(){
  let startY=null,fromHandle=false,lastDy=0,pointerId=null;
  stage.addEventListener('pointerdown',e=>{
   if(!stage.classList.contains('vybe-sticker-open'))return;
-  if(document.querySelector('.vybe-location-picker')||e.target.closest('.vybe-location-picker'))return;
+  if(document.querySelector('.vybe-location-picker,.vybe-link-setup')||e.target.closest('.vybe-location-picker,.vybe-link-setup'))return;
   if(!vybeEditPanel.contains(e.target)){closeVYBEStickerSheet();return}
   const rect=vybeEditPanel.getBoundingClientRect();
   fromHandle=!!e.target.closest('.vybe-gif-search-head')||e.clientY<=rect.top+54;
