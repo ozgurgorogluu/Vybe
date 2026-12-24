@@ -2036,4 +2036,14 @@ init();
 #vybeTextGestureTrash.hover{transform:translate(-50%,-4px) scale(1.2);background:#e83e68;border-color:#fff;box-shadow:0 0 0 7px #e83e6840,0 8px 28px #000b}
 #vybeReviewStage.vybe-text-gesture-active button:not(#vybeTextGestureTrash),#vybeReviewStage.vybe-text-gesture-active .vybe-editor-tools,#vybeReviewStage.vybe-text-gesture-active .vybe-edit-panel{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
 #vybeCameraReview:has(#vybeReviewStage.vybe-text-gesture-active) .vybe-review-head,#vybeCameraReview:has(#vybeReviewStage.vybe-text-gesture-active) #vybeReviewFooter{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+
+/* Çıkartma paneli ekranın alt kenarına sabitlenir; görselin değil telefon ekranının ölçüsünü kullanır. */
+#vybeCameraReview .vybe-edit-panel:has(.vybe-sticker-sheet){
+  position:fixed!important;
+  left:0!important;right:0!important;bottom:0!important;top:auto!important;
+  width:100vw!important;height:55dvh!important;min-height:0!important;max-height:55dvh!important;
+  box-sizing:border-box!important;overflow-y:auto!important;overscroll-behavior:contain!important;
+  padding:20px 14px calc(14px + env(safe-area-inset-bottom))!important;
+  border-radius:22px 22px 0 0!important;z-index:2147483000!important;
+}
 </style>
