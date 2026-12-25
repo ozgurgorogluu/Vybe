@@ -2097,32 +2097,7 @@ modal.querySelector('.vybe-location-current').addEventListener('click',()=>{if(!
   musicAudio.currentTime=Number(start.value)||0;musicAudio.volume=Number(volume.value)/100;
   const audioSource=musicAudio.src;document.body.appendChild(musicAudio);musicAudio.style.cssText='position:fixed;width:1px;height:1px;opacity:.01;left:-10px;bottom:-10px;pointer-events:none';
   musicAudio.play().catch(()=>{});window.vybeStoryLocalMusic={audio:musicAudio,file:musicFile||null,url:musicUrl||audioSource,trackId:selectedTrack?.id||null,coverUrl:selectedTrack?.cover_path?publicAudioUrl(selectedTrack.cover_path):'',title,artist,start:Number(start.value)||0,duration:Number(duration.value),volume:Number(volume.value)/100};
-  if(selectedTrack){
-   const lyricsMusic=window.vybeStoryLocalMusic;
-   const normalizeLyricsKey=value=>String(value||'').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
-   const showFetchedLyrics=raw=>{
-    const lines=String(raw||'').replace(/\\r/g,'').split(/\\n+/).map(line=>line.replace(/^\\s*\\[[^\\]]+\\]\\s*/,'').trim()).filter(Boolean);
-    if(!lines.length)return;
-    lyricsMusic.lyrics=lines.join('\\n');
-    if(card.dataset.musicStyle==='lyricsOnly'){
-     const panel=card.querySelector('.vybe-lyrics-only-panel');
-     if(panel){const roll=document.createElement('span');roll.className='vybe-lyrics-only-roll';[...lines,...lines].forEach((line,i)=>{const item=document.createElement('span');item.className='vybe-lyrics-only-line';item.textContent=line;item.style.setProperty('--lyric-index',i);roll.append(item)});panel.replaceChildren(roll)}
-    }
-   };
-   (async()=>{
-    try{
-     const params=new URLSearchParams({track_name:title,artist_name:artist});
-     const exact=await fetch('https://lrclib.net/api/get?'+params.toString(),{headers:{'X-User-Agent':'VYBE/1.0 (https://ozgurgorogluu.github.io/Vybe/)'}});
-     if(exact.ok){const data=await exact.json();showFetchedLyrics(data.syncedLyrics||data.plainLyrics);if(lyricsMusic.lyrics)return}
-     const searchParams=new URLSearchParams({track_name:title,artist_name:artist});
-     const search=await fetch('https://lrclib.net/api/search?'+searchParams.toString(),{headers:{'X-User-Agent':'VYBE/1.0 (https://ozgurgorogluu.github.io/Vybe/)'}});
-     if(!search.ok)return;
-     const matches=await search.json();const wantedTitle=normalizeLyricsKey(title),wantedArtist=normalizeLyricsKey(artist);
-     const match=(Array.isArray(matches)?matches:[]).find(item=>normalizeLyricsKey(item.trackName)===wantedTitle&&(!wantedArtist||normalizeLyricsKey(item.artistName)===wantedArtist));
-     if(match)showFetchedLyrics(match.syncedLyrics||match.plainLyrics);
-    }catch(error){console.warn('VYBE şarkı sözleri alınamadı:',error)}
-   })();
-  }
+  // Lyrics are transcribed from the actual VYBE catalog audio when the user selects the lyrics style.
   const storyStage=$('vybeReviewStage');document.getElementById('vybeStoryMusicWave')?.remove();if(window.vybeStoryMusicWaveCleanup)window.vybeStoryMusicWaveCleanup();
   const wave=document.createElement('div');wave.id='vybeStoryMusicWave';wave.className='vybe-story-music-wave';wave.setAttribute('aria-label','60 saniyelik müzik bölümü seçimi');
   const track=document.createElement('div');track.className='vybe-story-wave-track';wave.append(track);
@@ -2156,6 +2131,60 @@ modal.querySelector('.vybe-location-current').addEventListener('click',()=>{if(!
    const picker=document.createElement('section');picker.className='vybe-music-style-picker';picker.setAttribute('aria-label','Müzik görünümü seç');
    const grid=document.createElement('div');grid.className='vybe-music-style-grid';picker.append(grid);
    const makePart=(tag,cls,textValue)=>{const el=document.createElement(tag);el.className=cls;if(textValue!==undefined)el.textContent=textValue;return el};
+   const loadAutoLyrics=async()=>{
+    const music=window.vybeStoryLocalMusic;
+    if(!selectedTrack?.audio_path||!music)return;
+    if(music.lyricLines?.length)return;
+    if(music.lyricRequest)return music.lyricRequest;
+    const panel=card.querySelector('.vybe-lyrics-only-panel');
+    if(panel)panel.textContent='Şarkı analiz ediliyor…';
+    music.lyricRequest=(async()=>{
+     try{
+      const {data,error}=await sb.functions.invoke('transcribe-story-lyrics',{body:{audio_path:selectedTrack.audio_path}});
+      if(error)throw error;
+      if(data?.error)throw new Error(data.error);
+      const words=Array.isArray(data?.words)?data.words:[];
+      let grouped=[];
+      if(words.length){
+       let current=[];
+       words.forEach((word,index)=>{
+        current.push(word);
+        const token=String(word.word||'').trim();
+        if(current.length>=6||/[.!?…]$/.test(token)||index===words.length-1){
+         grouped.push({text:current.map(w=>String(w.word||'').trim()).join(' ').replace(/\s+([,.;!?])/g,'$1'),start:Number(current[0].start)||0,end:Number(current[current.length-1].end)||Number(current[0].start)||0});
+         current=[];
+        }
+       });
+      }else if(Array.isArray(data?.segments)){
+       grouped=data.segments.map(s=>({text:String(s.text||'').trim(),start:Number(s.start)||0,end:Number(s.end)||0})).filter(s=>s.text);
+      }
+      if(!grouped.length)throw new Error('Bu kayıtta anlaşılır şarkı sözü algılanamadı.');
+      music.lyricLines=grouped;
+      music.lyrics=grouped.map(x=>x.text).join('\n');
+      const target=card.querySelector('.vybe-lyrics-only-panel');
+      if(target){
+       const roll=document.createElement('span');roll.className='vybe-lyrics-only-roll';roll.style.animation='none';
+       grouped.forEach(line=>{const item=document.createElement('span');item.className='vybe-lyrics-only-line';item.textContent=line.text;item.style.opacity='.55';item.style.transition='opacity .18s ease, transform .18s ease';roll.append(item)});
+       target.replaceChildren(roll);
+       const sync=()=>{
+        const now=Number(music.audio?.currentTime)||0;
+        let active=grouped.findIndex((line,i)=>now>=line.start&&(now<line.end||i===grouped.length-1&&now<=line.end+.8));
+        if(active<0)active=grouped.findIndex(line=>line.start>now);
+        const nodes=[...roll.children];
+        nodes.forEach((node,i)=>{node.style.opacity=i===active?'1':'.42';node.style.transform=i===active?'scale(1.025)':'scale(1)';node.style.fontWeight=i===active?'800':'500'});
+        if(active>=0&&nodes[active]){const offset=nodes[active].offsetTop-roll.offsetTop;roll.style.transform='translateY('+Math.max(-180,Math.min(0,70-offset))+'px)'}
+       };
+       music.audio?.removeEventListener('timeupdate',music.lyricSync);
+       music.lyricSync=sync;music.audio?.addEventListener('timeupdate',sync);sync();
+      }
+     }catch(error){
+      console.warn('VYBE otomatik şarkı sözü analizi:',error);
+      const target=card.querySelector('.vybe-lyrics-only-panel');
+      if(target)target.textContent=error.message||'Şarkı sözleri şu anda çıkarılamadı.';
+     }finally{music.lyricRequest=null}
+    })();
+    return music.lyricRequest;
+   };
    const applyStyle=key=>{
     const oldImg=card.querySelector('.vybe-music-sticker-disc img,.vybe-look-cover img,.vybe-look-eq-cover img,.vybe-kaset-window img');
     const coverSrc=window.vybeStoryLocalMusic?.coverUrl||card.dataset.musicCoverUrl||oldImg?.currentSrc||oldImg?.getAttribute('src')||(selectedTrack?.cover_path?publicAudioUrl(selectedTrack.cover_path):'');
@@ -2175,10 +2204,11 @@ modal.querySelector('.vybe-location-current').addEventListener('click',()=>{if(!
     }else if(key==='lyricsOnly'){
       const panel=makePart('span','vybe-lyrics-only-panel');
       const lyrics=String(window.vybeStoryLocalMusic?.lyrics||'').trim();
-      const lines=lyrics?lyrics.split(/\n+/).map(line=>line.trim()).filter(Boolean):['Şarkı sözleri burada görünecek'];
-      const roll=makePart('span','vybe-lyrics-only-roll');
+      const lines=lyrics?lyrics.split(/\n+/).map(line=>line.trim()).filter(Boolean):[selectedTrack?'Şarkı analiz ediliyor…':'Otomatik söz bulma katalog şarkılarında çalışır'];
+      const roll=makePart('span','vybe-lyrics-only-roll');roll.style.animation='none';
       lines.forEach((line,i)=>{const lyric=makePart('span','vybe-lyrics-only-line',line);lyric.style.setProperty('--lyric-index',i);roll.append(lyric)});
       panel.append(roll);card.append(panel);
+      if(selectedTrack)loadAutoLyrics();
     }else if(key==='soundring'){
       const orb=makePart('span','vybe-look-sound-orb');orb.append(makePart('i','vybe-look-ring ring-one'),makePart('i','vybe-look-ring ring-two'),makeCover('vybe-look-cover'));card.append(orb,copy());
     }else if(key==='glasspro'){
