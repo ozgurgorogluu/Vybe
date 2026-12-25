@@ -2149,7 +2149,7 @@ modal.querySelector('.vybe-location-current').addEventListener('click',()=>{if(!
     }else if(key==='lyricsOnly'){
       const panel=makePart('span','vybe-lyrics-only-panel');
       const lyrics=String(window.vybeStoryLocalMusic?.lyrics||'').trim();
-      const lines=lyrics?lyrics.split(/\\n+/).map(line=>line.trim()).filter(Boolean):['Şarkı sözleri burada görünecek'];
+      const lines=lyrics?lyrics.split(/\n+/).map(line=>line.trim()).filter(Boolean):['Şarkı sözleri burada görünecek'];
       const roll=makePart('span','vybe-lyrics-only-roll');
       lines.forEach((line,i)=>{const lyric=makePart('span','vybe-lyrics-only-line',line);lyric.style.setProperty('--lyric-index',i);roll.append(lyric)});
       panel.append(roll);card.append(panel);
