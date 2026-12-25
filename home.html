@@ -2165,6 +2165,12 @@ modal.querySelector('.vybe-location-current').addEventListener('click',()=>{if(!
     grid.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.style===key));
     window.vybeStoryLocalMusic.style=key;
    };
+   card.addEventListener('click',e=>{
+    if(e.target.closest('button,a,input,textarea,select'))return;
+    e.preventDefault();e.stopPropagation();
+    const current=styles.findIndex(([key])=>key===card.dataset.musicStyle);
+    applyStyle(styles[(current+1+styles.length)%styles.length][0]);
+   });
    styles.forEach(([key,name,glyph])=>{const b=document.createElement('button');b.type='button';b.className='vybe-music-style-choice';b.dataset.style=key;b.setAttribute('aria-label',name);b.title=name;b.innerHTML='<span class="vybe-music-style-sample sample-'+key+'"></span>';b.querySelector('.vybe-music-style-sample').textContent=glyph;b.addEventListener('pointerdown',e=>e.stopPropagation());b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();applyStyle(key)});grid.append(b)});
    storyStage.append(picker);applyStyle(styles.some(([key])=>key===window.vybeStoryLocalMusic?.style)?window.vybeStoryLocalMusic.style:styles[0][0]);
   };
