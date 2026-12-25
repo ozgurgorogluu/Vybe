@@ -2056,7 +2056,7 @@ modal.querySelector('.vybe-location-current').addEventListener('click',()=>{if(!
   const syncWave=()=>{const playing=!musicAudio.paused&&!musicAudio.ended;wave.classList.toggle('is-playing',playing);playButton.textContent=playing?'Ⅱ':'▶';playButton.setAttribute('aria-label',playing?'Müziği duraklat':'Müziği oynat');};
   musicAudio.addEventListener('timeupdate',onTime);musicAudio.addEventListener('play',syncWave);musicAudio.addEventListener('pause',syncWave);musicAudio.addEventListener('ended',syncWave);
   musicAudio.currentTime=selectedStart;musicAudio.play().catch(()=>{});paintSelection();syncWave();
-  window.vybeStoryMusicWaveCleanup=()=>{timeTip.remove();durationButton.remove();musicAudio.removeEventListener('timeupdate',onTime);musicAudio.removeEventListener('play',syncWave);musicAudio.removeEventListener('pause',syncWave);musicAudio.removeEventListener('ended',syncWave);wave.remove();window.vybeStoryMusicWaveCleanup=null};
+  window.vybeStoryMusicWaveCleanup=()=>{timeTip.remove();durationButton.remove();playButton.remove();musicAudio.removeEventListener('timeupdate',onTime);musicAudio.removeEventListener('play',syncWave);musicAudio.removeEventListener('pause',syncWave);musicAudio.removeEventListener('ended',syncWave);wave.remove();window.vybeStoryMusicWaveCleanup=null};
   sheet.remove();vybeEditPanel.hidden=true;toast('Müzik etiketi eklendi. Düzenleme önizlemesinde çalıyor; izleyici sesi henüz bağlanmadı.');
  };
  return;
