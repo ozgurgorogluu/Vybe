@@ -2022,6 +2022,7 @@ modal.querySelector('.vybe-location-current').addEventListener('click',()=>{if(!
   for(let i=0;i<bars;i++){const bar=document.createElement('i');const height=5+((i*17+i*i*3)%24);bar.style.setProperty('--bar-height',height+'px');bar.style.setProperty('--bar-delay',((i%13)*-0.075)+'s');bar.style.setProperty('--bar-speed',(0.38+(i%7)*0.055)+'s');track.append(bar)}
   storyStage.append(wave);
   storyStage.classList.add('vybe-music-editing');$('vybeStoryPublishPreview').hidden=true;
+  if(!storyStage.dataset.musicEditInputGuard){storyStage.dataset.musicEditInputGuard='1';['pointerdown','pointermove','pointerup','pointercancel','touchstart','touchmove','touchend','click'].forEach(type=>storyStage.addEventListener(type,e=>{if(!storyStage.classList.contains('vybe-music-editing'))return;if(e.target.closest?.('#vybeStoryMusicWave,.vybe-story-music-done,.vybe-story-music-cancel'))return;e.preventDefault();e.stopImmediatePropagation();e.stopPropagation();},{capture:true,passive:false}));}
   const doneButton=document.createElement('button');doneButton.type='button';doneButton.className='vybe-story-music-done';doneButton.textContent='Bitti';
   const cancelButton=document.createElement('button');cancelButton.type='button';cancelButton.className='vybe-story-music-cancel';cancelButton.textContent='İptal';
   [doneButton,cancelButton].forEach(button=>button.addEventListener('pointerdown',e=>e.stopPropagation()));
