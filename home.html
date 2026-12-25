@@ -2129,25 +2129,39 @@ modal.querySelector('.vybe-location-current').addEventListener('click',()=>{if(!
    const styles=[['plak','Plak','◉'],['album','Albüm resmi','▣'],['waveform','Ses dalgası','〰'],['mini','Mini kart','♫'],['minimal','Minimal','♪'],['kaset','Kaset','▤'],['cd','CD','◉'],['ekolayzer','Ekolayzer','▥'],['soz','Şarkı sözü','❝'],['neon','Neon nota','♫'],['spectrum','Ses spektrumu','◎'],['polaroid','Polaroid','▣'],['glass','Cam kart','◇'],['hologram','Hologram','✧'],['threeD','3D Albüm','▣'],['liveeq','Canlı Ekolayzer','▥'],['lyricflow','Söz Akışı','❞'],['soundring','Ses Halkası','◉'],['glasspro','Kristal Cam','◇'],['particles','Parçacık','✦'],['orbit','Işık Yörüngesi','✺']];
    const picker=document.createElement('section');picker.className='vybe-music-style-picker';picker.setAttribute('aria-label','Müzik görünümü seç');
    const grid=document.createElement('div');grid.className='vybe-music-style-grid';picker.append(grid);
+   const makePart=(tag,cls,textValue)=>{const el=document.createElement(tag);el.className=cls;if(textValue!==undefined)el.textContent=textValue;return el};
    const applyStyle=key=>{
+    const oldImg=card.querySelector('.vybe-music-sticker-disc img');
+    const coverSrc=oldImg?.getAttribute('src')||'';
+    const makeCover=(cls='vybe-look-cover')=>{const holder=makePart('span',cls);if(coverSrc){const img=document.createElement('img');img.src=coverSrc;img.alt='';holder.append(img)}else holder.textContent='♫';return holder};
+    const copy=()=>{const c=makePart('span','vybe-look-copy');c.append(makePart('b','',title),makePart('small','',artist));return c};
     card.className='vybe-sticker-layer vybe-music-sticker vybe-music-style-'+key;
     card.dataset.musicStyle=key;
-    card.querySelector('.vybe-kaset-body')?.remove();
-    card.querySelector('.vybe-lyrics-roll')?.remove();
-    const disc=card.querySelector('.vybe-music-sticker-disc');
-    if(key==='kaset'){
-      const cassette=document.createElement('span');cassette.className='vybe-kaset-body';
-      cassette.innerHTML='<i class="vybe-kaset-reel"></i><i class="vybe-kaset-window"></i><i class="vybe-kaset-reel"></i>';
-      card.insertBefore(cassette,card.firstChild);
+    card.replaceChildren();
+    if(key==='hologram'){
+      const panel=makePart('span','vybe-look-holo-panel');panel.append(makePart('i','vybe-look-holo-sweep'),makeCover('vybe-look-cover'),copy(),makePart('i','vybe-look-holo-corner'));card.append(panel);
+    }else if(key==='threeD'){
+      const frame=makePart('span','vybe-look-3d-frame');frame.append(makeCover('vybe-look-cover'),makePart('i','vybe-look-3d-side'));card.append(frame,copy());
+    }else if(key==='liveeq'){
+      const row=makePart('span','vybe-look-eq-row');row.append(makeCover('vybe-look-eq-cover'));const bars=makePart('span','vybe-look-eq-bars');[18,32,24,42,28,48,20,36,26].forEach((h,i)=>{const bar=makePart('i','');bar.style.setProperty('--bar-h',h+'px');bar.style.setProperty('--bar-delay',(i*.09)+'s');bars.append(bar)});row.append(bars);card.append(row,copy());
+    }else if(key==='lyricflow'){
+      const panel=makePart('span','vybe-look-lyric-panel');panel.append(makePart('small','vybe-look-lyric-tag','NOW PLAYING'));const lines=makePart('span','vybe-look-lyric-lines');[title,artist,title].forEach((t,i)=>lines.append(makePart('b','vybe-look-lyric-line',t)));panel.append(lines);card.append(panel);
+    }else if(key==='soundring'){
+      const orb=makePart('span','vybe-look-sound-orb');orb.append(makePart('i','vybe-look-ring ring-one'),makePart('i','vybe-look-ring ring-two'),makeCover('vybe-look-cover'));card.append(orb,copy());
+    }else if(key==='glasspro'){
+      const pane=makePart('span','vybe-look-glass-pane');pane.append(makePart('i','vybe-look-glass-shine'),makeCover('vybe-look-cover'),copy());card.append(pane);
+    }else if(key==='particles'){
+      const panel=makePart('span','vybe-look-particle-panel');const dust=makePart('span','vybe-look-particle-field');for(let i=0;i<12;i++){const dot=makePart('i','');dot.style.setProperty('--dot-x',(6+(i*37)%88)+'%');dot.style.setProperty('--dot-y',(8+(i*29)%82)+'%');dot.style.setProperty('--dot-delay',(i*.23)+'s');dust.append(dot)}panel.append(dust,makeCover('vybe-look-cover'),copy());card.append(panel);
+    }else if(key==='orbit'){
+      const stage=makePart('span','vybe-look-orbit-stage');stage.append(makePart('i','vybe-look-orbit-track'),makePart('i','vybe-look-orbit-satellite'),makeCover('vybe-look-cover'));card.append(stage,copy());
+    }else if(key==='kaset'){
+      const cassette=makePart('span','vybe-kaset-body');cassette.innerHTML='<i class="vybe-kaset-reel"></i><i class="vybe-kaset-window"></i><i class="vybe-kaset-reel"></i>';card.append(cassette,makePart('span','vybe-music-sticker-copy',''));card.querySelector('.vybe-music-sticker-copy').append(makePart('b','',title),makePart('small','',artist));
+    }else if(key==='soz'){
+      const c=makePart('span','vybe-music-sticker-copy','');c.append(makePart('b','',title),makePart('small','',artist));const roll=makePart('span','vybe-lyrics-roll');const lyricText=window.vybeStoryLocalMusic?.lyrics||title+' • '+artist;for(let i=0;i<3;i++)roll.append(makePart('span','vybe-lyrics-line',lyricText));c.append(roll);card.append(c);
+    }else{
+      const disc=makePart('span','vybe-music-sticker-disc');if(coverSrc){const img=document.createElement('img');img.src=coverSrc;img.alt='';disc.append(img)}else disc.textContent='♫';const c=makePart('span','vybe-music-sticker-copy','');c.append(makePart('b','',title),makePart('small','',artist));card.append(disc,c);
     }
-    if(key==='soz'){
-      const roll=document.createElement('span');roll.className='vybe-lyrics-roll';
-      const lyricText=window.vybeStoryLocalMusic?.lyrics||title+' • '+artist;
-      roll.innerHTML='<span class="vybe-lyrics-line"></span><span class="vybe-lyrics-line"></span><span class="vybe-lyrics-line"></span>';
-      roll.querySelectorAll('.vybe-lyrics-line').forEach(line=>line.textContent=lyricText);
-      card.querySelector('.vybe-music-sticker-copy')?.append(roll);
-    }
-    if(disc)disc.style.animation=(key==='plak'||key==='cd')?'vybeVinylSpin 4s linear infinite':'';
+    if(key==='plak'){const disc=card.querySelector('.vybe-music-sticker-disc');if(disc)disc.style.animation='vybeVinylSpin 4s linear infinite'}
     grid.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.style===key));
     window.vybeStoryLocalMusic.style=key;
    };
@@ -2837,4 +2851,59 @@ init();
 .vybe-music-style-orbit:before{content:"";position:absolute;left:8px;top:50%;width:54px;height:54px;margin-top:-27px;border:2px solid #c084fc;border-left-color:transparent;border-right-color:#f0abfc;border-radius:50%;box-shadow:0 0 12px #a855f7;animation:vybeOrbitSpin 2.8s linear infinite;pointer-events:none}
 .vybe-music-style-orbit:after{content:"";position:absolute;left:5px;top:50%;width:7px;height:7px;margin-top:-3px;border-radius:50%;background:#fff;box-shadow:0 0 10px #e879f9,0 0 18px #a855f7;transform-origin:27px 3px;animation:vybeOrbitSpin 2.8s linear infinite;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.vybe-music-sticker.vybe-music-style-hologram,.vybe-music-style-threeD .vybe-music-sticker-disc,.vybe-music-style-liveeq .vybe-music-sticker-disc:after,.vybe-music-style-lyricflow .vybe-music-sticker-copy b,.vybe-music-style-soundring .vybe-music-sticker-disc:after,.vybe-music-style-glasspro:after,.vybe-music-style-particles:after,.vybe-music-style-orbit:before,.vybe-music-style-orbit:after{animation:none!important}}
+</style>
+
+
+<style id="vybe-music-real-animated-designs">
+@keyframes vybeRealHoloFloat{0%,100%{transform:translateY(0) rotateX(0)}50%{transform:translateY(-5px) rotateX(4deg)}}
+@keyframes vybeRealSweep{0%{left:-55%;opacity:0}20%{opacity:.9}75%,100%{left:130%;opacity:0}}
+@keyframes vybeRealTilt{0%,100%{transform:perspective(700px) rotateY(-12deg) rotateX(3deg) translateY(0)}50%{transform:perspective(700px) rotateY(12deg) rotateX(-2deg) translateY(-5px)}}
+@keyframes vybeRealBar{0%,100%{height:8px;transform:scaleY(.5)}50%{height:var(--bar-h);transform:scaleY(1)}}
+@keyframes vybeRealLyrics{0%{transform:translateY(0)}100%{transform:translateY(-66px)}}
+@keyframes vybeRealPulse{0%,100%{transform:scale(.88);opacity:.5}50%{transform:scale(1.12);opacity:1}}
+@keyframes vybeRealOrbit{to{transform:rotate(360deg)}}
+@keyframes vybeRealDust{0%,100%{transform:translate3d(0,0,0) scale(.7);opacity:.25}50%{transform:translate3d(4px,-9px,0) scale(1.25);opacity:1}}
+@keyframes vybeRealShine{0%{transform:translateX(-180%) skewX(-18deg)}100%{transform:translateX(420%) skewX(-18deg)}}
+.vybe-music-sticker.vybe-music-style-hologram,.vybe-music-sticker.vybe-music-style-threeD,.vybe-music-sticker.vybe-music-style-liveeq,.vybe-music-sticker.vybe-music-style-lyricflow,.vybe-music-sticker.vybe-music-style-soundring,.vybe-music-sticker.vybe-music-style-glasspro,.vybe-music-sticker.vybe-music-style-particles,.vybe-music-sticker.vybe-music-style-orbit{display:flex!important;align-items:center!important;gap:12px!important;width:max-content!important;max-width:88vw!important;min-width:190px!important;padding:10px!important;border-radius:16px!important;box-sizing:border-box!important;color:#fff!important}
+.vybe-look-copy{display:flex;flex-direction:column;gap:4px;min-width:0;max-width:170px;color:#fff}
+.vybe-look-copy b{font-size:13px;font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vybe-look-copy small{font-size:10px;opacity:.78;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vybe-look-cover{display:flex;align-items:center;justify-content:center;flex:0 0 54px;width:54px;height:54px;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,#7c3aed,#111827);color:#fff;font-size:23px}
+.vybe-look-cover img,.vybe-look-eq-cover img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.vybe-music-style-hologram{background:transparent!important;border:0!important;box-shadow:none!important}
+.vybe-look-holo-panel{position:relative;display:flex;align-items:center;gap:12px;min-width:190px;padding:12px;border:1px solid #d8b4fe;border-radius:16px;background:linear-gradient(125deg,#241044ed,#102b50e8,#501a70e8);box-shadow:0 0 14px #a855f7aa,inset 0 0 18px #c4b5fd55;overflow:hidden;animation:vybeRealHoloFloat 3s ease-in-out infinite}
+.vybe-look-holo-sweep{position:absolute;z-index:3;top:-20%;bottom:-20%;left:-55%;width:34%;background:linear-gradient(90deg,transparent,#fff9,transparent);animation:vybeRealSweep 3.2s ease-in-out infinite;pointer-events:none}
+.vybe-look-holo-corner{position:absolute;inset:5px;border:1px solid #e9d5ff44;border-radius:11px;pointer-events:none}
+.vybe-music-style-threeD{background:transparent!important;border:0!important;box-shadow:none!important}
+.vybe-look-3d-frame{position:relative;display:block;flex:0 0 72px;width:72px;height:72px;border-radius:11px;background:linear-gradient(135deg,#c4b5fd,#31205a 48%,#090612);padding:4px;box-shadow:8px 10px 0 #080611,10px 13px 18px #000b;animation:vybeRealTilt 4s ease-in-out infinite}
+.vybe-look-3d-frame .vybe-look-cover{width:100%;height:100%;border-radius:7px}
+.vybe-look-3d-side{position:absolute;right:-7px;top:7px;bottom:-5px;width:7px;background:linear-gradient(#a78bfa,#4c1d95);transform:skewY(38deg);border-radius:0 4px 4px 0}
+.vybe-music-style-liveeq{flex-direction:column!important;align-items:stretch!important;background:linear-gradient(135deg,#0b0717,#241044)!important;border:1px solid #8b5cf6!important}
+.vybe-look-eq-row{display:flex;align-items:center;justify-content:center;gap:13px;height:62px}
+.vybe-look-eq-cover{width:44px;height:44px;flex:0 0 44px;border-radius:9px;overflow:hidden;background:linear-gradient(135deg,#7c3aed,#171225);display:grid;place-items:center;color:#fff}
+.vybe-look-eq-bars{height:52px;display:flex;align-items:center;gap:4px}
+.vybe-look-eq-bars i{display:block;width:5px;height:var(--bar-h);border-radius:6px;background:linear-gradient(0deg,#7c3aed,#e9d5ff);box-shadow:0 0 8px #a855f7;animation:vybeRealBar .62s ease-in-out infinite;animation-delay:var(--bar-delay)}
+.vybe-music-style-lyricflow{display:block!important;background:linear-gradient(120deg,#10091e,#3b0764)!important;border:1px solid #c084fc!important;overflow:hidden!important}
+.vybe-look-lyric-panel{display:block;width:100%;height:88px;overflow:hidden}
+.vybe-look-lyric-tag{display:block;color:#d8b4fe;font-size:8px;letter-spacing:2px;font-weight:900;margin-bottom:7px}
+.vybe-look-lyric-lines{display:flex;flex-direction:column;animation:vybeRealLyrics 5s linear infinite}
+.vybe-look-lyric-line{display:block;height:33px;line-height:33px;font-size:15px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;text-shadow:0 0 12px #c084fc}
+.vybe-music-style-soundring{background:linear-gradient(120deg,#0c0717,#25103e)!important;border:1px solid #a78bfa!important}
+.vybe-look-sound-orb{position:relative;flex:0 0 68px;width:68px;height:68px;display:grid;place-items:center}
+.vybe-look-sound-orb .vybe-look-cover{width:42px;height:42px;z-index:2}
+.vybe-look-ring{position:absolute;inset:4px;border:2px solid #c084fc;border-radius:50%;box-shadow:0 0 10px #a855f7;animation:vybeRealPulse 1.8s ease-in-out infinite}
+.vybe-look-ring.ring-two{inset:-3px;border-color:#e879f9;animation-delay:.8s}
+.vybe-music-style-glasspro{background:transparent!important;border:0!important;box-shadow:none!important}
+.vybe-look-glass-pane{position:relative;display:flex;align-items:center;gap:12px;width:100%;padding:12px;border:1px solid #ffffffaa;border-radius:17px;background:linear-gradient(125deg,#ffffff38,#a78bfa22);backdrop-filter:blur(18px);box-shadow:inset 0 1px #fff9,0 8px 24px #0006;overflow:hidden}
+.vybe-look-glass-shine{position:absolute;top:-20%;bottom:-20%;left:-70%;width:30%;background:linear-gradient(90deg,transparent,#fff9,transparent);animation:vybeRealShine 4s ease-in-out infinite}
+.vybe-music-style-particles{background:transparent!important;border:0!important;box-shadow:none!important}
+.vybe-look-particle-panel{position:relative;display:flex;align-items:center;gap:12px;width:100%;padding:12px;border:1px solid #a78bfa88;border-radius:16px;background:linear-gradient(120deg,#10091e,#281044);overflow:visible}
+.vybe-look-particle-field{position:absolute;inset:0;pointer-events:none}
+.vybe-look-particle-field i{position:absolute;left:var(--dot-x);top:var(--dot-y);width:4px;height:4px;border-radius:50%;background:#e9d5ff;box-shadow:0 0 8px #c084fc;animation:vybeRealDust 2.2s ease-in-out infinite;animation-delay:var(--dot-delay)}
+.vybe-music-style-orbit{background:transparent!important;border:0!important;box-shadow:none!important}
+.vybe-look-orbit-stage{position:relative;flex:0 0 72px;width:72px;height:72px;display:grid;place-items:center}
+.vybe-look-orbit-stage .vybe-look-cover{width:43px;height:43px;z-index:2}
+.vybe-look-orbit-track{position:absolute;inset:5px;border:2px solid #c084fc;border-left-color:transparent;border-radius:50%;box-shadow:0 0 12px #a855f7;animation:vybeRealOrbit 2.4s linear infinite}
+.vybe-look-orbit-satellite{position:absolute;top:2px;left:33px;width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 12px #e879f9;transform-origin:3px 33px;animation:vybeRealOrbit 2.4s linear infinite}
+@media(prefers-reduced-motion:reduce){.vybe-look-holo-panel,.vybe-look-3d-frame,.vybe-look-eq-bars i,.vybe-look-lyric-lines,.vybe-look-ring,.vybe-look-glass-shine,.vybe-look-particle-field i,.vybe-look-orbit-track,.vybe-look-orbit-satellite{animation:none!important}}
 </style>
