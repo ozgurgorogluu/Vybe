@@ -2126,7 +2126,7 @@ modal.querySelector('.vybe-location-current').addEventListener('click',()=>{if(!
   [doneButton,cancelButton].forEach(button=>button.addEventListener('pointerdown',e=>e.stopPropagation()));
   const openMusicStylePicker=()=>{
    const oldPicker=storyStage.querySelector('.vybe-music-style-picker');oldPicker?.remove();
-   const styles=[['plak','Plak','◉'],['album','Albüm resmi','▣'],['waveform','Ses dalgası','〰'],['mini','Mini kart','♫'],['minimal','Minimal','♪'],['kaset','Kaset','▤'],['cd','CD','◉'],['ekolayzer','Ekolayzer','▥'],['soz','Şarkı sözü','❝'],['neon','Neon nota','♫'],['spectrum','Ses spektrumu','◎'],['polaroid','Polaroid','▣'],['glass','Cam kart','◇'],['hologram','Hologram','✧'],['threeD','3D Albüm','▣'],['liveeq','Canlı Ekolayzer','▥'],['lyricflow','Söz Akışı','❞'],['soundring','Ses Halkası','◉'],['glasspro','Kristal Cam','◇'],['particles','Parçacık','✦'],['orbit','Işık Yörüngesi','✺']];
+   const styles=[['hologram','Hologram','✧'],['threeD','3D Albüm','▣'],['liveeq','Canlı Ekolayzer','▥'],['lyricflow','Söz Akışı','❞'],['soundring','Ses Halkası','◉'],['glasspro','Kristal Cam','◇'],['particles','Parçacık','✦'],['orbit','Işık Yörüngesi','✺']];
    const picker=document.createElement('section');picker.className='vybe-music-style-picker';picker.setAttribute('aria-label','Müzik görünümü seç');
    const grid=document.createElement('div');grid.className='vybe-music-style-grid';picker.append(grid);
    const makePart=(tag,cls,textValue)=>{const el=document.createElement(tag);el.className=cls;if(textValue!==undefined)el.textContent=textValue;return el};
@@ -2166,7 +2166,7 @@ modal.querySelector('.vybe-location-current').addEventListener('click',()=>{if(!
     window.vybeStoryLocalMusic.style=key;
    };
    styles.forEach(([key,name,glyph])=>{const b=document.createElement('button');b.type='button';b.className='vybe-music-style-choice';b.dataset.style=key;b.setAttribute('aria-label',name);b.title=name;b.innerHTML='<span class="vybe-music-style-sample sample-'+key+'"></span>';b.querySelector('.vybe-music-style-sample').textContent=glyph;b.addEventListener('pointerdown',e=>e.stopPropagation());b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();applyStyle(key)});grid.append(b)});
-   storyStage.append(picker);applyStyle(window.vybeStoryLocalMusic?.style||'plak');
+   storyStage.append(picker);applyStyle(styles.some(([key])=>key===window.vybeStoryLocalMusic?.style)?window.vybeStoryLocalMusic.style:styles[0][0]);
   };
   openMusicStylePicker();
   doneButton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();storyStage.querySelector('.vybe-music-style-picker')?.remove();storyStage.classList.remove('vybe-music-editing');doneButton.remove();cancelButton.remove();wave.remove();durationButton.remove();durationMenu.remove();playButton.remove();$('vybeStoryPublishPreview').hidden=vybeShareKind!=='story';});
