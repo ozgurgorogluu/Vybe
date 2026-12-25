@@ -2018,10 +2018,10 @@ modal.querySelector('.vybe-location-current').addEventListener('click',()=>{if(!
   const bars=Math.max(76,Math.ceil(trackWidth/6));
   for(let i=0;i<bars;i++){const bar=document.createElement('i');const height=5+((i*17+i*i*3)%24);bar.style.setProperty('--bar-height',height+'px');bar.style.setProperty('--bar-delay',((i%13)*-0.075)+'s');bar.style.setProperty('--bar-speed',(0.38+(i%7)*0.055)+'s');track.append(bar)}
   storyStage.append(wave);
-  storyStage.classList.add('vybe-music-editing');
+  storyStage.classList.add('vybe-music-editing');$('vybeStoryPublishPreview').hidden=true;
   const doneButton=document.createElement('button');doneButton.type='button';doneButton.className='vybe-story-music-done';doneButton.textContent='Bitti';
   doneButton.addEventListener('pointerdown',e=>{e.stopPropagation()});
-  doneButton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();storyStage.classList.remove('vybe-music-editing');doneButton.remove();wave.style.pointerEvents='none';});
+  doneButton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();storyStage.classList.remove('vybe-music-editing');doneButton.remove();$('vybeStoryPublishPreview').hidden=vybeShareKind!=='story';wave.style.pointerEvents='none';});
   storyStage.append(doneButton);
   ['pointerdown','pointermove','pointerup','pointercancel','click','touchstart','touchmove','touchend'].forEach(type=>wave.addEventListener(type,e=>e.stopPropagation(),{capture:true,passive:false}));
   let selectedStart=Math.max(0,Math.min(Number(start.value)||0,Math.max(0,durationSeconds-60))),dragX=null,baseStart=selectedStart;
