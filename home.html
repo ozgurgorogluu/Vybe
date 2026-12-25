@@ -2776,3 +2776,24 @@ init();
   visibility:visible!important;
 }
 </style>
+
+
+<style id="vybe-plak-cover-size-fix">
+/* Plakta albüm resmi küçük orta etiket olarak kalır; siyah plak yüzeyi görünür. */
+.vybe-music-sticker.vybe-music-style-plak .vybe-music-sticker-disc{
+  width:132px!important;height:132px!important;min-width:132px!important;min-height:132px!important;
+  background:repeating-radial-gradient(circle at center,#101014 0 2px,#303039 2.5px 3px,#101014 3.5px 5px)!important;
+}
+.vybe-music-sticker.vybe-music-style-plak .vybe-music-sticker-disc img{
+  inset:auto!important;left:50%!important;top:50%!important;
+  width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;
+  max-width:48px!important;max-height:48px!important;
+  transform:translate(-50%,-50%) rotate(0deg)!important;
+  border-radius:50%!important;object-fit:cover!important;
+  animation:vybeVinylCounterSpin 4s linear infinite!important;
+}
+@keyframes vybeVinylCounterSpin{
+  from{transform:translate(-50%,-50%) rotate(0deg)}
+  to{transform:translate(-50%,-50%) rotate(-360deg)}
+}
+</style>
