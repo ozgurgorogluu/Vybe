@@ -2097,6 +2097,32 @@ modal.querySelector('.vybe-location-current').addEventListener('click',()=>{if(!
   musicAudio.currentTime=Number(start.value)||0;musicAudio.volume=Number(volume.value)/100;
   const audioSource=musicAudio.src;document.body.appendChild(musicAudio);musicAudio.style.cssText='position:fixed;width:1px;height:1px;opacity:.01;left:-10px;bottom:-10px;pointer-events:none';
   musicAudio.play().catch(()=>{});window.vybeStoryLocalMusic={audio:musicAudio,file:musicFile||null,url:musicUrl||audioSource,trackId:selectedTrack?.id||null,coverUrl:selectedTrack?.cover_path?publicAudioUrl(selectedTrack.cover_path):'',title,artist,start:Number(start.value)||0,duration:Number(duration.value),volume:Number(volume.value)/100};
+  if(selectedTrack){
+   const lyricsMusic=window.vybeStoryLocalMusic;
+   const normalizeLyricsKey=value=>String(value||'').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+   const showFetchedLyrics=raw=>{
+    const lines=String(raw||'').replace(/\\r/g,'').split(/\\n+/).map(line=>line.replace(/^\\s*\\[[^\\]]+\\]\\s*/,'').trim()).filter(Boolean);
+    if(!lines.length)return;
+    lyricsMusic.lyrics=lines.join('\\n');
+    if(card.dataset.musicStyle==='lyricsOnly'){
+     const panel=card.querySelector('.vybe-lyrics-only-panel');
+     if(panel){const roll=document.createElement('span');roll.className='vybe-lyrics-only-roll';[...lines,...lines].forEach((line,i)=>{const item=document.createElement('span');item.className='vybe-lyrics-only-line';item.textContent=line;item.style.setProperty('--lyric-index',i);roll.append(item)});panel.replaceChildren(roll)}
+    }
+   };
+   (async()=>{
+    try{
+     const params=new URLSearchParams({track_name:title,artist_name:artist});
+     const exact=await fetch('https://lrclib.net/api/get?'+params.toString(),{headers:{'X-User-Agent':'VYBE/1.0 (https://ozgurgorogluu.github.io/Vybe/)'}});
+     if(exact.ok){const data=await exact.json();showFetchedLyrics(data.syncedLyrics||data.plainLyrics);if(lyricsMusic.lyrics)return}
+     const searchParams=new URLSearchParams({track_name:title,artist_name:artist});
+     const search=await fetch('https://lrclib.net/api/search?'+searchParams.toString(),{headers:{'X-User-Agent':'VYBE/1.0 (https://ozgurgorogluu.github.io/Vybe/)'}});
+     if(!search.ok)return;
+     const matches=await search.json();const wantedTitle=normalizeLyricsKey(title),wantedArtist=normalizeLyricsKey(artist);
+     const match=(Array.isArray(matches)?matches:[]).find(item=>normalizeLyricsKey(item.trackName)===wantedTitle&&(!wantedArtist||normalizeLyricsKey(item.artistName)===wantedArtist));
+     if(match)showFetchedLyrics(match.syncedLyrics||match.plainLyrics);
+    }catch(error){console.warn('VYBE şarkı sözleri alınamadı:',error)}
+   })();
+  }
   const storyStage=$('vybeReviewStage');document.getElementById('vybeStoryMusicWave')?.remove();if(window.vybeStoryMusicWaveCleanup)window.vybeStoryMusicWaveCleanup();
   const wave=document.createElement('div');wave.id='vybeStoryMusicWave';wave.className='vybe-story-music-wave';wave.setAttribute('aria-label','60 saniyelik müzik bölümü seçimi');
   const track=document.createElement('div');track.className='vybe-story-wave-track';wave.append(track);
