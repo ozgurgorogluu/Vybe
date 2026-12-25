@@ -456,7 +456,7 @@ button,button:hover,button:active,button:focus{background:transparent!important;
 .vybe-edit-panel:has(.vybe-sticker-sheet) .vybe-sticker-card .sticker-art svg{display:block!important;width:88px!important;height:88px!important;max-width:100%!important;max-height:88px!important;overflow:visible!important}
 .vybe-edit-panel:has(.vybe-sticker-sheet) .vybe-sticker-card>b,.vybe-edit-panel:has(.vybe-sticker-sheet) .vybe-sticker-card small{display:none!important}
 @media(max-width:360px){.vybe-edit-panel:has(.vybe-sticker-sheet) .vybe-sticker-card{height:108px!important;min-height:108px!important;max-height:108px!important}.vybe-edit-panel:has(.vybe-sticker-sheet) .vybe-sticker-card .sticker-art{flex-basis:82px!important;width:82px!important;height:82px!important}.vybe-edit-panel:has(.vybe-sticker-sheet) .vybe-sticker-card .sticker-art svg{width:78px!important;height:78px!important}}
-</style><style id="vybe-story-music-edit-lock">
+ .vybe-story-wave-time{position:absolute;z-index:5;left:50%;top:-17px;transform:translateX(-50%);padding:3px 7px;border:1px solid #ffffff55;border-radius:10px;background:rgba(20,12,35,.88);color:#fff;font-size:10px;font-weight:800;line-height:1.2;letter-spacing:.3px;box-shadow:0 2px 8px #0006;pointer-events:none;white-space:nowrap}.vybe-story-wave-time[hidden]{display:none!important}</style><style id="vybe-story-music-edit-lock">
 #vybeReviewStage.vybe-music-editing .vybe-editor-tools,
 #vybeCameraReview.vybe-story-review.vybe-music-editing .vybe-review-footer{display:none!important}
 .vybe-story-music-done{position:absolute;z-index:30;top:12px;left:12px;border:1px solid rgba(255,255,255,.32);border-radius:20px;padding:8px 16px;background:rgba(15,12,24,.86);color:#fff;font-size:13px;font-weight:800;box-shadow:0 3px 14px #0005;backdrop-filter:blur(10px)}
@@ -2013,6 +2013,7 @@ modal.querySelector('.vybe-location-current').addEventListener('click',()=>{if(!
   const track=document.createElement('div');track.className='vybe-story-wave-track';wave.append(track);
   const progress=document.createElement('div');progress.className='vybe-story-wave-progress';wave.append(progress);const selection=document.createElement('div');selection.className='vybe-story-wave-window';wave.append(selection);
   const label=document.createElement('div');label.className='vybe-story-wave-label';label.textContent='60 SANİYE';wave.append(label);
+  const timeTip=document.createElement('div');timeTip.className='vybe-story-wave-time';timeTip.hidden=true;wave.append(timeTip);const formatWaveTime=seconds=>{const total=Math.max(0,Math.floor(seconds));return String(Math.floor(total/60)).padStart(2,'0')+':'+String(total%60).padStart(2,'0')};const updateWaveTime=()=>{timeTip.textContent=formatWaveTime(selectedStart);};
   const durationSeconds=Number.isFinite(musicAudio.duration)&&musicAudio.duration>0?musicAudio.duration:Math.max(60,Number(duration.value)||60);
   const frameWidth=Math.max(1,(storyStage.clientWidth||360)*.64);
   const pxPerSecond=frameWidth/60;
@@ -2034,9 +2035,9 @@ modal.querySelector('.vybe-location-current').addEventListener('click',()=>{if(!
   const maxStart=Math.max(0,durationSeconds-60);
   const boxLeftInWave=(wave.clientWidth-frameWidth)/2;const paintSelection=()=>{track.style.transform='translateX('+(boxLeftInWave-selectedStart*pxPerSecond)+'px)';progress.style.width='0px';musicAudio.currentTime=selectedStart;window.vybeStoryLocalMusic.start=selectedStart;window.vybeStoryLocalMusic.duration=60;};
   const pointX=e=>e.clientX;
-  wave.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(e.target===selection||selection.contains(e.target))return;dragX=pointX(e);baseStart=selectedStart;try{wave.setPointerCapture(e.pointerId)}catch(_){}});
-  wave.addEventListener('pointermove',e=>{e.stopPropagation();if(dragX===null)return;const dx=dragX-pointX(e);selectedStart=Math.max(0,Math.min(maxStart,baseStart+dx/pxPerSecond));paintSelection();});
-  const stopDrag=e=>{e?.stopPropagation();dragX=null;baseStart=selectedStart;};
+  wave.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(e.target===selection||selection.contains(e.target))return;dragX=pointX(e);baseStart=selectedStart;updateWaveTime();timeTip.hidden=false;try{wave.setPointerCapture(e.pointerId)}catch(_){}});
+  wave.addEventListener('pointermove',e=>{e.stopPropagation();if(dragX===null)return;const dx=dragX-pointX(e);selectedStart=Math.max(0,Math.min(maxStart,baseStart+dx/pxPerSecond));paintSelection();updateWaveTime();});
+  const stopDrag=e=>{e?.stopPropagation();dragX=null;baseStart=selectedStart;timeTip.hidden=true;};
   wave.addEventListener('pointerup',stopDrag);wave.addEventListener('pointercancel',stopDrag);
   const onTime=()=>{if(musicAudio.paused)return;const elapsed=musicAudio.currentTime-selectedStart;if(elapsed>=60){musicAudio.currentTime=selectedStart;progress.style.width='0px';musicAudio.play().catch(()=>{});return;}progress.style.width=(Math.max(0,Math.min(1,elapsed/60))*frameWidth)+'px';};
   const syncWave=()=>wave.classList.toggle('is-playing',!musicAudio.paused&&!musicAudio.ended);
