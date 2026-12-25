@@ -500,13 +500,13 @@ button,button:hover,button:active,button:focus{background:transparent!important;
 .vybe-music-sticker{transition:background .18s,border-radius .18s,box-shadow .18s}
 .vybe-music-sticker.vybe-music-style-plak .vybe-music-sticker-disc{width:58px;height:58px;flex-basis:58px;border:5px solid #171225;background:radial-gradient(circle,#d8b4fe 0 13%,#171225 14% 20%,#333 21% 100%);box-shadow:0 0 0 2px #c084fc}
 .vybe-music-sticker.vybe-music-style-plak .vybe-music-sticker-disc{position:relative!important;overflow:hidden!important;border-radius:50%!important;background:repeating-radial-gradient(circle at center,#171225 0 2px,#30303a 2.5px 3px,#171225 3.5px 5px)!important}
-.vybe-music-sticker.vybe-music-style-plak .vybe-music-sticker-disc img{position:absolute!important;left:50%!important;top:50%!important;width:25px!important;height:25px!important;max-width:none!important;max-height:none!important;transform:translate(-50%,-50%)!important;border:1px solid #d8b4fe!important;border-radius:50%!important;object-fit:cover!important;z-index:2!important;box-shadow:0 0 0 2px #171225!important}
+.vybe-music-sticker.vybe-music-style-plak .vybe-music-sticker-disc img{position:absolute!important;left:50%!important;top:50%!important;width:25px!important;height:25px!important;max-width:none!important;max-height:none!important;transform:translate(-50%,-50%);border:1px solid #d8b4fe!important;border-radius:50%!important;object-fit:cover!important;z-index:2!important;box-shadow:0 0 0 2px #171225!important}
 /* Plak görünümü: etiket yerine tek başına dönen plak; kapak merkezi sabit kalır. */
 .vybe-music-sticker.vybe-music-style-plak{width:132px!important;height:132px!important;min-width:132px!important;min-height:132px!important;padding:0!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:0!important;border:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;color:transparent!important}
 .vybe-music-sticker.vybe-music-style-plak .vybe-music-sticker-copy{display:none!important}
 .vybe-music-sticker.vybe-music-style-plak .vybe-music-sticker-disc{display:block!important;flex:0 0 132px!important;width:132px!important;height:132px!important;border:0!important;border-radius:50%!important;box-shadow:0 0 0 1px #777,0 5px 18px #0009!important;animation:vybeVinylSpin 4s linear infinite!important}
 .vybe-music-sticker.vybe-music-style-plak .vybe-music-sticker-disc img{width:48px!important;height:48px!important;animation:vybeVinylCounterSpin 4s linear infinite!important}
-@keyframes vybeVinylCounterSpin{to{rotate:-360deg}}
+@keyframes vybeVinylCounterSpin{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(-360deg)}}
 .vybe-music-sticker.vybe-music-style-album .vybe-music-sticker-disc{width:54px;height:54px;flex-basis:54px;border-radius:10px}
 .vybe-music-sticker.vybe-music-style-waveform:after{content:'▂ ▅ ▇ ▄ ▆ ▃';display:block;color:#c084fc;letter-spacing:1px;font-size:13px}
 .vybe-music-sticker.vybe-music-style-mini{padding:6px 9px;gap:7px;border-radius:22px}
