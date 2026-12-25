@@ -2126,7 +2126,7 @@ modal.querySelector('.vybe-location-current').addEventListener('click',()=>{if(!
   [doneButton,cancelButton].forEach(button=>button.addEventListener('pointerdown',e=>e.stopPropagation()));
   const openMusicStylePicker=()=>{
    const oldPicker=storyStage.querySelector('.vybe-music-style-picker');oldPicker?.remove();
-   const styles=[['plak','Plak','◉'],['album','Albüm resmi','▣'],['waveform','Ses dalgası','〰'],['mini','Mini kart','♫'],['minimal','Minimal','♪'],['kaset','Kaset','▤'],['cd','CD','◉'],['ekolayzer','Ekolayzer','▥'],['soz','Şarkı sözü','❝'],['neon','Neon nota','♫'],['spectrum','Ses spektrumu','◎'],['polaroid','Polaroid','▣'],['glass','Cam kart','◇']];
+   const styles=[['plak','Plak','◉'],['album','Albüm resmi','▣'],['waveform','Ses dalgası','〰'],['mini','Mini kart','♫'],['minimal','Minimal','♪'],['kaset','Kaset','▤'],['cd','CD','◉'],['ekolayzer','Ekolayzer','▥'],['soz','Şarkı sözü','❝'],['neon','Neon nota','♫'],['spectrum','Ses spektrumu','◎'],['polaroid','Polaroid','▣'],['glass','Cam kart','◇'],['hologram','Hologram','✧'],['threeD','3D Albüm','▣'],['liveeq','Canlı Ekolayzer','▥'],['lyricflow','Söz Akışı','❞'],['soundring','Ses Halkası','◉'],['glasspro','Kristal Cam','◇'],['particles','Parçacık','✦'],['orbit','Işık Yörüngesi','✺']];
    const picker=document.createElement('section');picker.className='vybe-music-style-picker';picker.setAttribute('aria-label','Müzik görünümü seç');
    const grid=document.createElement('div');grid.className='vybe-music-style-grid';picker.append(grid);
    const applyStyle=key=>{
@@ -2796,4 +2796,45 @@ init();
   from{transform:translate(-50%,-50%) rotate(0deg)}
   to{transform:translate(-50%,-50%) rotate(-360deg)}
 }
+</style>
+
+
+<style id="vybe-music-extra-animated-looks">
+/* Yeni VYBE müzik görünümleri: her biri ayrı animasyon ve hareket dili */
+@keyframes vybeHoloFloat{0%,100%{transform:translateY(0) rotateX(0deg);filter:hue-rotate(0)}50%{transform:translateY(-5px) rotateX(5deg);filter:hue-rotate(18deg)}}
+@keyframes vybeHoloSweep{0%{transform:translateX(-140%) skewX(-20deg);opacity:0}25%{opacity:.8}70%,100%{transform:translateX(240%) skewX(-20deg);opacity:0}}
+@keyframes vybeAlbumFloat{0%,100%{transform:perspective(500px) rotateY(-9deg) translateY(0)}50%{transform:perspective(500px) rotateY(9deg) translateY(-6px)}}
+@keyframes vybeBarsDance{0%{transform:scaleY(.18)}100%{transform:scaleY(1)}}
+@keyframes vybeLyricDrift{0%,100%{transform:translateX(0);text-shadow:0 0 5px #c084fc}50%{transform:translateX(5px);text-shadow:0 0 16px #e879f9}}
+@keyframes vybeRingPulse{0%,100%{transform:scale(.94) rotate(0);opacity:.65}50%{transform:scale(1.08) rotate(180deg);opacity:1}}
+@keyframes vybeGlassShine{0%{transform:translateX(-160%) rotate(18deg)}100%{transform:translateX(260%) rotate(18deg)}}
+@keyframes vybeParticleDrift{0%{transform:rotate(0) scale(.92);opacity:.45}50%{transform:rotate(180deg) scale(1.08);opacity:1}100%{transform:rotate(360deg) scale(.92);opacity:.45}}
+@keyframes vybeOrbitSpin{to{transform:rotate(360deg)}}
+.vybe-music-sticker.vybe-music-style-hologram{position:relative;isolation:isolate;overflow:hidden!important;min-width:190px;padding:12px 16px;border:1px solid #d8b4feaa;border-radius:18px;background:linear-gradient(125deg,#211044dd,#172554cc,#4c1d95bb)!important;box-shadow:0 0 12px #a855f788,inset 0 0 22px #c084fc33!important;backdrop-filter:blur(10px);animation:vybeHoloFloat 3.2s ease-in-out infinite}
+.vybe-music-style-hologram:after{content:"";position:absolute;inset:-30% auto -30% 0;width:35%;background:linear-gradient(90deg,transparent,#fff9,transparent);pointer-events:none;animation:vybeHoloSweep 3.6s ease-in-out infinite;z-index:4}
+.vybe-music-style-hologram .vybe-music-sticker-disc{width:52px;height:52px;flex-basis:52px;border:1px solid #e9d5ff;box-shadow:0 0 14px #c084fc}
+.vybe-music-style-threeD{min-width:190px;padding:12px 14px;background:linear-gradient(145deg,#24133f,#090812)!important;border:1px solid #a78bfa!important;box-shadow:0 12px 28px #0009,0 0 15px #7c3aed66!important}
+.vybe-music-style-threeD .vybe-music-sticker-disc{width:76px;height:76px;flex-basis:76px;border-radius:12px!important;box-shadow:8px 10px 18px #000b,0 0 0 1px #d8b4fe;animation:vybeAlbumFloat 4s ease-in-out infinite}
+.vybe-music-style-threeD .vybe-music-sticker-disc img{border-radius:10px!important}
+.vybe-music-style-liveeq{position:relative;min-width:190px;padding:12px 14px 12px 66px;background:linear-gradient(110deg,#100b20,#261044)!important;border:1px solid #8b5cf6!important}
+.vybe-music-style-liveeq .vybe-music-sticker-disc{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:44px;height:44px;flex-basis:44px;border-radius:50%}
+.vybe-music-style-liveeq .vybe-music-sticker-disc:after{content:"";position:absolute;inset:0;border-radius:inherit;background:repeating-linear-gradient(90deg,transparent 0 4px,#e9d5ff 4px 6px,transparent 6px 9px);mask-image:linear-gradient(0deg,transparent,#000 25%,#000 75%,transparent);animation:vybeBarsDance .55s ease-in-out infinite alternate;transform-origin:center}
+.vybe-music-style-lyricflow{display:block;min-width:190px;padding:14px 17px;border:1px solid #c084fc88;border-radius:14px;background:linear-gradient(130deg,#120b20ed,#3b0764e8)!important}
+.vybe-music-style-lyricflow .vybe-music-sticker-disc{display:none}
+.vybe-music-style-lyricflow .vybe-music-sticker-copy b{display:block;font-size:16px;white-space:normal;animation:vybeLyricDrift 2.8s ease-in-out infinite}
+.vybe-music-style-lyricflow .vybe-music-sticker-copy small{display:block;margin-top:7px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#d8b4fe}
+.vybe-music-style-soundring{position:relative;min-width:190px;padding:10px 14px 10px 72px;background:linear-gradient(110deg,#0b0915,#211039)!important;border:1px solid #a78bfa!important}
+.vybe-music-style-soundring .vybe-music-sticker-disc{width:48px;height:48px;flex-basis:48px;border-radius:50%;z-index:2}
+.vybe-music-style-soundring .vybe-music-sticker-disc:after{content:"";position:absolute;inset:-8px;border:2px solid #c084fc;border-radius:50%;box-shadow:0 0 9px #a855f7,0 0 20px #9333ea66;animation:vybeRingPulse 2s ease-in-out infinite}
+.vybe-music-style-glasspro{position:relative;overflow:hidden!important;min-width:190px;padding:12px 15px;background:linear-gradient(120deg,#ffffff28,#a78bfa22)!important;border:1px solid #ffffffa8!important;border-radius:18px;backdrop-filter:blur(18px);box-shadow:inset 0 1px #fff8,0 10px 28px #0005!important}
+.vybe-music-style-glasspro:after{content:"";position:absolute;top:-40%;bottom:-40%;left:0;width:28%;background:linear-gradient(90deg,transparent,#fff8,transparent);pointer-events:none;animation:vybeGlassShine 4s ease-in-out infinite}
+.vybe-music-style-glasspro .vybe-music-sticker-disc{border:1px solid #fff9;box-shadow:0 0 14px #c4b5fd88}
+.vybe-music-style-particles{position:relative;isolation:isolate;min-width:190px;padding:12px 15px;background:linear-gradient(120deg,#10091e,#281044)!important;border:1px solid #a78bfa88!important;overflow:visible!important}
+.vybe-music-style-particles:after{content:"";position:absolute;z-index:-1;inset:-12px;border-radius:22px;background:radial-gradient(circle at 8% 20%,#e9d5ff 0 2px,transparent 3px),radial-gradient(circle at 90% 15%,#c084fc 0 2px,transparent 3px),radial-gradient(circle at 95% 80%,#fff 0 1.5px,transparent 3px),radial-gradient(circle at 12% 88%,#a78bfa 0 2px,transparent 3px),radial-gradient(circle at 50% 0%,#e879f9 0 1.5px,transparent 3px);animation:vybeParticleDrift 5s linear infinite;pointer-events:none}
+.vybe-music-style-particles .vybe-music-sticker-disc{box-shadow:0 0 14px #c084fc}
+.vybe-music-style-orbit{position:relative;min-width:190px;padding:12px 15px 12px 70px;background:linear-gradient(120deg,#090817,#241044)!important;border:1px solid #a78bfa!important;overflow:visible!important}
+.vybe-music-style-orbit .vybe-music-sticker-disc{width:48px;height:48px;flex-basis:48px;border-radius:50%;z-index:2}
+.vybe-music-style-orbit:before{content:"";position:absolute;left:8px;top:50%;width:54px;height:54px;margin-top:-27px;border:2px solid #c084fc;border-left-color:transparent;border-right-color:#f0abfc;border-radius:50%;box-shadow:0 0 12px #a855f7;animation:vybeOrbitSpin 2.8s linear infinite;pointer-events:none}
+.vybe-music-style-orbit:after{content:"";position:absolute;left:5px;top:50%;width:7px;height:7px;margin-top:-3px;border-radius:50%;background:#fff;box-shadow:0 0 10px #e879f9,0 0 18px #a855f7;transform-origin:27px 3px;animation:vybeOrbitSpin 2.8s linear infinite;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.vybe-music-sticker.vybe-music-style-hologram,.vybe-music-style-threeD .vybe-music-sticker-disc,.vybe-music-style-liveeq .vybe-music-sticker-disc:after,.vybe-music-style-lyricflow .vybe-music-sticker-copy b,.vybe-music-style-soundring .vybe-music-sticker-disc:after,.vybe-music-style-glasspro:after,.vybe-music-style-particles:after,.vybe-music-style-orbit:before,.vybe-music-style-orbit:after{animation:none!important}}
 </style>
