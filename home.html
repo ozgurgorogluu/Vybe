@@ -2126,7 +2126,7 @@ modal.querySelector('.vybe-location-current').addEventListener('click',()=>{if(!
   [doneButton,cancelButton].forEach(button=>button.addEventListener('pointerdown',e=>e.stopPropagation()));
   const openMusicStylePicker=()=>{
    const oldPicker=storyStage.querySelector('.vybe-music-style-picker');oldPicker?.remove();
-   const styles=[['hologram','Hologram','✧'],['threeD','3D Albüm','▣'],['liveeq','Canlı Ekolayzer','▥'],['lyricflow','Söz Akışı','❞'],['soundring','Ses Halkası','◉'],['glasspro','Kristal Cam','◇'],['particles','Parçacık','✦'],['orbit','Işık Yörüngesi','✺']];
+   const styles=[['hologram','Hologram','✧'],['threeD','3D Albüm','▣'],['liveeq','Canlı Ekolayzer','▥'],['lyricflow','Söz Akışı','❞'],['lyricsOnly','Şarkı Sözleri','♫'],['soundring','Ses Halkası','◉'],['glasspro','Kristal Cam','◇'],['particles','Parçacık','✦'],['orbit','Işık Yörüngesi','✺']];
    const picker=document.createElement('section');picker.className='vybe-music-style-picker';picker.setAttribute('aria-label','Müzik görünümü seç');
    const grid=document.createElement('div');grid.className='vybe-music-style-grid';picker.append(grid);
    const makePart=(tag,cls,textValue)=>{const el=document.createElement(tag);el.className=cls;if(textValue!==undefined)el.textContent=textValue;return el};
@@ -2146,6 +2146,13 @@ modal.querySelector('.vybe-location-current').addEventListener('click',()=>{if(!
       const row=makePart('span','vybe-look-eq-row');row.append(makeCover('vybe-look-eq-cover'));const bars=makePart('span','vybe-look-eq-bars');[18,32,24,42,28,48,20,36,26].forEach((h,i)=>{const bar=makePart('i','');bar.style.setProperty('--bar-h',h+'px');bar.style.setProperty('--bar-delay',(i*.09)+'s');bars.append(bar)});row.append(bars);card.append(row,copy());
     }else if(key==='lyricflow'){
       const panel=makePart('span','vybe-look-lyric-panel');const head=makePart('span','vybe-look-lyric-head');head.append(makeCover('vybe-look-cover'),makePart('small','vybe-look-lyric-tag','NOW PLAYING'));panel.append(head);const lines=makePart('span','vybe-look-lyric-lines');[title,artist,title].forEach(t=>lines.append(makePart('b','vybe-look-lyric-line',t)));panel.append(lines);card.append(panel);
+    }else if(key==='lyricsOnly'){
+      const panel=makePart('span','vybe-lyrics-only-panel');
+      const lyrics=String(window.vybeStoryLocalMusic?.lyrics||'').trim();
+      const lines=lyrics?lyrics.split(/\\n+/).map(line=>line.trim()).filter(Boolean):['Şarkı sözleri burada görünecek'];
+      const roll=makePart('span','vybe-lyrics-only-roll');
+      lines.forEach((line,i)=>{const lyric=makePart('span','vybe-lyrics-only-line',line);lyric.style.setProperty('--lyric-index',i);roll.append(lyric)});
+      panel.append(roll);card.append(panel);
     }else if(key==='soundring'){
       const orb=makePart('span','vybe-look-sound-orb');orb.append(makePart('i','vybe-look-ring ring-one'),makePart('i','vybe-look-ring ring-two'),makeCover('vybe-look-cover'));card.append(orb,copy());
     }else if(key==='glasspro'){
@@ -2852,6 +2859,12 @@ init();
 .vybe-music-style-lyricflow .vybe-music-sticker-disc{display:none}
 .vybe-music-style-lyricflow .vybe-music-sticker-copy b{display:block;font-size:16px;white-space:normal;animation:vybeLyricDrift 2.8s ease-in-out infinite}
 .vybe-music-style-lyricflow .vybe-music-sticker-copy small{display:block;margin-top:7px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#d8b4fe}
+.vybe-music-style-lyricsOnly{display:block!important;width:min(290px,84vw)!important;min-width:0!important;padding:17px 19px!important;border:1px solid #c084fc!important;border-radius:17px!important;background:linear-gradient(145deg,#10091e,#321052 58%,#17102d)!important;box-shadow:0 10px 28px #0009,0 0 20px #9333ea55!important;overflow:hidden!important}
+.vybe-lyrics-only-panel{height:112px;overflow:hidden;position:relative;display:block}
+.vybe-lyrics-only-roll{display:flex;flex-direction:column;gap:13px;animation:vybeLyricsOnlyScroll 12s linear infinite}
+.vybe-lyrics-only-line{display:block;min-height:27px;line-height:27px;text-align:center;font-size:16px;font-weight:850;letter-spacing:.1px;color:#fff;text-shadow:0 0 14px #c084fcaa;white-space:normal;overflow-wrap:anywhere}
+.vybe-lyrics-only-line:nth-child(2n){color:#e9d5ff}
+@keyframes vybeLyricsOnlyScroll{0%{transform:translateY(0)}100%{transform:translateY(-50%)}}
 .vybe-music-style-soundring{position:relative;min-width:190px;padding:10px 14px 10px 72px;background:linear-gradient(110deg,#0b0915,#211039)!important;border:1px solid #a78bfa!important}
 .vybe-music-style-soundring .vybe-music-sticker-disc{width:48px;height:48px;flex-basis:48px;border-radius:50%;z-index:2;overflow:visible!important}
 .vybe-music-style-soundring .vybe-music-sticker-disc:after{content:"";position:absolute;inset:-8px;border:2px solid #c084fc;border-radius:50%;box-shadow:0 0 9px #a855f7,0 0 20px #9333ea66;animation:vybeRingPulse 2s ease-in-out infinite}
