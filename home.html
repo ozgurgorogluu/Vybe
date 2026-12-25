@@ -2096,7 +2096,7 @@ modal.querySelector('.vybe-location-current').addEventListener('click',()=>{if(!
  addBtn.onclick=()=>{if(!musicFile&&!selectedTrack)return;if(playingStoryMusic?.audio){playingStoryMusic.audio.pause();playingStoryMusic.audio.currentTime=0;playingStoryMusic.audio.removeAttribute('src');playingStoryMusic.audio.load()}window.vybeStoryLocalMusic=null;const previousMusic=window.vybeStoryLocalMusic;if(previousMusic?.audio){previousMusic.audio.pause();previousMusic.audio.currentTime=0;previousMusic.audio.removeAttribute('src');previousMusic.audio.load()}m.querySelectorAll('.vybe-music-sticker').forEach(x=>x.remove());window.vybeStoryLocalMusic=null;const title=selectedTrack?selectedTrack.title:sheet.querySelector('#vybeMusicTrackTitle').textContent;const artist=selectedTrack?.artist||'Telefonundan seçildi';const card=document.createElement('div');card.className='vybe-sticker-layer vybe-music-sticker';card.dataset.stickerValue=title;card.dataset.musicTitle=title;card.dataset.musicArtist=artist;card.dataset.musicTrackId=selectedTrack?.id||'';card.dataset.musicCoverUrl=selectedTrack?.cover_path?publicAudioUrl(selectedTrack.cover_path):'';card.dataset.musicFileName=musicFile?.name||'';card.dataset.musicStart=start.value;card.dataset.musicDuration=duration.value;card.dataset.musicVolume=volume.value;card.dataset.musicLocalOnly='true';card.dataset.gestureX='0';card.dataset.gestureY='0';card.dataset.gestureScale='1';card.dataset.gestureRotation='0';card.style.left='50%';card.style.top='48%';card.innerHTML='<span class="vybe-music-sticker-disc">'+(selectedTrack?.cover_path?'<img src="'+esc(publicAudioUrl(selectedTrack.cover_path))+'" alt="">':'♫')+'</span><span class="vybe-music-sticker-copy"><b></b><small></small></span>';card.querySelector('b').textContent=title;card.querySelector('small').textContent=artist;m.append(card);
   musicAudio.currentTime=Number(start.value)||0;musicAudio.volume=Number(volume.value)/100;
   const audioSource=musicAudio.src;document.body.appendChild(musicAudio);musicAudio.style.cssText='position:fixed;width:1px;height:1px;opacity:.01;left:-10px;bottom:-10px;pointer-events:none';
-  musicAudio.play().catch(()=>{});window.vybeStoryLocalMusic={audio:musicAudio,file:musicFile||null,url:musicUrl||audioSource,trackId:selectedTrack?.id||null,title,artist,start:Number(start.value)||0,duration:Number(duration.value),volume:Number(volume.value)/100};
+  musicAudio.play().catch(()=>{});window.vybeStoryLocalMusic={audio:musicAudio,file:musicFile||null,url:musicUrl||audioSource,trackId:selectedTrack?.id||null,coverUrl:selectedTrack?.cover_path?publicAudioUrl(selectedTrack.cover_path):'',title,artist,start:Number(start.value)||0,duration:Number(duration.value),volume:Number(volume.value)/100};
   const storyStage=$('vybeReviewStage');document.getElementById('vybeStoryMusicWave')?.remove();if(window.vybeStoryMusicWaveCleanup)window.vybeStoryMusicWaveCleanup();
   const wave=document.createElement('div');wave.id='vybeStoryMusicWave';wave.className='vybe-story-music-wave';wave.setAttribute('aria-label','60 saniyelik müzik bölümü seçimi');
   const track=document.createElement('div');track.className='vybe-story-wave-track';wave.append(track);
@@ -2132,8 +2132,8 @@ modal.querySelector('.vybe-location-current').addEventListener('click',()=>{if(!
    const makePart=(tag,cls,textValue)=>{const el=document.createElement(tag);el.className=cls;if(textValue!==undefined)el.textContent=textValue;return el};
    const applyStyle=key=>{
     const oldImg=card.querySelector('.vybe-music-sticker-disc img,.vybe-look-cover img,.vybe-look-eq-cover img,.vybe-kaset-window img');
-    const coverSrc=oldImg?.getAttribute('src')||card.dataset.musicCoverUrl||'';
-    const makeCover=(cls='vybe-look-cover')=>{const holder=makePart('span',cls);if(coverSrc){const img=document.createElement('img');img.src=coverSrc;img.alt='';holder.append(img)}else holder.textContent='♫';return holder};
+    const coverSrc=window.vybeStoryLocalMusic?.coverUrl||card.dataset.musicCoverUrl||oldImg?.currentSrc||oldImg?.getAttribute('src')||(selectedTrack?.cover_path?publicAudioUrl(selectedTrack.cover_path):'');
+    const makeCover=(cls='vybe-look-cover')=>{const holder=makePart('span',cls);if(coverSrc){const img=document.createElement('img');img.src=coverSrc;img.alt=title+' albüm kapağı';img.loading='eager';img.onerror=()=>{holder.replaceChildren();holder.textContent='♫';holder.classList.add('vybe-cover-fallback')};holder.append(img)}else{holder.textContent='♫';holder.classList.add('vybe-cover-fallback')}return holder};
     const copy=()=>{const c=makePart('span','vybe-look-copy');c.append(makePart('b','',title),makePart('small','',artist));return c};
     card.className='vybe-sticker-layer vybe-music-sticker vybe-music-style-'+key;
     card.dataset.musicStyle=key;
@@ -2949,4 +2949,9 @@ init();
 .vybe-soz-meta{display:flex;flex-direction:column;gap:3px;min-width:0}
 .vybe-soz-meta b,.vybe-soz-meta small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vybe-soz-meta b{font-size:13px}.vybe-soz-meta small{font-size:10px;opacity:.75}
+
+/* Keep the selected song's actual album artwork visible in every music sticker */
+.vybe-music-sticker .vybe-look-cover,.vybe-music-sticker .vybe-look-eq-cover,.vybe-music-sticker .vybe-music-sticker-disc,.vybe-music-sticker .vybe-kaset-window{position:relative;overflow:hidden}
+.vybe-music-sticker .vybe-look-cover img,.vybe-music-sticker .vybe-look-eq-cover img,.vybe-music-sticker .vybe-music-sticker-disc img,.vybe-music-sticker .vybe-kaset-window img{display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;position:absolute!important;inset:0!important;border-radius:inherit!important}
+.vybe-music-sticker .vybe-cover-fallback{background:linear-gradient(135deg,#7c3aed,#171225)!important;color:#fff!important}
 </style>
