@@ -2910,8 +2910,17 @@ init();
 
 
 <style id="vybe-music-cover-polish">
-.vybe-look-cover{position:relative;flex:0 0 58px!important;width:58px!important;height:58px!important;border:1px solid #ffffff55;box-shadow:0 5px 16px #0008,0 0 14px #a855f755}
-.vybe-look-cover img,.vybe-look-eq-cover img{display:block;width:100%;height:100%;object-fit:cover}
+/* Tüm 8 müzik görünümünde albüm kapağı, katalogdaki ilk satırla aynı sabit 43x43 ölçüsünde kalır. */
+.vybe-look-cover,.vybe-look-eq-cover{position:relative!important;box-sizing:border-box!important;flex:0 0 43px!important;width:43px!important;height:43px!important;min-width:43px!important;min-height:43px!important;max-width:43px!important;max-height:43px!important;overflow:hidden!important;border:1px solid #ffffff55;box-shadow:0 5px 16px #0008,0 0 14px #a855f755}
+.vybe-look-cover img,.vybe-look-eq-cover img{display:block;width:100%!important;height:100%!important;object-fit:cover!important}
+.vybe-look-3d-frame{flex:0 0 43px!important;width:43px!important;height:43px!important;padding:2px!important;box-sizing:border-box!important}
+.vybe-look-3d-frame .vybe-look-cover{width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;flex:1 1 auto!important}
+.vybe-look-sound-orb{flex:0 0 43px!important;width:43px!important;height:43px!important}
+.vybe-look-sound-orb .vybe-look-cover{width:43px!important;height:43px!important;flex:0 0 43px!important}
+.vybe-look-orbit-stage{flex:0 0 43px!important;width:43px!important;height:43px!important}
+.vybe-look-orbit-stage .vybe-look-cover{width:43px!important;height:43px!important;flex:0 0 43px!important}
+.vybe-look-lyric-head .vybe-look-cover,.vybe-soz-head .vybe-look-cover{width:43px!important;height:43px!important;flex:0 0 43px!important}
+.vybe-music-style-liveeq .vybe-look-eq-cover{width:43px!important;height:43px!important;flex:0 0 43px!important}
 .vybe-look-holo-panel{min-width:220px!important;padding:13px!important;border-color:#e9d5ff!important;background:linear-gradient(135deg,#170b2d 0%,#30205d 48%,#101e3b 100%)!important;box-shadow:0 10px 28px #0008,0 0 22px #a855f766,inset 0 0 20px #c4b5fd44!important}
 .vybe-look-holo-panel .vybe-look-cover{border-radius:12px!important}
 .vybe-look-3d-frame{flex-basis:78px!important;width:78px!important;height:78px!important;border-radius:13px!important;box-shadow:7px 8px 0 #080611,11px 15px 22px #000b,0 0 18px #a78bfa88!important}
