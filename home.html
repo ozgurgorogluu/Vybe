@@ -460,6 +460,8 @@ button,button:hover,button:active,button:focus{background:transparent!important;
 #vybeReviewStage.vybe-music-editing .vybe-editor-tools,
 #vybeCameraReview.vybe-story-review.vybe-music-editing .vybe-review-footer{display:none!important}
 .vybe-story-music-done{position:absolute;z-index:30;top:12px;left:12px;border:1px solid rgba(255,255,255,.32);border-radius:20px;padding:8px 16px;background:rgba(15,12,24,.86);color:#fff;font-size:13px;font-weight:800;box-shadow:0 3px 14px #0005;backdrop-filter:blur(10px)}
+.vybe-story-music-cancel{position:absolute;z-index:30;top:12px;right:12px;border:1px solid rgba(255,255,255,.32);border-radius:20px;padding:8px 16px;background:rgba(15,12,24,.86);color:#fff;font-size:13px;font-weight:800;box-shadow:0 3px 14px #0005;backdrop-filter:blur(10px)}
+#vybeReviewStage.vybe-music-editing .vybe-music-sticker{pointer-events:none!important}
 </style>
 </head>
 <body><div class="app">
@@ -1777,6 +1779,7 @@ function bindVYBEStickerLayerGestures(){
   active.distance=ps.length>1?dist(ps[0],ps[1]):1;active.angle=ps.length>1?angle(ps[0],ps[1]):0;
  };
  const down=e=>{
+  if(stage.classList.contains('vybe-music-editing')&&!active)return;
   if(active){
    e.preventDefault();e.stopImmediatePropagation();
    pointers.set(e.pointerId,point(e));try{stage.setPointerCapture(e.pointerId)}catch(_){}
@@ -2020,9 +2023,11 @@ modal.querySelector('.vybe-location-current').addEventListener('click',()=>{if(!
   storyStage.append(wave);
   storyStage.classList.add('vybe-music-editing');$('vybeStoryPublishPreview').hidden=true;
   const doneButton=document.createElement('button');doneButton.type='button';doneButton.className='vybe-story-music-done';doneButton.textContent='Bitti';
-  doneButton.addEventListener('pointerdown',e=>{e.stopPropagation()});
-  doneButton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();storyStage.classList.remove('vybe-music-editing');doneButton.remove();$('vybeStoryPublishPreview').hidden=vybeShareKind!=='story';wave.style.pointerEvents='none';});
-  storyStage.append(doneButton);
+  const cancelButton=document.createElement('button');cancelButton.type='button';cancelButton.className='vybe-story-music-cancel';cancelButton.textContent='İptal';
+  [doneButton,cancelButton].forEach(button=>button.addEventListener('pointerdown',e=>e.stopPropagation()));
+  doneButton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();storyStage.classList.remove('vybe-music-editing');doneButton.remove();cancelButton.remove();wave.remove();$('vybeStoryPublishPreview').hidden=vybeShareKind!=='story';});
+  cancelButton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(window.vybeStoryMusicWaveCleanup)window.vybeStoryMusicWaveCleanup();const music=window.vybeStoryLocalMusic;if(music?.audio){music.audio.pause();music.audio.currentTime=0;music.audio.removeAttribute('src');music.audio.load();}window.vybeStoryLocalMusic=null;storyStage.querySelector('.vybe-music-sticker')?.remove();storyStage.classList.remove('vybe-music-editing');doneButton.remove();cancelButton.remove();wave.remove();$('vybeStoryPublishPreview').hidden=vybeShareKind!=='story';});
+  storyStage.append(doneButton,cancelButton);
   ['pointerdown','pointermove','pointerup','pointercancel','click','touchstart','touchmove','touchend'].forEach(type=>wave.addEventListener(type,e=>e.stopPropagation(),{capture:true,passive:false}));
   let selectedStart=Math.max(0,Math.min(Number(start.value)||0,Math.max(0,durationSeconds-60))),dragX=null,baseStart=selectedStart;
   const maxStart=Math.max(0,durationSeconds-60);
