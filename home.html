@@ -1515,7 +1515,9 @@ layer.querySelector('#storySave').addEventListener('click',async()=>{
   if(commentsRes.error){console.error('Hikâye yorumları yüklenemedi:',commentsRes.error);toast('Yorumlar yüklenemedi: '+(commentsRes.error.message||'Veritabanı erişim hatası'));}
   const views=viewsRes.data||[],likes=likesRes.data||[],comments=commentsRes.data||[],questions=questionsRes.data||[];
   layer.querySelector('#storyActivityCounts').textContent=views.length?'Görenler '+views.length:'Henüz görüntüleyen yok';
-  layer.querySelector('#storyActivitySummary').textContent=views.length+' görüntüleme  ·  '+likes.length+' beğeni  ·  '+comments.length+' yorum  ·  '+questions.length+' soru yanıtı';
+  const summary=layer.querySelector('#storyActivitySummary');if(summary){summary.textContent='';summary.hidden=true;}
+  const activityHeadings={Comments:'Yorumlar',Questions:'Soru yanıtları',Likes:'Beğeniler',Views:'Görüntüleyenler'};
+  for(const [key,rows] of [['Comments',comments],['Questions',questions],['Likes',likes],['Views',views]]){const heading=layer.querySelector('#storyActivity'+key+'Section h3');if(heading)heading.textContent=activityHeadings[key]+' · '+rows.length;}
   const allIds=[...new Set([...views.map(x=>x.viewer_id),...likes.map(x=>x.user_id),...comments.map(x=>x.author_id),...questions.map(x=>x.actor_id)].filter(Boolean))];
   const {data:people}=allIds.length?await sb.from('profiles').select('id,display_name,username,avatar_url').in('id',allIds):{data:[]};
   if(currentStory()?.id!==st.id)return;
