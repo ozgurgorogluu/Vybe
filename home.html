@@ -989,7 +989,7 @@ async function uploadVYBEMedia(file,folder){
  const uploadSource=await convertVYBEHEIF(file);
  const allowed=['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','video/quicktime'];
  if(!allowed.includes(uploadSource.type))throw new Error('Bu dosya türüne izin verilmiyor.');
- let uploadFile=uploadSource.type.startsWith('image/')?await optimizeVYBEImage(uploadSource,folder):uploadSource;if(folder==='stories'&&uploadFile.type.startsWith('video/')){if(typeof vybeTrimStart!=='undefined'&&(vybeTrimStart>0||Number.isFinite(vybeTrimEnd))){toast('Video hazırlanıyor...');uploadFile=await compressVYBEStoryVideo(uploadFile)}}
+ let uploadFile=uploadSource.type.startsWith('image/')?await optimizeVYBEImage(uploadSource,folder):uploadSource;if(folder==='stories'&&uploadFile.type.startsWith('video/')){const needsTrim=typeof vybeTrimStart!=='undefined'&&(vybeTrimStart>0||Number.isFinite(vybeTrimEnd));if(needsTrim||uploadFile.size>20*1024*1024){toast('Video hazırlanıyor...');try{uploadFile=await compressVYBEStoryVideo(uploadFile)}catch(videoOptimizeError){if(needsTrim)throw videoOptimizeError;console.warn('Büyük video optimize edilemedi; orijinal dosya yüklenecek:',videoOptimizeError)}}}
  if(uploadFile.size>50*1024*1024)throw new Error('Fotoğraf/video 50 MB sınırını aşıyor. Daha küçük bir dosya seç.');
  const ext=uploadFile.type==='image/jpeg'?'jpg':uploadFile.type==='image/png'?'png':uploadFile.type==='image/webp'?'webp':uploadFile.type==='image/gif'?'gif':uploadFile.type==='video/mp4'?'mp4':uploadFile.type==='video/webm'?'webm':uploadFile.type==='video/quicktime'?'mov':'bin';
  const path=user.id+'/'+folder+'/'+crypto.randomUUID()+'.'+ext;
