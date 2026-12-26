@@ -1115,18 +1115,19 @@ async function openStoryGroup(ownerId){
  let liveActivityQueue=0,liveActivitySeen=new Set();
  async function showStoryLiveActivityNow(kind,row){
   const st=currentStory();if(!st||st.user_id!==user.id||!row)return;
+  const reactionText=String(row.reaction||'');const isLike=kind==='reaction'&&(['❤️','♥','❤','like'].includes(reactionText.toLowerCase()));
   const key=row.id?kind+':'+row.id:null;if(key&&liveActivitySeen.has(key))return;if(key)liveActivitySeen.add(key);
   const viewer=layer.querySelector('.story-full-viewer');if(!viewer)return;
   let person={};
   const actorId=kind==='comment'?row.author_id:row.user_id;
-  if(actorId&&actorId!==user.id){const {data}=await sb.from('profiles').select('display_name,username,avatar_url').eq('id',actorId).maybeSingle();person=data||{}}
+  if(!isLike&&actorId&&actorId!==user.id){const {data}=await sb.from('profiles').select('display_name,username,avatar_url').eq('id',actorId).maybeSingle();person=data||{}}
   if(currentStory()?.id!==row.story_id)return;
   const isReaction=kind!=='comment';
   const card=document.createElement('div');card.className='story-live-activity';card.dataset.storyId=String(row.story_id);
   if(isReaction){
-   const emoji=String(row.reaction||'❤️');
-   card.textContent=emoji==='like'?'❤️':emoji;
-   card.style.cssText='position:absolute;z-index:36;left:28px;bottom:calc(env(safe-area-inset-bottom) + 164px);font-size:34px;line-height:1;pointer-events:none;filter:drop-shadow(0 3px 8px #0009);opacity:0;transform:translateY(12px) scale(.55)';
+   const emoji=isLike?'♥':(reactionText||'❤️');
+   card.textContent=emoji;
+   card.style.cssText='position:absolute;z-index:36;left:'+(isLike?(24+(liveActivityQueue%4)*34):28)+'px;bottom:calc(env(safe-area-inset-bottom) + 164px);font-size:'+(isLike?'38px':'34px')+';line-height:1;pointer-events:none;filter:drop-shadow(0 3px 8px #0009);opacity:0;transform:translateY(12px) scale(.55);color:#a855f7';
   }else{
    card.style.cssText='position:absolute;z-index:35;left:16px;bottom:calc(env(safe-area-inset-bottom) + 104px);max-width:min(82%,340px);display:flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid #ffffff35;border-radius:18px;background:rgba(20,15,32,.88);backdrop-filter:blur(14px);color:#fff;box-shadow:0 8px 28px #0008;pointer-events:none;opacity:0;transform:translateY(16px) scale(.96)';
    if(person.avatar_url){const avatar=document.createElement('img');avatar.src=person.avatar_url;avatar.alt='';avatar.style.cssText='width:34px;height:34px;flex:0 0 34px;border-radius:50%;object-fit:cover';card.append(avatar)}
@@ -1136,15 +1137,16 @@ async function openStoryGroup(ownerId){
   }
   viewer.append(card);liveActivityQueue++;
   const motion=card.animate(isReaction?[
-   {opacity:0,transform:'translateY(12px) scale(.55)'},
-   {opacity:1,transform:'translateY(-8px) scale(1.2)',offset:.35},
-   {opacity:0,transform:'translateY(-42px) scale(.9)'}
+   {opacity:0,transform:'translateY(12px) scale(.55)',color:'#a855f7'},
+   {opacity:1,transform:'translateY(-8px) scale(1.2)',color:isLike?'#c026d3':'#a855f7',offset:.28},
+   {opacity:.9,transform:'translateY(-25px) scale(1.05)',color:isLike?'#ef4444':'#e63c9a',offset:.65},
+   {opacity:0,transform:'translateY(-48px) scale(.82)',color:'#ef4444'}
   ]:[
    {opacity:0,transform:'translateY(12px) scale(.96)'},
    {opacity:1,transform:'translateY(0) scale(1)',offset:.18},
    {opacity:1,transform:'translateY(0) scale(1)',offset:.72},
    {opacity:0,transform:'translateY(-8px) scale(.98)'}
-  ],{duration:500,easing:'ease-out'});
+  ],{duration:isLike?220:500,easing:'ease-out'});
   await new Promise(resolve=>{motion.onfinish=()=>{card.remove();liveActivityQueue=Math.max(0,liveActivityQueue-1);resolve()};motion.oncancel=()=>{card.remove();liveActivityQueue=Math.max(0,liveActivityQueue-1);resolve()}});
 
  }
@@ -1160,8 +1162,12 @@ async function openStoryGroup(ownerId){
    sb.from('story_reactions').select('id,story_id,user_id,reaction,created_at').eq('story_id',storyId).neq('user_id',user.id).order('created_at',{ascending:false}).limit(10)
   ]);
   if(currentStory()?.id!==storyId)return;
-  const recent=[...(commentsRes.data||[]).map(row=>({kind:'comment',row})),...(reactionsRes.data||[]).map(row=>({kind:'reaction',row}))]
-   .sort((a,b)=>new Date(a.row.created_at)-new Date(b.row.created_at)).slice(-10);
+  const reactions=(reactionsRes.data||[]).slice().sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+  const isLikeRow=row=>['❤️','♥','❤','like'].includes(String(row.reaction||'').toLowerCase());
+  const likes=reactions.filter(isLikeRow).map(row=>({kind:'reaction',row}));
+  const otherReactions=reactions.filter(row=>!isLikeRow(row)).map(row=>({kind:'reaction',row}));
+  const comments=(commentsRes.data||[]).slice().sort((a,b)=>new Date(a.created_at)-new Date(b.created_at)).map(row=>({kind:'comment',row}));
+  const recent=[...likes,...otherReactions,...comments].slice(0,10);
   for(const item of recent){if(currentStory()?.id!==storyId)return;await showStoryLiveActivity(item.kind,item.row)}
  }
  const stopStoryMusic=()=>{if(storyMusicStopTimer){clearTimeout(storyMusicStopTimer);storyMusicStopTimer=null}if(storyMusicAudio){storyMusicAudio.pause();storyMusicAudio.removeAttribute('src');storyMusicAudio.load();storyMusicAudio=null}};
