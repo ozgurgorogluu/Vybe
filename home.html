@@ -1527,15 +1527,20 @@ layer.querySelector('#storyHeart').addEventListener('click',async()=>{
  storyDmInput.addEventListener('focus',refreshStoryKeyboard);
  storyDmInput.addEventListener('blur',()=>setTimeout(refreshStoryKeyboard,80));
  storyDmInput.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();layer.querySelector('#storyDmForm').requestSubmit()}});
- layer.querySelector('#storyActivitySheet').addEventListener('click',async e=>{
+ /* DM penceresi activitySheet dışına taşındığı için kendi tıklamalarını burada yakala. */
+ storyDmOverlay.addEventListener('click',e=>{
+  const closeButton=e.target.closest('[data-story-dm-close]');
+  if(closeButton){e.preventDefault();e.stopPropagation();closeStoryDm();return}
+  const emoji=e.target.closest('[data-story-dm-emoji]');
+  if(emoji){e.preventDefault();e.stopPropagation();const value=emoji.dataset.storyDmEmoji,start=storyDmInput.selectionStart??storyDmInput.value.length,end=storyDmInput.selectionEnd??start;storyDmInput.setRangeText(value,start,end,'end');storyDmInput.focus({preventScroll:true});return}
+ });
+ storyDmOverlay.querySelectorAll('[data-story-dm-emoji]').forEach(button=>button.addEventListener('pointerdown',e=>e.preventDefault()));
+ layer.querySelector('#storyActivitySheet').addEventListener('click',e=>{
   const dm=e.target.closest('[data-story-dm]');
   if(dm){e.preventDefault();storyDmTargetId=dm.dataset.storyDm;storyDmTargetName=dm.dataset.storyDmName||'VYBE üyesi';storyDmPeer.textContent=storyDmTargetName;const avatarUrl=dm.dataset.storyDmAvatar||'';storyDmAvatar.src=avatarUrl;storyDmAvatar.hidden=!avatarUrl;storyDmInput.value='';storyDmOverlay.hidden=false;refreshStoryKeyboard();storyDmInput.focus({preventScroll:true});return}
-  if(e.target.closest('[data-story-dm-close]')){closeStoryDm();return}
-  const emoji=e.target.closest('[data-story-dm-emoji]');
-  if(emoji){const value=emoji.dataset.storyDmEmoji,start=storyDmInput.selectionStart??storyDmInput.value.length,end=storyDmInput.selectionEnd??start;storyDmInput.setRangeText(value,start,end,'end');storyDmInput.focus();return}
  });
  layer.querySelector('#storyDmForm').addEventListener('submit',async e=>{
-  e.preventDefault();const body=storyDmInput.value.trim();if(!body||!storyDmTargetId)return;
+  e.preventDefault();const body=storyDmInput.value.trim();if(!storyDmTargetId){toast('Mesaj gönderilecek kişi bulunamadı.');return}if(!body){storyDmInput.focus({preventScroll:true});return}
   storyDmSend.disabled=true;
   try{
    const {data:conversationId,error:chatError}=await sb.rpc('start_direct_conversation',{p_peer_id:storyDmTargetId});
