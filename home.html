@@ -1133,14 +1133,14 @@ async function openStoryGroup(ownerId){
  let pollRealtimeChannels=[],storyMusicAudio=null,storyMusicStopTimer=null;
  let liveActivityQueue=0,liveActivitySeen=new Set();
  async function showStoryLiveActivityNow(kind,row){
-  const st=currentStory();if(!st||st.user_id!==user.id||!row||!layer.querySelector('#storyActivitySheet')?.hidden)return;
+  const st=currentStory();if(!st||st.user_id!==user.id||!row||!layer.querySelector('#storyActivitySheet')?.hidden||!layer.querySelector('#storyShareSheet')?.hidden)return;
   const reactionText=String(row.reaction||'');const isLike=kind==='reaction'&&(['❤️','♥','❤','like'].includes(reactionText.toLowerCase()));
   const key=row.id?kind+':'+row.id:null;if(key&&liveActivitySeen.has(key))return;if(key)liveActivitySeen.add(key);
   const viewer=layer.querySelector('.story-full-viewer');if(!viewer)return;
   let person={};
   const actorId=kind==='comment'?row.author_id:row.user_id;
   if(!isLike&&actorId&&actorId!==user.id){const {data}=await sb.from('profiles').select('display_name,username,avatar_url').eq('id',actorId).maybeSingle();person=data||{}}
-  if(currentStory()?.id!==row.story_id)return;
+  if(currentStory()?.id!==row.story_id||!layer.querySelector('#storyShareSheet')?.hidden)return;
   const isReaction=kind!=='comment';
   const card=document.createElement('div');card.className='story-live-activity';card.dataset.storyId=String(row.story_id);
   if(isReaction){
