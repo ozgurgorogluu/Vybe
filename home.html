@@ -2127,7 +2127,7 @@ modal.querySelector('.vybe-location-current').addEventListener('click',()=>{if(!
   [doneButton,cancelButton].forEach(button=>button.addEventListener('pointerdown',e=>e.stopPropagation()));
   const openMusicStylePicker=()=>{
    const oldPicker=storyStage.querySelector('.vybe-music-style-picker');oldPicker?.remove();
-   const styles=[['hologram','Hologram','✧'],['threeD','3D Albüm','▣'],['liveeq','Canlı Ekolayzer','▥'],['lyricflow','Söz Akışı','❞'],['lyricsOnly','Şarkı Sözleri','♫'],['soundring','Ses Halkası','◉'],['glasspro','Kristal Cam','◇'],['particles','Parçacık','✦'],['orbit','Işık Yörüngesi','✺']];
+   const styles=[['hologram','Hologram','✧'],['threeD','3D Albüm','▣'],['liveeq','Canlı Ekolayzer','▥'],['lyricflow','Söz Akışı','❞'],['soundring','Ses Halkası','◉'],['glasspro','Kristal Cam','◇'],['particles','Parçacık','✦'],['orbit','Işık Yörüngesi','✺']];
    const picker=document.createElement('section');picker.className='vybe-music-style-picker';picker.setAttribute('aria-label','Müzik görünümü seç');
    const grid=document.createElement('div');grid.className='vybe-music-style-grid';picker.append(grid);
    const makePart=(tag,cls,textValue)=>{const el=document.createElement(tag);el.className=cls;if(textValue!==undefined)el.textContent=textValue;return el};
