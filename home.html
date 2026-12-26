@@ -1146,7 +1146,7 @@ async function openStoryGroup(ownerId){
    {opacity:1,transform:'translateY(0) scale(1)',offset:.18},
    {opacity:1,transform:'translateY(0) scale(1)',offset:.72},
    {opacity:0,transform:'translateY(-8px) scale(.98)'}
-  ],{duration:isLike?480:600,easing:'ease-out'});
+  ],{duration:isLike?320:600,easing:'ease-out'});
   await new Promise(resolve=>{motion.onfinish=()=>{card.remove();liveActivityQueue=Math.max(0,liveActivityQueue-1);resolve()};motion.oncancel=()=>{card.remove();liveActivityQueue=Math.max(0,liveActivityQueue-1);resolve()}});
 
  }
