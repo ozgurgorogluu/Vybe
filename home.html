@@ -1094,7 +1094,7 @@ async function openStoryGroup(ownerId){
   logStoryAnalyticsEvent(eventType,storyEventWatchedMs,storyEventStoryId);
   storyEventStoryId=null;storyEventWatchedMs=0;
  }
- const close=()=>{finalizeStoryAnalyticsEvent();stopStoryMusic();const closingStoryVideo=layer.querySelector('#storyMediaSlot video');if(closingStoryVideo){closingStoryVideo.pause();closingStoryVideo.removeAttribute('src');closingStoryVideo.load()}pollRealtimeChannels.forEach(ch=>sb.removeChannel(ch));pollRealtimeChannels=[];removeStoryKeyboardListeners();clearTimeout(timer);cancelAnimationFrame(progressFrame);document.querySelectorAll('.story-heart-flight').forEach(el=>{el.getAnimations().forEach(a=>a.cancel());el.remove()});layer.remove();document.documentElement.classList.remove('story-keyboard-lock');document.body.classList.remove('story-keyboard-lock');document.documentElement.style.overflow=storyHtmlOverflow;document.body.style.overflow=storyBodyOverflow;window.scrollTo(0,storyPageScrollY);document.removeEventListener('keydown',keyHandler);document.removeEventListener('visibilitychange',visibilityHandler);loadStories()};
+ const close=()=>{finalizeStoryAnalyticsEvent();stopStoryMusic();const closingStoryVideo=layer.querySelector('#storyMediaSlot video');if(closingStoryVideo){closingStoryVideo.pause();closingStoryVideo.removeAttribute('src');closingStoryVideo.load()}pollRealtimeChannels.forEach(ch=>sb.removeChannel(ch));pollRealtimeChannels=[];removeStoryKeyboardListeners();clearTimeout(timer);cancelAnimationFrame(progressFrame);document.querySelectorAll('.story-heart-flight').forEach(el=>{el.getAnimations().forEach(a=>a.cancel());el.remove()});layer.remove();document.documentElement.classList.remove('story-keyboard-lock');document.body.classList.remove('story-keyboard-lock');document.documentElement.style.overflow=storyHtmlOverflow;document.body.style.overflow=storyBodyOverflow;window.scrollTo(0,storyPageScrollY);document.removeEventListener('keydown',keyHandler);document.removeEventListener('visibilitychange',visibilityHandler);storyPublicProfileClose?.removeEventListener('click',resumeStoryAfterProfile);storyPublicProfileLayer?.removeEventListener('click',resumeStoryAfterProfileBackdrop);loadStories()};
  function currentGroup(){return groups[groupIndex]}
  function currentStory(){return currentGroup()?.items[storyIndex]}
  function drawProgress(){
@@ -1118,6 +1118,11 @@ async function openStoryGroup(ownerId){
   return false;
  }
  function resume(){if(!paused||storyHasOpenInteraction())return;paused=false;layer.querySelector('.story-full-viewer').classList.remove('paused');const v=layer.querySelector('video');if(v)v.play().catch(()=>{});startTimer(remaining,true)}
+ const storyPublicProfileLayer=$('publicProfileLayer'),storyPublicProfileClose=$('closePublicProfile');
+ const resumeStoryAfterProfile=()=>{if(!storyPublicProfileLayer?.classList.contains('open'))setTimeout(resume,80)};
+ const resumeStoryAfterProfileBackdrop=e=>{if(e.target===storyPublicProfileLayer)setTimeout(resume,80)};
+ storyPublicProfileClose?.addEventListener('click',resumeStoryAfterProfile);
+ storyPublicProfileLayer?.addEventListener('click',resumeStoryAfterProfileBackdrop);
  function startTimer(ms,preserveTotal=false){
   clearTimeout(timer);
   if(paused){const progress=storyTotalDuration>0?Math.min(1,Math.max(0,(storyTotalDuration-remaining)/storyTotalDuration)):0;storyTotalDuration=ms;remaining=Math.max(0,ms*(1-progress));return}
