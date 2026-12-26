@@ -1615,7 +1615,7 @@ layer.querySelector('#storySave').addEventListener('click',async()=>{
 
  layer.querySelector('#storyActivityOpen').addEventListener('click',async()=>{pause();layer.querySelectorAll('.story-live-activity').forEach(node=>{node.getAnimations?.().forEach(animation=>animation.cancel());node.remove()});activitySheet.hidden=false;ownerMoreSheet.hidden=true;await loadStoryActivity()});
  layer.querySelector('#storyActivityClose').addEventListener('click',closeOwnerSheets);
- layer.addEventListener('click',e=>{if(!activitySheet.hidden&&!activitySheet.contains(e.target)&&!e.target.closest('#storyDmOverlay'))closeOwnerSheets()});
+ layer.addEventListener('click',e=>{if(!activitySheet.hidden&&!activitySheet.contains(e.target)&&!e.target.closest('#storyDmOverlay')&&!e.target.closest('#storyActivityOpen'))closeOwnerSheets()});
  layer.querySelector('#storyActivityDelete').addEventListener('click',async e=>{const button=e.currentTarget,st=currentStory();if(!st||st.user_id!==user.id)return;if(!confirm('Bu hikâyeyi silmek istiyor musun?'))return;button.disabled=true;try{const {error}=await sb.from('stories').delete().eq('id',st.id).eq('user_id',user.id);if(error)throw error;toast('Hikâye silindi.');close()}catch(err){toast('Hikâye silinemedi: '+(err.message||'Bir hata oluştu'));button.disabled=false}});
  const storyDmOverlay=layer.querySelector('#storyDmOverlay'),storyDmInput=layer.querySelector('#storyDmInput'),storyDmPeer=layer.querySelector('#storyDmPeer'),storyDmAvatar=layer.querySelector('#storyDmAvatar'),storyDmSend=layer.querySelector('#storyDmSend');
  /* Mesaj penceresini Hareketler panelinin içinden çıkarıp hikâye katmanına bağla; iOS klavyesi açıldığında panel ekranın görünür alanına göre konumlanır. */
