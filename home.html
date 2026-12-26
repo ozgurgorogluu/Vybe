@@ -3579,8 +3579,33 @@ init();
 @media(max-width:390px){.story-analytics-panel{padding:13px}.story-analytics-card{padding:10px}.story-analytics-card b{font-size:20px}.story-analytics-demographics{grid-template-columns:1fr}}
 </style>
 
+<style id="story-share-owner-panel-fix">
+/* Kendi hikayesinde Hareketler ve Paylas alttaki araclari esit paylasir */
+.story-full-viewer.own-story #storyActivityOpen.story-owner-viewers{
+ display:flex!important;flex:1 1 calc(50% - 5px)!important;width:calc(50% - 5px)!important;min-width:0!important;min-height:72px!important;
+ flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:8px!important;
+ padding:9px 12px!important;border:0!important;border-radius:0!important;background:transparent!important;
+ color:#fff!important;box-shadow:none!important;text-align:center!important;font-size:13px!important;font-weight:800!important
+}
+.story-full-viewer.own-story #storyActivityOpen .story-owner-activity-icon{width:25px!important;height:25px!important;flex:0 0 25px!important;display:block}
+.story-full-viewer.own-story #storyActivityOpen .story-owner-viewer-avatars img,
+.story-full-viewer.own-story #storyActivityOpen .story-owner-viewer-avatars>span{width:25px!important;height:25px!important;min-width:25px!important}
+.story-full-viewer.own-story #storyActivityOpen>span:not(#storyOwnerViewerAvatars):not(#storyActivityCounts){font-size:12px!important;font-weight:800!important;line-height:1.2!important}
+/* Paylas paneli Hareketler ile ayni karttir ve araclarin ustunde acilir */
+.story-fullscreen .story-full-viewer.own-story .story-share-backdrop{display:none!important}
+.story-fullscreen .story-full-viewer.own-story #storyOwnerTools{z-index:22!important}
+.story-fullscreen .story-full-viewer.own-story #storyShareSheet{
+ position:absolute!important;z-index:60!important;left:10px!important;right:10px!important;
+ bottom:calc(env(safe-area-inset-bottom) + 8px)!important;width:auto!important;
+ max-height:58%!important;margin:0!important;padding:13px!important;
+ border:1px solid #ffffff30!important;border-radius:18px!important;
+ background:#111827f7!important;backdrop-filter:blur(16px)!important;
+ box-shadow:0 -12px 36px #0008!important;overflow:auto!important;
+ display:flex!important;flex-direction:column!important;gap:0!important;
+}
+.story-fullscreen .story-full-viewer.own-story #storyShareSheet[hidden]{display:none!important}
+</style>
 
-/* Kendi hikayesinde Hareketler butonu Paylas ile ayni olcude */
 .story-full-viewer.own-story #storyActivityOpen.story-owner-viewers{
  display:flex!important;flex:1 1 calc(50% - 5px)!important;width:calc(50% - 5px)!important;min-width:0!important;min-height:72px!important;
  flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:8px!important;
