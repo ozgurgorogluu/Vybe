@@ -1552,15 +1552,42 @@ layer.querySelector('#storySave').addEventListener('click',async()=>{
 
  const analyticsOverlay=document.createElement('div');
  analyticsOverlay.className='story-analytics-overlay';analyticsOverlay.hidden=true;
- analyticsOverlay.innerHTML='<section class="story-analytics-panel" role="dialog" aria-modal="true" aria-label="Hikâye istatistikleri"><header><div><small>VYBE · HİKÂYE</small><h2>İstatistikler</h2></div><button type="button" data-analytics-close aria-label="Kapat">×</button></header><div class="story-analytics-content" id="storyAnalyticsContent"><p class="story-analytics-loading">İstatistikler hazırlanıyor…</p></div></section>';
+ analyticsOverlay.innerHTML='<section class="story-analytics-panel" role="dialog" aria-modal="true" aria-label="Hikâye istatistikleri"><header><div><small>VYBE · HİKÂYE</small><h2>İstatistikler</h2></div><button type="button" data-analytics-close aria-label="Kapat">×</button></header><div class="story-analytics-period"><b>Hikâyelerinin genel performansı</b><div><button type="button" data-analytics-period="7" class="active">Son 7 gün</button><button type="button" data-analytics-period="30">Son 30 gün</button></div></div><div id="storyAnalyticsPeriod" class="story-analytics-period-result"><p class="story-analytics-loading">Genel performans yükleniyor…</p></div><div class="story-analytics-content" id="storyAnalyticsContent"><p class="story-analytics-loading">İstatistikler hazırlanıyor…</p></div></section>';
  layer.appendChild(analyticsOverlay);
- const analyticsContent=analyticsOverlay.querySelector('#storyAnalyticsContent');
+ const analyticsContent=analyticsOverlay.querySelector('#storyAnalyticsContent'),analyticsPeriodContent=analyticsOverlay.querySelector('#storyAnalyticsPeriod');
+ let analyticsPeriodDays=7;
+ async function loadStoryPeriodAnalytics(days=analyticsPeriodDays){
+  analyticsPeriodDays=days;analyticsPeriodContent.replaceChildren(analyticsNode('p','story-analytics-loading','Genel performans yükleniyor…'));
+  analyticsOverlay.querySelectorAll('[data-analytics-period]').forEach(b=>b.classList.toggle('active',Number(b.dataset.analyticsPeriod)===days));
+  let timeoutId;
+  try{
+   const since=new Date(Date.now()-days*86400000).toISOString();
+   const storiesResult=await Promise.race([sb.from('stories').select('id').eq('user_id',user.id).gte('created_at',since),new Promise((_,reject)=>{timeoutId=setTimeout(()=>reject(new Error('Genel performans zamanında yüklenemedi.')),8000)})]);
+   clearTimeout(timeoutId);timeoutId=null;if(storiesResult.error)throw storiesResult.error;
+   const ids=(storiesResult.data||[]).map(x=>x.id);
+   if(!ids.length){analyticsPeriodContent.replaceChildren(analyticsNode('p','story-analytics-muted','Bu dönemde paylaştığın hikâye bulunmuyor.'));return}
+   const results=await Promise.race([Promise.all([
+    sb.from('story_views').select('viewer_id',{count:'exact'}).in('story_id',ids),
+    sb.from('story_analytics_events').select('actor_id,event_type').in('story_id',ids),
+    sb.from('story_saves').select('user_id').in('story_id',ids)
+   ]),new Promise((_,reject)=>{timeoutId=setTimeout(()=>reject(new Error('Genel performans zamanında yüklenemedi.')),8000)})]);
+   clearTimeout(timeoutId);timeoutId=null;
+   const [viewsRes,eventsRes,savesRes]=results;if(viewsRes.error)throw viewsRes.error;if(eventsRes.error)throw eventsRes.error;if(savesRes.error)throw savesRes.error;
+   const views=viewsRes.data||[],events=eventsRes.data||[],saves=savesRes.data||[];
+   const cards=[[storiesResult.data.length,'Paylaşılan hikâye'],[viewsRes.count??views.length,'Toplam görüntüleme'],[new Set(views.map(x=>x.viewer_id).filter(Boolean)).size,'Tekil izleyici'],[events.filter(x=>x.event_type==='share').length,'Paylaşım'],[new Set(saves.map(x=>x.user_id)).size,'Kaydetme'],[new Set(events.filter(x=>x.event_type==='profile_visit').map(x=>x.actor_id)).size,'Profil ziyareti'],[events.filter(x=>x.event_type==='completed').length,'Tamamlanan izleme']];
+   const grid=analyticsNode('div','story-analytics-grid');cards.forEach(([value,label])=>{const card=analyticsNode('div','story-analytics-card');card.append(analyticsNode('b','',value),analyticsNode('span','',label));grid.append(card)});
+   analyticsPeriodContent.replaceChildren(grid,analyticsNode('p','story-analytics-note','Bu özet, seçilen dönemde yayınladığın hikâyelerin toplam performansını gösterir. Yeni paylaşım ve kaydetme ölçümleri bu güncellemeden itibaren toplanır.'));
+  }catch(err){if(timeoutId)clearTimeout(timeoutId);analyticsPeriodContent.replaceChildren(analyticsNode('p','story-analytics-error',err?.message||'Genel performans yüklenemedi.'),analyticsNode('button','story-analytics-retry','Tekrar dene'));analyticsPeriodContent.querySelector('.story-analytics-retry').addEventListener('click',()=>loadStoryPeriodAnalytics(days))}
+ }
+ analyticsOverlay.querySelectorAll('[data-analytics-period]').forEach(button=>button.addEventListener('click',()=>loadStoryPeriodAnalytics(Number(button.dataset.analyticsPeriod))));
+
  const analyticsButton=layer.querySelector('#storyAnalyticsOpen');
  const analyticsClose=()=>{analyticsOverlay.hidden=true};
  analyticsOverlay.querySelector('[data-analytics-close]').addEventListener('click',analyticsClose);
  analyticsOverlay.addEventListener('click',e=>{if(e.target===analyticsOverlay)analyticsClose()});
  function analyticsNode(tag,cls,value){const el=document.createElement(tag);if(cls)el.className=cls;if(value!==undefined)el.textContent=String(value);return el}
  async function loadStoryAnalytics(storyId){
+  loadStoryPeriodAnalytics(analyticsPeriodDays);
   analyticsContent.replaceChildren(analyticsNode('p','story-analytics-loading','İstatistikler yükleniyor…'));
   let timeoutId;
   try{
@@ -3539,7 +3566,7 @@ init();
 .story-analytics-panel>header small{font-size:9px;letter-spacing:2px;color:#bd9cff;font-weight:900}
 .story-analytics-panel>header h2{margin:4px 0 0;font-size:23px}
 .story-analytics-panel>header button{width:36px;height:36px;border:1px solid #ffffff20;border-radius:50%;background:#ffffff10;color:#fff;font-size:24px}
-.story-analytics-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.story-analytics-period{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0 4px}.story-analytics-period>b{font-size:12px;color:#e9e4f5}.story-analytics-period>div{display:flex;gap:6px}.story-analytics-period button{padding:7px 10px;border-radius:20px;border:1px solid #ffffff25;color:#ddd;background:#242033;font-size:11px}.story-analytics-period button.active{background:#6842a6;color:#fff;border-color:#b78aff}.story-analytics-period-result{padding:8px 0 12px;border-bottom:1px solid #ffffff18}.story-analytics-period-result .story-analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.story-analytics-period-result .story-analytics-card{min-height:58px}.story-analytics-period-result .story-analytics-card b{font-size:20px}.story-analytics-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .story-analytics-card{padding:13px;border:1px solid #ffffff15;border-radius:14px;background:linear-gradient(145deg,#211b36,#151827)}
 .story-analytics-card b{display:block;font-size:23px;font-weight:900;color:#fff}
 .story-analytics-card span{display:block;margin-top:4px;color:#b9b4ca;font-size:11px}
