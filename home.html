@@ -1403,10 +1403,11 @@ layer.querySelector('#storyHeart').addEventListener('click',async()=>{
   const [viewsRes,likesRes,commentsRes,questionsRes]=await Promise.all([
    sb.from('story_views').select('viewer_id,viewed_at').eq('story_id',st.id).order('viewed_at',{ascending:false}),
    sb.from('story_reactions').select('user_id,reaction,created_at').eq('story_id',st.id).order('created_at',{ascending:false}),
-   sb.from('story_comments').select('id,author_id,body,mentions,created_at').eq('story_id',st.id).order('created_at',{ascending:false}),
+   sb.from('story_comments').select('id,author_id,body,created_at').eq('story_id',st.id).order('created_at',{ascending:false}),
    sb.from('story_interactions').select('id,actor_id,body,created_at').eq('story_id',st.id).eq('interaction_type','question_answer').order('created_at',{ascending:false})
   ]);
   if(currentStory()?.id!==st.id)return;
+  if(commentsRes.error){console.error('Hikâye yorumları yüklenemedi:',commentsRes.error);toast('Yorumlar yüklenemedi: '+(commentsRes.error.message||'Veritabanı erişim hatası'));}
   const views=viewsRes.data||[],likes=likesRes.data||[],comments=commentsRes.data||[],questions=questionsRes.data||[];
   layer.querySelector('#storyActivityCounts').textContent=views.length?'Görenler '+views.length:'Henüz görüntüleyen yok';
   layer.querySelector('#storyActivitySummary').textContent=views.length+' görüntüleme  ·  '+likes.length+' beğeni  ·  '+comments.length+' yorum  ·  '+questions.length+' soru yanıtı';
