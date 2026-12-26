@@ -3596,6 +3596,20 @@ init();
 .story-full-viewer.own-story #storyActivityOpen>span:not(#storyOwnerViewerAvatars):not(#storyActivityCounts){font-size:12px!important;font-weight:800!important;line-height:1.2!important}
 
 
-/* Paylas paneli, hikaye sahibi araclarinin ve Hareketler panelinin ustunde acilsin */
-.story-share-backdrop{z-index:40!important}
-.story-share-sheet{z-index:41!important}
+/* Paylas paneli: Hareketler paneliyle ayni seffaf kart ve katman duzeni */
+.story-fullscreen .story-full-viewer.own-story .story-share-backdrop{
+ position:absolute!important;inset:0!important;z-index:45!important;
+ background:#0009!important;backdrop-filter:blur(2px)!important;
+}
+.story-fullscreen .story-full-viewer.own-story .story-share-sheet{
+ position:absolute!important;left:10px!important;right:10px!important;
+ bottom:calc(env(safe-area-inset-bottom) + 8px)!important;
+ width:auto!important;max-height:58%!important;z-index:50!important;
+ margin:0!important;padding:13px!important;
+ border:1px solid #ffffff30!important;border-radius:18px!important;
+ background:#111827f7!important;backdrop-filter:blur(16px)!important;
+ box-shadow:0 -12px 36px #0008!important;
+ overflow:hidden!important;display:flex!important;flex-direction:column!important;gap:0!important;
+}
+.story-fullscreen .story-full-viewer.own-story .story-share-sheet[hidden],
+.story-fullscreen .story-full-viewer.own-story .story-share-backdrop[hidden]{display:none!important}
