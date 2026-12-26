@@ -1434,7 +1434,12 @@ layer.querySelector('#storyHeart').addEventListener('click',async()=>{
     const items=[...target.querySelectorAll('.story-activity-person')];
     items.slice(3).forEach(el=>{el.hidden=true;el.classList.add('story-comment-extra')});
     const more=document.createElement('button');more.type='button';more.className='story-activity-more-comments';more.textContent='Daha fazla yorum göster ('+(rows.length-3)+')';
-    more.addEventListener('click',()=>{target.querySelectorAll('.story-comment-extra').forEach(el=>{el.hidden=false});more.remove()});
+    let expanded=false;
+    more.addEventListener('click',()=>{
+     expanded=!expanded;
+     target.querySelectorAll('.story-comment-extra').forEach(el=>{el.hidden=!expanded});
+     more.textContent=expanded?'Daha az göster':'Daha fazla yorum göster ('+(rows.length-3)+')';
+    });
     target.append(more);
    }
   }
