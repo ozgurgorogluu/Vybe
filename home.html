@@ -1988,6 +1988,16 @@ function bindVYBEStickerLayerGestures(){
   if(pointers.size){snapshot();return}
   const el=active.el,remove=moved&&overTrash;
   el.classList.remove('vybe-sticker-moving');if(remove){el.remove();if(el.classList.contains('vybe-music-sticker')){const music=window.vybeStoryLocalMusic;if(music?.audio){music.audio.pause();music.audio.currentTime=0;music.audio.removeAttribute('src');music.audio.load()}window.vybeStoryLocalMusic=null;}}
+  else if(!moved&&el.classList.contains('vybe-mention-layer')&&el.dataset.mentionUserId){
+   const styles=[
+    {background:'transparent',color:'#fff',fontWeight:'800',padding:'4px 8px',borderRadius:'0',textShadow:'0 2px 8px #000'},
+    {background:'#171a28e8',color:'#fff',fontWeight:'800',padding:'8px 13px',borderRadius:'9px',textShadow:'none'},
+    {background:'#fffffff2',color:'#171717',fontWeight:'800',padding:'8px 13px',borderRadius:'9px',textShadow:'none'},
+    {background:'linear-gradient(100deg,#7c3aed,#a855f7)',color:'#fff',fontWeight:'800',padding:'8px 13px',borderRadius:'9px',textShadow:'none'},
+    {background:'transparent',color:'#fff',fontWeight:'950',padding:'4px 8px',borderRadius:'0',textShadow:'0 2px 8px #000'}
+   ];
+   const next=((Number(el.dataset.mentionStyle)||0)+1)%styles.length;el.dataset.mentionStyle=String(next);Object.assign(el.style,styles[next]);
+  }
   active=null;moved=false;stage.classList.remove('vybe-text-gesture-active');showTrash(false);
  };
  stage.addEventListener('pointerdown',down,{capture:true,passive:false});
