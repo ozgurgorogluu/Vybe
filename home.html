@@ -1113,7 +1113,7 @@ async function openStoryGroup(ownerId){
  }
  let pollRealtimeChannels=[],storyMusicAudio=null,storyMusicStopTimer=null;
  let liveActivityQueue=0,liveActivitySeen=new Set();
- async function showStoryLiveActivity(kind,row){
+ async function showStoryLiveActivityNow(kind,row){
   const st=currentStory();if(!st||st.user_id!==user.id||!row)return;
   const key=row.id?kind+':'+row.id:null;if(key&&liveActivitySeen.has(key))return;if(key)liveActivitySeen.add(key);
   const viewer=layer.querySelector('.story-full-viewer');if(!viewer)return;
@@ -1147,6 +1147,11 @@ async function openStoryGroup(ownerId){
   ],{duration:500,easing:'ease-out'});
   await new Promise(resolve=>{motion.onfinish=()=>{card.remove();liveActivityQueue=Math.max(0,liveActivityQueue-1);resolve()};motion.oncancel=()=>{card.remove();liveActivityQueue=Math.max(0,liveActivityQueue-1);resolve()}});
 
+ }
+ let liveActivityChain=Promise.resolve();
+ function showStoryLiveActivity(kind,row){
+  const task=liveActivityChain.then(()=>showStoryLiveActivityNow(kind,row));
+  liveActivityChain=task.catch(()=>{});return task;
  }
  async function replayRecentStoryActivity(storyId){
   const st=currentStory();if(!st||st.id!==storyId||st.user_id!==user.id)return;
