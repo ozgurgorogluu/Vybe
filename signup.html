@@ -21,7 +21,7 @@ a{color:inherit;text-decoration:none}.shell{width:min(100%,460px)}.logo{display:
 <div class="tabs"><a class="tab" id="loginTab" href="./app.html">Giriş yap</a><a class="tab active" id="signupTab" href="./signup.html">Hesap oluştur</a></div>
 <h1 id="heading">VYBE’a katıl ✨</h1><p class="sub" id="subtitle">Yeni hesabını oluştur, kendi topluluğunu keşfet.</p>
 <form id="authForm" onsubmit="event.preventDefault();return false;">
-<label class="field" id="usernameField"><span>Benzersiz kullanıcı adı</span><input id="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" required placeholder="ornek_kullanici"></label>
+<label class="field" id="usernameField"><span>Benzersiz kullanıcı adı</span><input id="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" maxlength="24" pattern="[A-Za-z0-9._]{3,24}" required placeholder="ornek_kullanici"></label>
 <label class="field"><span>E-posta</span><input id="email" type="email" autocomplete="email" required placeholder="ornek@mail.com"></label>
 <label class="field"><span>Şifre</span><input id="password" type="password" autocomplete="current-password" minlength="8" required placeholder="En az 8 karakter"></label>
 <button class="submit" id="submitBtn" type="submit">Ücretsiz hesap oluştur</button>
@@ -81,7 +81,7 @@ a{color:inherit;text-decoration:none}.shell{width:min(100%,460px)}.logo{display:
       const email=$('email').value.trim(), password=$('password').value;
       if(isSignup){
         const username=$('username').value.trim().toLowerCase().replace(/^@/,'');
-        if(!/^[a-z0-9_]{3,24}$/.test(username)) throw new Error('Kullanıcı adı 3-24 karakter olmalı; harf, rakam ve _ kullan.');
+        if(!/^[a-z0-9._]{3,24}$/.test(username) && !username.startsWith('.') && !username.endsWith('.') && !username.includes('..')) throw new Error('3-24 karakter kullan. İngilizce harf, rakam, nokta ve _ kullan; nokta başta/sonda veya art arda olamaz.');
         const {data:matches,error:lookupError}=await client.from('profiles').select('id').eq('username',username).limit(1);
         if(lookupError) throw new Error('Kullanıcı adı şu an kontrol edilemiyor. Lütfen tekrar dene.');
         if(matches?.length) throw new Error('Bu kullanıcı adı alınmış. Başka bir isim dene.');
