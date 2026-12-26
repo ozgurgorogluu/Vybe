@@ -1552,8 +1552,10 @@ layer.querySelector('#storySave').addEventListener('click',async()=>{
 
  const analyticsOverlay=document.createElement('div');
  analyticsOverlay.className='story-analytics-overlay';analyticsOverlay.hidden=true;
- analyticsOverlay.innerHTML='<section class="story-analytics-panel" role="dialog" aria-modal="true" aria-label="Hikâye istatistikleri"><header><div><small>VYBE · HİKÂYE</small><h2>İstatistikler</h2></div><button type="button" data-analytics-close aria-label="Kapat">×</button></header><div class="story-analytics-content" id="storyAnalyticsContent"><p class="story-analytics-loading">İstatistikler hazırlanıyor…</p></div></section>';\n layer.appendChild(analyticsOverlay);
- const analyticsContent=analyticsOverlay.querySelector('#storyAnalyticsContent');\n const analyticsButton=layer.querySelector('#storyAnalyticsOpen');
+ analyticsOverlay.innerHTML='<section class="story-analytics-panel" role="dialog" aria-modal="true" aria-label="Hikâye istatistikleri"><header><div><small>VYBE · HİKÂYE</small><h2>İstatistikler</h2></div><button type="button" data-analytics-close aria-label="Kapat">×</button></header><div class="story-analytics-content" id="storyAnalyticsContent"><p class="story-analytics-loading">İstatistikler hazırlanıyor…</p></div></section>';
+ layer.appendChild(analyticsOverlay);
+ const analyticsContent=analyticsOverlay.querySelector('#storyAnalyticsContent');
+ const analyticsButton=layer.querySelector('#storyAnalyticsOpen');
  const analyticsClose=()=>{analyticsOverlay.hidden=true};
  analyticsOverlay.querySelector('[data-analytics-close]').addEventListener('click',analyticsClose);
  analyticsOverlay.addEventListener('click',e=>{if(e.target===analyticsOverlay)analyticsClose()});
