@@ -1522,7 +1522,7 @@ layer.querySelector('#storyHeart').addEventListener('click',async()=>{
  /* Mesaj penceresini Hareketler panelinin içinden çıkarıp hikâye katmanına bağla; iOS klavyesi açıldığında panel ekranın görünür alanına göre konumlanır. */
  layer.appendChild(storyDmOverlay);
  let storyDmTargetId=null,storyDmTargetName='';
- const closeStoryDm=(discard=false)=>{storyDmOverlay.hidden=true;if(discard)storyDmInput.value='';storyDmTargetId=null;storyDmTargetName='';storyDmInput.blur();refreshStoryKeyboard()};
+ const closeStoryDm=(discard=false)=>{storyDmOverlay.hidden=true;storyDmOverlay.style.display='none';storyDmOverlay.classList.remove('keyboard-open');if(discard)storyDmInput.value='';storyDmTargetId=null;storyDmTargetName='';storyDmInput.blur();layer.style.setProperty('--story-keyboard-inset','0px');layer.style.setProperty('--story-viewport-offset','0px');refreshStoryKeyboard()};
 
  storyDmInput.addEventListener('focus',refreshStoryKeyboard);
  storyDmInput.addEventListener('blur',()=>setTimeout(refreshStoryKeyboard,80));
@@ -1537,7 +1537,7 @@ layer.querySelector('#storyHeart').addEventListener('click',async()=>{
  storyDmOverlay.querySelectorAll('[data-story-dm-emoji]').forEach(button=>button.addEventListener('pointerdown',e=>e.preventDefault()));
  layer.querySelector('#storyActivitySheet').addEventListener('click',e=>{
   const dm=e.target.closest('[data-story-dm]');
-  if(dm){e.preventDefault();storyDmTargetId=dm.dataset.storyDm;storyDmTargetName=dm.dataset.storyDmName||'VYBE üyesi';storyDmPeer.textContent=storyDmTargetName;const avatarUrl=dm.dataset.storyDmAvatar||'';storyDmAvatar.src=avatarUrl;storyDmAvatar.hidden=!avatarUrl;storyDmInput.value='';storyDmOverlay.hidden=false;refreshStoryKeyboard();storyDmInput.focus({preventScroll:true});return}
+  if(dm){e.preventDefault();storyDmTargetId=dm.dataset.storyDm;storyDmTargetName=dm.dataset.storyDmName||'VYBE üyesi';storyDmPeer.textContent=storyDmTargetName;const avatarUrl=dm.dataset.storyDmAvatar||'';storyDmAvatar.src=avatarUrl;storyDmAvatar.hidden=!avatarUrl;storyDmInput.value='';storyDmOverlay.style.display='';storyDmOverlay.hidden=false;refreshStoryKeyboard();storyDmInput.focus({preventScroll:true});return}
  });
  layer.querySelector('#storyDmForm').addEventListener('submit',async e=>{
   e.preventDefault();const body=storyDmInput.value.trim();if(!storyDmTargetId){toast('Mesaj gönderilecek kişi bulunamadı.');return}if(!body){storyDmInput.focus({preventScroll:true});return}
@@ -1547,8 +1547,11 @@ layer.querySelector('#storyHeart').addEventListener('click',async()=>{
    if(chatError||!conversationId)throw chatError||new Error('Sohbet oluşturulamadı.');
    const {error:messageError}=await sb.from('messages').insert({conversation_id:conversationId,sender_id:user.id,body,message_type:'text'});
    if(messageError)throw messageError;
-   await sb.from('notifications').insert({user_id:storyDmTargetId,actor_id:user.id,type:'new_message',entity_type:'conversation',entity_id:conversationId,title:'Yeni mesaj',body:(profile?.display_name||'Bir kullanıcı')+' sana mesaj gönderdi.'});
-   toast('Mesaj gönderildi.');closeStoryDm();
+   const recipientId=storyDmTargetId;
+   toast('Mesaj gönderildi.');
+   closeStoryDm();
+   /* Bildirim kaydı mesaj gönderimini veya pencerenin kapanmasını bekletmesin. */
+   sb.from('notifications').insert({user_id:recipientId,actor_id:user.id,type:'new_message',entity_type:'conversation',entity_id:conversationId,title:'Yeni mesaj',body:(profile?.display_name||'Bir kullanıcı')+' sana mesaj gönderdi.'}).then(({error})=>{if(error)console.warn('Mesaj bildirimi kaydedilemedi:',error)});
   }catch(err){toast('Mesaj gönderilemedi: '+(err?.message||'Bir hata oluştu.'))}
   finally{storyDmSend.disabled=false}
  });
