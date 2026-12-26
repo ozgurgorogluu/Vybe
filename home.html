@@ -2192,9 +2192,9 @@ modal.querySelector('.vybe-location-current').addEventListener('click',()=>{if(!
     const copy=()=>{const c=makePart('span','vybe-look-copy');c.append(makePart('b','',title),makePart('small','',artist));return c};
     card.className='vybe-sticker-layer vybe-music-sticker vybe-music-style-'+key;
     card.dataset.musicStyle=key;
-    card.style.display=key==='hidden'?'none':'';
-    card.replaceChildren();
+    card.style.display='';
     if(key==='hidden'){
+     card.style.width='76px';card.style.height='76px';card.style.minWidth='76px';card.style.minHeight='76px';card.style.maxWidth='none';card.style.padding='0';card.style.border='0';card.style.borderRadius='50%';card.style.background='transparent';card.style.boxShadow='none';card.style.filter='none';card.style.opacity='0';card.style.textShadow='none';card.style.pointerEvents='auto';card.setAttribute('aria-label','Görünmez müzik etiketi; dokunarak sonraki stile geç');card.replaceChildren();
      grid.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.style===key));
      window.vybeStoryLocalMusic.style=key;
      return;
