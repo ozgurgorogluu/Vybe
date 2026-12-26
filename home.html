@@ -1114,7 +1114,7 @@ async function openStoryGroup(ownerId){
  let pollRealtimeChannels=[],storyMusicAudio=null,storyMusicStopTimer=null;
  let liveActivityQueue=0,liveActivitySeen=new Set();
  async function showStoryLiveActivityNow(kind,row){
-  const st=currentStory();if(!st||st.user_id!==user.id||!row)return;
+  const st=currentStory();if(!st||st.user_id!==user.id||!row||!layer.querySelector('#storyActivitySheet')?.hidden)return;
   const reactionText=String(row.reaction||'');const isLike=kind==='reaction'&&(['❤️','♥','❤','like'].includes(reactionText.toLowerCase()));
   const key=row.id?kind+':'+row.id:null;if(key&&liveActivitySeen.has(key))return;if(key)liveActivitySeen.add(key);
   const viewer=layer.querySelector('.story-full-viewer');if(!viewer)return;
@@ -1515,7 +1515,7 @@ layer.querySelector('#storyHeart').addEventListener('click',async()=>{
    }
   }
  }
- layer.querySelector('#storyActivityOpen').addEventListener('click',async()=>{pause();activitySheet.hidden=false;ownerMoreSheet.hidden=true;await loadStoryActivity()});
+ layer.querySelector('#storyActivityOpen').addEventListener('click',async()=>{pause();layer.querySelectorAll('.story-live-activity').forEach(node=>{node.getAnimations?.().forEach(animation=>animation.cancel());node.remove()});activitySheet.hidden=false;ownerMoreSheet.hidden=true;await loadStoryActivity()});
  layer.querySelector('#storyActivityClose').addEventListener('click',closeOwnerSheets);
  layer.querySelector('#storyOwnerMore').addEventListener('click',()=>{pause();ownerMoreSheet.hidden=false;activitySheet.hidden=true;const st=currentStory();const disabled=st?.metadata?.comments_enabled===false;const toggle=ownerMoreSheet.querySelector('[data-owner-action="comments"]');if(toggle)toggle.textContent=disabled?'Yorum yapmayı aç':'Yorum yapmayı kapat'});
  
