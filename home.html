@@ -1168,7 +1168,10 @@ async function openStoryGroup(ownerId){
   const otherReactions=reactions.filter(row=>!isLikeRow(row)).map(row=>({kind:'reaction',row}));
   const comments=(commentsRes.data||[]).slice().sort((a,b)=>new Date(a.created_at)-new Date(b.created_at)).map(row=>({kind:'comment',row}));
   const recent=[...likes,...otherReactions,...comments].slice(0,10);
-  for(const item of recent){if(currentStory()?.id!==storyId)return;await showStoryLiveActivity(item.kind,item.row)}
+  const likeItems=recent.filter(item=>item.kind==='reaction'&&isLikeRow(item.row));
+  const remainingItems=recent.filter(item=>!likeItems.includes(item));
+  await Promise.all(likeItems.map((item,index)=>new Promise(resolve=>setTimeout(resolve,index*100)).then(()=>{if(currentStory()?.id!==storyId)return;return showStoryLiveActivityNow(item.kind,item.row)})));
+  for(const item of remainingItems){if(currentStory()?.id!==storyId)return;await showStoryLiveActivity(item.kind,item.row)}
  }
  const stopStoryMusic=()=>{if(storyMusicStopTimer){clearTimeout(storyMusicStopTimer);storyMusicStopTimer=null}if(storyMusicAudio){storyMusicAudio.pause();storyMusicAudio.removeAttribute('src');storyMusicAudio.load();storyMusicAudio=null}};
  function render(){
