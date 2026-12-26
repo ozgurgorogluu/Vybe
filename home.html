@@ -3604,4 +3604,21 @@ init();
  display:flex!important;flex-direction:column!important;gap:0!important;
 }
 .story-fullscreen .story-full-viewer.own-story #storyShareSheet[hidden]{display:none!important}
+
+/* Hikaye panelleri acilinca alt araclar panelin arkasinda kalir */
+.story-fullscreen .story-full-viewer.own-story #storyOwnerTools{
+ position:absolute!important;
+ z-index:1!important;
+}
+.story-fullscreen .story-full-viewer.own-story #storyActivitySheet,
+.story-fullscreen .story-full-viewer.own-story #storyShareSheet,
+.story-fullscreen .story-full-viewer.own-story #storyOwnerMoreSheet{
+ position:absolute!important;
+ z-index:100!important;
+}
+.story-fullscreen .story-full-viewer.own-story #storyShareSheet[hidden],
+.story-fullscreen .story-full-viewer.own-story #storyActivitySheet[hidden],
+.story-fullscreen .story-full-viewer.own-story #storyOwnerMoreSheet[hidden]{
+ display:none!important;
+}
 </style>
