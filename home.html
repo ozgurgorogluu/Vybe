@@ -1121,17 +1121,32 @@ async function openStoryGroup(ownerId){
   const actorId=kind==='comment'?row.author_id:row.user_id;
   if(actorId&&actorId!==user.id){const {data}=await sb.from('profiles').select('display_name,username,avatar_url').eq('id',actorId).maybeSingle();person=data||{}}
   if(currentStory()?.id!==row.story_id)return;
-  const card=document.createElement('div');
-  card.style.cssText='position:absolute;z-index:35;left:16px;bottom:calc(env(safe-area-inset-bottom) + 104px);max-width:min(82%,340px);display:flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid #ffffff35;border-radius:18px;background:rgba(20,15,32,.88);backdrop-filter:blur(14px);color:#fff;box-shadow:0 8px 28px #0008;pointer-events:none;opacity:0;transform:translateY(16px) scale(.96)';
-  if(person.avatar_url){const avatar=document.createElement('img');avatar.src=person.avatar_url;avatar.alt='';avatar.style.cssText='width:34px;height:34px;flex:0 0 34px;border-radius:50%;object-fit:cover';card.append(avatar)}
-  const copy=document.createElement('span');copy.style.cssText='display:flex;flex-direction:column;gap:3px;min-width:0;font-size:13px;line-height:1.3';
-  const name=document.createElement('b');name.textContent=person.display_name||person.username||'Bir kullanıcı';copy.append(name);
-  const body=document.createElement('span');
-  if(kind==='comment'){body.textContent=String(row.body||'').slice(0,110)}
-  else{body.textContent=String(row.reaction||'❤️');body.style.fontSize='25px'}
-  copy.append(body);card.append(copy);viewer.append(card);liveActivityQueue++;
-  const motion=card.animate([{opacity:0,transform:'translateY(16px) scale(.96)'},{opacity:1,transform:'translateY(0) scale(1)',offset:.12},{opacity:1,transform:'translateY(0) scale(1)',offset:.78},{opacity:0,transform:'translateY(-10px) scale(.98)'}],{duration:3000,easing:'ease-out'});
+  const isReaction=kind!=='comment';
+  const card=document.createElement('div');card.className='story-live-activity';card.dataset.storyId=String(row.story_id);
+  if(isReaction){
+   const emoji=String(row.reaction||'❤️');
+   card.textContent=emoji==='like'?'❤️':emoji;
+   card.style.cssText='position:absolute;z-index:36;left:28px;bottom:calc(env(safe-area-inset-bottom) + 164px);font-size:34px;line-height:1;pointer-events:none;filter:drop-shadow(0 3px 8px #0009);opacity:0;transform:translateY(12px) scale(.55)';
+  }else{
+   card.style.cssText='position:absolute;z-index:35;left:16px;bottom:calc(env(safe-area-inset-bottom) + 104px);max-width:min(82%,340px);display:flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid #ffffff35;border-radius:18px;background:rgba(20,15,32,.88);backdrop-filter:blur(14px);color:#fff;box-shadow:0 8px 28px #0008;pointer-events:none;opacity:0;transform:translateY(16px) scale(.96)';
+   if(person.avatar_url){const avatar=document.createElement('img');avatar.src=person.avatar_url;avatar.alt='';avatar.style.cssText='width:34px;height:34px;flex:0 0 34px;border-radius:50%;object-fit:cover';card.append(avatar)}
+   const copy=document.createElement('span');copy.style.cssText='display:flex;flex-direction:column;gap:3px;min-width:0;font-size:13px;line-height:1.3';
+   const name=document.createElement('b');name.textContent=person.display_name||person.username||'Bir kullanıcı';copy.append(name);
+   const body=document.createElement('span');body.textContent=String(row.body||'').slice(0,110);copy.append(body);card.append(copy);
+  }
+  viewer.append(card);liveActivityQueue++;
+  const motion=card.animate(isReaction?[
+   {opacity:0,transform:'translateY(12px) scale(.55)'},
+   {opacity:1,transform:'translateY(-8px) scale(1.2)',offset:.35},
+   {opacity:0,transform:'translateY(-42px) scale(.9)'}
+  ]:[
+   {opacity:0,transform:'translateY(12px) scale(.96)'},
+   {opacity:1,transform:'translateY(0) scale(1)',offset:.18},
+   {opacity:1,transform:'translateY(0) scale(1)',offset:.72},
+   {opacity:0,transform:'translateY(-8px) scale(.98)'}
+  ],{duration:500,easing:'ease-out'});
   await new Promise(resolve=>{motion.onfinish=()=>{card.remove();liveActivityQueue=Math.max(0,liveActivityQueue-1);resolve()};motion.oncancel=()=>{card.remove();liveActivityQueue=Math.max(0,liveActivityQueue-1);resolve()}});
+
  }
  async function replayRecentStoryActivity(storyId){
   const st=currentStory();if(!st||st.id!==storyId||st.user_id!==user.id)return;
@@ -1141,13 +1156,14 @@ async function openStoryGroup(ownerId){
   ]);
   if(currentStory()?.id!==storyId)return;
   const recent=[...(commentsRes.data||[]).map(row=>({kind:'comment',row})),...(reactionsRes.data||[]).map(row=>({kind:'reaction',row}))]
-   .sort((a,b)=>new Date(a.row.created_at)-new Date(b.row.created_at)).slice(-3);
+   .sort((a,b)=>new Date(a.row.created_at)-new Date(b.row.created_at)).slice(-10);
   for(const item of recent){if(currentStory()?.id!==storyId)return;await showStoryLiveActivity(item.kind,item.row)}
  }
  const stopStoryMusic=()=>{if(storyMusicStopTimer){clearTimeout(storyMusicStopTimer);storyMusicStopTimer=null}if(storyMusicAudio){storyMusicAudio.pause();storyMusicAudio.removeAttribute('src');storyMusicAudio.load();storyMusicAudio=null}};
  function render(){
   stopStoryMusic();const previousStoryVideo=layer.querySelector('#storyMediaSlot video');if(previousStoryVideo){previousStoryVideo.pause();previousStoryVideo.removeAttribute('src');previousStoryVideo.load()}pollRealtimeChannels.forEach(ch=>sb.removeChannel(ch));pollRealtimeChannels=[];
   const g=currentGroup(),st=currentStory();if(!g||!st){close();return}
+  layer.querySelectorAll('.story-live-activity').forEach(node=>node.remove());liveActivitySeen=new Set();liveActivityQueue=0;
   clearTimeout(timer);remaining=duration(st);
   const name=g.profile?.display_name||'VYBE üyesi';
   layer.querySelector('#storyOwnerName').textContent=name;
