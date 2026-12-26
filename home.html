@@ -2190,6 +2190,7 @@ modal.querySelector('.vybe-location-current').addEventListener('click',()=>{if(!
     const coverSrc=window.vybeStoryLocalMusic?.coverUrl||card.dataset.musicCoverUrl||oldImg?.currentSrc||oldImg?.getAttribute('src')||(selectedTrack?.cover_path?publicAudioUrl(selectedTrack.cover_path):'');
     const makeCover=(cls='vybe-look-cover')=>{const holder=makePart('span',cls);if(coverSrc){const img=document.createElement('img');img.src=coverSrc;img.alt=title+' albüm kapağı';img.loading='eager';img.onerror=()=>{holder.replaceChildren();holder.textContent='♫';holder.classList.add('vybe-cover-fallback')};holder.append(img)}else{holder.textContent='♫';holder.classList.add('vybe-cover-fallback')}return holder};
     const copy=()=>{const c=makePart('span','vybe-look-copy');c.append(makePart('b','',title),makePart('small','',artist));return c};
+    card.replaceChildren();
     card.className='vybe-sticker-layer vybe-music-sticker vybe-music-style-'+key;
     card.dataset.musicStyle=key;
     card.style.display='';
