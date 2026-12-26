@@ -3160,22 +3160,6 @@ init();
 .vybe-look-orbit-track{position:absolute;inset:5px;border:2px solid #c084fc;border-left-color:transparent;border-radius:50%;box-shadow:0 0 12px #a855f7;animation:vybeRealOrbit 2.4s linear infinite}
 .vybe-look-orbit-satellite{position:absolute;top:2px;left:33px;width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 12px #e879f9;transform-origin:3px 33px;animation:vybeRealOrbit 2.4s linear infinite}
 @media(prefers-reduced-motion:reduce){.vybe-look-holo-panel,.vybe-look-3d-frame,.vybe-look-eq-bars i,.vybe-look-lyric-lines,.vybe-look-ring,.vybe-look-glass-shine,.vybe-look-particle-field i,.vybe-look-orbit-track,.vybe-look-orbit-satellite{animation:none!important}}
-/* Kendi hikâyesi: altta izleyenlerin yuvarlak profil fotoğrafları */
-.story-owner-tools #storyActivityOpen.story-owner-viewers{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;min-width:0!important;flex:1 1 100%!important;min-height:54px!important;padding:7px 12px!important;border:1px solid #ffffff38!important;border-radius:16px!important;background:#111827b8!important;text-align:left!important}
-.story-owner-viewer-avatars{display:flex;align-items:center;flex:0 0 auto;padding-left:2px}
-.story-owner-viewer-avatars img,.story-owner-viewer-avatars>span{width:34px;height:34px;min-width:34px;border-radius:50%;object-fit:cover;border:2px solid #17152b;margin-left:-5px;background:#6c4bc0;color:#fff;display:grid;place-items:center;font-size:10px;font-weight:800}
-.story-owner-viewer-avatars img:first-child,.story-owner-viewer-avatars>span:first-child{margin-left:0}
-.story-owner-viewer-avatars .story-owner-viewer-empty{background:#ffffff16;color:#d7c9ff;font-size:19px}
-.story-owner-viewer-label{font-size:13px;font-weight:800;color:#fff;white-space:nowrap}
-
-
-/* Hikâye hareketleri: izleyenler ve etkileşim sayıları tek dokunulabilir alanda */
-.story-owner-tools #storyActivityOpen.story-owner-viewers{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:center!important;gap:8px!important;min-width:0!important;flex:1 1 100%!important;min-height:72px!important;padding:9px 12px!important;border:1px solid #ffffff38!important;border-radius:16px!important;background:#111827d9!important;text-align:left!important}
-.story-owner-viewer-top{display:flex;align-items:center;gap:10px;min-width:0}
-.story-owner-activity-meta{display:flex;align-items:center;flex-wrap:wrap;gap:7px 14px;padding-left:2px;color:#d9d5e8;font-size:11px;font-weight:650}
-.story-owner-activity-meta span{white-space:nowrap}
-.story-owner-activity-meta b{color:#fff;font-weight:850}
-
 </style>
 
 
@@ -3233,6 +3217,19 @@ init();
 .vybe-music-sticker .vybe-look-cover,.vybe-music-sticker .vybe-look-eq-cover,.vybe-music-sticker .vybe-music-sticker-disc,.vybe-music-sticker .vybe-kaset-window{position:relative;overflow:hidden}
 .vybe-music-sticker .vybe-look-cover img,.vybe-music-sticker .vybe-look-eq-cover img,.vybe-music-sticker .vybe-music-sticker-disc img,.vybe-music-sticker .vybe-kaset-window img{display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;position:absolute!important;inset:0!important;border-radius:inherit!important}
 .vybe-music-sticker .vybe-cover-fallback{background:linear-gradient(135deg,#7c3aed,#171225)!important;color:#fff!important}
+
+/* Kendi hikâyesi: izleyenler ve etkileşim sayıları */
+.story-owner-tools #storyActivityOpen.story-owner-viewers{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:center!important;gap:8px!important;min-width:0!important;flex:1 1 100%!important;min-height:72px!important;padding:9px 12px!important;border:1px solid #ffffff38!important;border-radius:16px!important;background:#111827d9!important;text-align:left!important}
+.story-owner-viewer-top{display:flex;align-items:center;gap:10px;min-width:0}
+.story-owner-viewer-avatars{display:flex;align-items:center;flex:0 0 auto;padding-left:2px}
+.story-owner-viewer-avatars img,.story-owner-viewer-avatars>span{width:34px;height:34px;min-width:34px;border-radius:50%;object-fit:cover;border:2px solid #17152b;margin-left:-5px;background:#6c4bc0;color:#fff;display:grid;place-items:center;font-size:10px;font-weight:800}
+.story-owner-viewer-avatars img:first-child,.story-owner-viewer-avatars>span:first-child{margin-left:0}
+.story-owner-viewer-avatars .story-owner-viewer-empty{background:#ffffff16;color:#d7c9ff;font-size:19px}
+.story-owner-viewer-label{font-size:13px;font-weight:800;color:#fff;white-space:nowrap}
+.story-owner-activity-meta{display:flex;align-items:center;flex-wrap:wrap;gap:7px 14px;padding-left:2px;color:#d9d5e8;font-size:11px;font-weight:650}
+.story-owner-activity-meta span{white-space:nowrap}
+.story-owner-activity-meta b{color:#fff;font-weight:850}
+</style>
 /* Kendi hikâyesi: altta izleyenlerin yuvarlak profil fotoğrafları */
 .story-owner-tools #storyActivityOpen.story-owner-viewers{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;min-width:0!important;flex:1 1 100%!important;min-height:54px!important;padding:7px 12px!important;border:1px solid #ffffff38!important;border-radius:16px!important;background:#111827b8!important;text-align:left!important}
 .story-owner-viewer-avatars{display:flex;align-items:center;flex:0 0 auto;padding-left:2px}
@@ -3248,4 +3245,3 @@ init();
 .story-owner-activity-meta{display:flex;align-items:center;flex-wrap:wrap;gap:7px 14px;padding-left:2px;color:#d9d5e8;font-size:11px;font-weight:650}
 .story-owner-activity-meta span{white-space:nowrap}
 .story-owner-activity-meta b{color:#fff;font-weight:850}
-
