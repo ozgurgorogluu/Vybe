@@ -1539,22 +1539,30 @@ layer.querySelector('#storyHeart').addEventListener('click',async()=>{
   const dm=e.target.closest('[data-story-dm]');
   if(dm){e.preventDefault();storyDmTargetId=dm.dataset.storyDm;storyDmTargetName=dm.dataset.storyDmName||'VYBE üyesi';storyDmPeer.textContent=storyDmTargetName;const avatarUrl=dm.dataset.storyDmAvatar||'';storyDmAvatar.src=avatarUrl;storyDmAvatar.hidden=!avatarUrl;storyDmInput.value='';storyDmOverlay.style.display='';storyDmOverlay.hidden=false;refreshStoryKeyboard();storyDmInput.focus({preventScroll:true});return}
  });
- layer.querySelector('#storyDmForm').addEventListener('submit',async e=>{
-  e.preventDefault();const body=storyDmInput.value.trim();if(!storyDmTargetId){toast('Mesaj gönderilecek kişi bulunamadı.');return}if(!body){storyDmInput.focus({preventScroll:true});return}
+ const sendStoryDm=async()=>{
+  const body=storyDmInput.value.trim();
+  if(storyDmSend.disabled)return;
+  if(!storyDmTargetId){toast('Mesaj gönderilecek kişi bulunamadı. Pencereyi kapatıp tekrar aç.');return}
+  if(!body){toast('Önce mesajını yaz.');storyDmInput.focus({preventScroll:true});return}
   storyDmSend.disabled=true;
   try{
    const {data:conversationId,error:chatError}=await sb.rpc('start_direct_conversation',{p_peer_id:storyDmTargetId});
-   if(chatError||!conversationId)throw chatError||new Error('Sohbet oluşturulamadı.');
+   if(chatError)throw chatError;
+   if(!conversationId)throw new Error('Sohbet oluşturulamadı.');
    const {error:messageError}=await sb.from('messages').insert({conversation_id:conversationId,sender_id:user.id,body,message_type:'text'});
    if(messageError)throw messageError;
    const recipientId=storyDmTargetId;
+   closeStoryDm(true);
    toast('Mesaj gönderildi.');
-   closeStoryDm();
-   /* Bildirim kaydı mesaj gönderimini veya pencerenin kapanmasını bekletmesin. */
    sb.from('notifications').insert({user_id:recipientId,actor_id:user.id,type:'new_message',entity_type:'conversation',entity_id:conversationId,title:'Yeni mesaj',body:(profile?.display_name||'Bir kullanıcı')+' sana mesaj gönderdi.'}).then(({error})=>{if(error)console.warn('Mesaj bildirimi kaydedilemedi:',error)});
-  }catch(err){toast('Mesaj gönderilemedi: '+(err?.message||'Bir hata oluştu.'))}
-  finally{storyDmSend.disabled=false}
- });
+  }catch(err){
+   console.error('Hikâye hareketlerinden DM gönderilemedi:',err);
+   toast('Mesaj gönderilemedi: '+(err?.message||err?.details||'Bilinmeyen hata'));
+  }finally{storyDmSend.disabled=false}
+ };
+ layer.querySelector('#storyDmForm').addEventListener('submit',e=>{e.preventDefault();sendStoryDm()});
+ storyDmSend.addEventListener('click',e=>{e.preventDefault();sendStoryDm()});
+
  layer.querySelector('#storyOwnerMore').addEventListener('click',()=>{pause();ownerMoreSheet.hidden=false;activitySheet.hidden=true;const st=currentStory();const disabled=st?.metadata?.comments_enabled===false;const toggle=ownerMoreSheet.querySelector('[data-owner-action="comments"]');if(toggle)toggle.textContent=disabled?'Yorum yapmayı aç':'Yorum yapmayı kapat'});
  
 
