@@ -933,12 +933,58 @@ async function optimizeVYBEImage(file){
   return new File([blob],(file.name.replace(/\\.[^.]+$/,'')||'vybe-photo')+'.'+ext,{type:outputType,lastModified:Date.now()});
  }catch(err){console.warn('Fotoğraf optimize edilemedi, orijinal dosya kullanılacak:',err);return file}
 }
+async function compressVYBEStoryVideo(file){
+ if(!file?.type?.startsWith('video/'))return file;
+ if(typeof MediaRecorder==='undefined')throw new Error('Bu tarayıcı videoyu küçülterek kaydetmeyi desteklemiyor. iPhone’da Safari’nin güncel sürümünü kullan.');
+ const video=document.createElement('video');video.muted=false;video.playsInline=true;video.setAttribute('playsinline','');video.preload='auto';
+ const url=URL.createObjectURL(file);video.src=url;
+ let audioContext=null,sourceNode=null,raf=0,recorder=null;
+ try{
+  await new Promise((resolve,reject)=>{video.onloadedmetadata=resolve;video.onerror=()=>reject(new Error('Video açılamadı.'));});
+  const duration=Number.isFinite(vybeTrimEnd)?Math.min(video.duration,vybeTrimEnd):Math.min(video.duration,60);
+  const start=Math.max(0,Math.min(Number(vybeTrimStart)||0,Math.max(0,duration-.2)));
+  const end=Math.min(video.duration,Math.max(start+.2,duration));
+  if(end-start>60.1)throw new Error('Hikâye videosu en fazla 60 saniye olabilir.');
+  const portrait=video.videoHeight>=video.videoWidth;
+  const scale=Math.min(1,1280/Math.max(video.videoWidth,video.videoHeight));
+  const width=Math.max(2,Math.round(video.videoWidth*scale/2)*2),height=Math.max(2,Math.round(video.videoHeight*scale/2)*2);
+  const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
+  const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw new Error('Video dönüştürme başlatılamadı.');
+  if(!canvas.captureStream)throw new Error('Bu iPhone tarayıcısı video dönüştürmeyi desteklemiyor. Safari’yi güncelle.');
+  const stream=canvas.captureStream(24);
+  try{
+   const AudioCtx=window.AudioContext||window.webkitAudioContext;
+   if(AudioCtx){audioContext=new AudioCtx();await audioContext.resume();sourceNode=audioContext.createMediaElementSource(video);const audioOut=audioContext.createMediaStreamDestination();sourceNode.connect(audioOut);sourceNode.connect(audioContext.destination);audioOut.stream.getAudioTracks().forEach(t=>stream.addTrack(t));}
+  }catch(audioErr){console.warn('Hikâye sesi dönüştürme akışına eklenemedi:',audioErr)}
+  const mime=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported?.(t));
+  if(!mime)throw new Error('Bu cihazın desteklediği video kayıt biçimi bulunamadı.');
+  const chunks=[];recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:1700000,audioBitsPerSecond:96000});
+  const stopped=new Promise((resolve,reject)=>{recorder.onstop=resolve;recorder.onerror=()=>reject(new Error('Video sıkıştırılırken hata oluştu.'))});
+  await new Promise((resolve,reject)=>{video.currentTime=start;video.onseeked=resolve;video.onerror=()=>reject(new Error('Video başlangıç noktası okunamadı.'))});
+  recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};
+  recorder.start(500);
+  const draw=()=>{if(video.readyState>=2)ctx.drawImage(video,0,0,width,height);if(video.currentTime>=end||video.ended){if(recorder.state!=='inactive')recorder.stop();return}raf=requestAnimationFrame(draw)};
+  await video.play();
+  draw();
+  await stopped;
+  cancelAnimationFrame(raf);
+  const type=mime.startsWith('video/mp4')?'video/mp4':'video/webm';
+  const blob=new Blob(chunks,{type});
+  if(!blob.size)throw new Error('Sıkıştırılmış video oluşturulamadı.');
+  const ext=type==='video/mp4'?'mp4':'webm';
+  return new File([blob],'vybe-story-'+Date.now()+'.'+ext,{type,lastModified:Date.now()});
+ }finally{
+  cancelAnimationFrame(raf);try{if(recorder&&recorder.state!=='inactive')recorder.stop()}catch(_){}
+  try{video.pause();video.removeAttribute('src');video.load();URL.revokeObjectURL(url)}catch(_){}
+  try{sourceNode?.disconnect();await audioContext?.close()}catch(_){}
+ }
+}
 async function uploadVYBEMedia(file,folder){
  if(!file)return null;
  const uploadSource=await convertVYBEHEIF(file);
  const allowed=['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','video/quicktime'];
  if(!allowed.includes(uploadSource.type))throw new Error('Bu dosya türüne izin verilmiyor.');
- const uploadFile=uploadSource.type.startsWith('image/')?await optimizeVYBEImage(uploadSource):uploadSource;
+ let uploadFile=uploadSource.type.startsWith('image/')?await optimizeVYBEImage(uploadSource):uploadSource;if(folder==='stories'&&uploadFile.type.startsWith('video/')){if(typeof vybeTrimStart!=='undefined'&&(vybeTrimStart>0||Number.isFinite(vybeTrimEnd))){toast('Video hazırlanıyor...');uploadFile=await compressVYBEStoryVideo(uploadFile)}}
  if(uploadFile.size>50*1024*1024)throw new Error('Fotoğraf/video 50 MB sınırını aşıyor. Daha küçük bir dosya seç.');
  const ext=uploadFile.type==='image/jpeg'?'jpg':uploadFile.type==='image/png'?'png':uploadFile.type==='image/webp'?'webp':uploadFile.type==='image/gif'?'gif':uploadFile.type==='video/mp4'?'mp4':uploadFile.type==='video/webm'?'webm':uploadFile.type==='video/quicktime'?'mov':'bin';
  const path=user.id+'/'+folder+'/'+crypto.randomUUID()+'.'+ext;
