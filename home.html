@@ -885,6 +885,27 @@ button,button:hover,button:active,button:focus{background:transparent!important;
   body:has(#page-profile.active) #page-profile .vybe-profile-brand{padding-top:0!important;}
 }
 </style>
+
+<style id="vybe-shared-planet-background">
+/* Extend the profile's violet planet atmosphere to every other app screen. */
+body:not(:has(#page-profile.active)){
+  background-color:#030208!important;
+  background-image:
+    radial-gradient(ellipse 105vw 68vw at 112% 24%,transparent 0 43%,#a52bff45 43.2%,#6c18a455 43.6%,transparent 44.5%),
+    radial-gradient(ellipse 92vw 59vw at 112% 24%,#a51aff20 0%,#7115bd28 25%,#30104e50 47%,#090410 69%,transparent 73%),
+    repeating-linear-gradient(165deg,transparent 0 7px,#b66aff08 8px,#b66aff08 9px,transparent 10px 16px),
+    radial-gradient(ellipse at 10% 78%,#4b126b20,transparent 52%),
+    #030208!important;
+  background-attachment:fixed!important;
+  background-repeat:no-repeat!important;
+}
+body:not(:has(#page-profile.active)) .app,
+body:not(:has(#page-profile.active)) .main,
+body:not(:has(#page-profile.active)) .section{
+  background:transparent!important;
+}
+</style>
+
 </head>
 <body><div class="app">
 <aside><div class="brand">VYBE</div><nav class="nav" id="sideNav">
