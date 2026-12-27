@@ -1252,10 +1252,14 @@ async function openStoryGroup(ownerId){
   for(const item of remainingItems){if(currentStory()?.id!==storyId)return;await showStoryLiveActivity(item.kind,item.row)}
  }
  const stopStoryMusic=()=>{if(storyMusicStopTimer){clearTimeout(storyMusicStopTimer);storyMusicStopTimer=null}if(storyMusicAudio){storyMusicAudio.pause();storyMusicAudio.removeAttribute('src');storyMusicAudio.load();storyMusicAudio=null}};
- function render(){
+ async function render(){
   finalizeStoryAnalyticsEvent();
   stopStoryMusic();const previousStoryVideo=layer.querySelector('#storyMediaSlot video');if(previousStoryVideo){previousStoryVideo.pause();previousStoryVideo.removeAttribute('src');previousStoryVideo.load()}pollRealtimeChannels.forEach(ch=>sb.removeChannel(ch));pollRealtimeChannels=[];
   const g=currentGroup(),st=currentStory();if(!g||!st){close();return}
+  const {data:latestStory,error:latestStoryError}=await sb.from('stories').select('metadata').eq('id',st.id).maybeSingle();
+  if(latestStoryError)console.warn('Hikâye ayarları yenilenemedi:',latestStoryError.message);
+  if(latestStory)st.metadata=latestStory.metadata||{};
+  if(currentStory()?.id!==st.id)return;
   layer.querySelectorAll('.story-live-activity').forEach(node=>node.remove());liveActivitySeen=new Set();liveActivityQueue=0;
   clearTimeout(timer);remaining=duration(st);storyEventStoryId=st.user_id===user.id?null:st.id;storyEventWatchedMs=0;storyEventSegmentStartedAt=0;if(storyEventStoryId)logStoryAnalyticsEvent('started',0,storyEventStoryId);
   const name=g.profile?.display_name||'VYBE üyesi';
@@ -1533,7 +1537,11 @@ layer.querySelector('#storySave').addEventListener('click',async()=>{
  mentionBox.addEventListener('click',e=>{const b=e.target.closest('[data-mention-user]');if(!b)return;const p=mentionMatches.find(x=>x.id===b.dataset.mentionUser);if(!p)return;if(!selectedStoryMentions.includes(p.id))selectedStoryMentions.push(p.id);const pos=commentInput.selectionStart,before=commentInput.value.slice(0,pos),after=commentInput.value.slice(pos);commentInput.value=before.replace(/@([\w.]{0,24})$/,'@'+p.username+' ')+after;mentionBox.hidden=true;commentInput.focus()});
  let storyCommentSending=false;
  const sendStoryComment=async()=>{
-  const st=currentStory(),body=commentInput.value.trim();if(st?.metadata?.comments_enabled===false){toast('Bu hikâyede yorumlar kapalı.');return}if(!body||storyCommentSending)return;
+  const st=currentStory(),body=commentInput.value.trim();if(!st)return;
+  const {data:latestStory,error:latestStoryError}=await sb.from('stories').select('metadata').eq('id',st.id).maybeSingle();
+  if(latestStoryError){toast('Yorum ayarı doğrulanamadı. Tekrar dene.');return}
+  if(latestStory?.metadata?.comments_enabled===false){st.metadata=latestStory.metadata;layer.querySelector('#storyCommentOpen').hidden=true;layer.querySelector('#storyCommentSheet').hidden=true;toast('Bu hikâyede yorumlar kapalı.');return}
+  if(!body||storyCommentSending)return;
   storyCommentSending=true;
   const mentions=[...selectedStoryMentions];
   const {error:replyError}=await sb.from('story_comments').insert({story_id:st.id,author_id:user.id,body,mentions});
