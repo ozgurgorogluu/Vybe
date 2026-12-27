@@ -1188,7 +1188,7 @@ async function loadStories(){
  const allowedIds=[...new Set([user.id,...followRows.map(x=>x.following_id).filter(Boolean),...(acceptedResult.data||[]).map(x=>x.owner_id)])];
  const {data,error}=await sb.from('stories').select('id,user_id,media_url,media_type,caption,metadata,created_at,expires_at,profile:profiles!stories_user_id_fkey(display_name,avatar_url,username)').in('user_id',allowedIds).gt('expires_at',new Date().toISOString()).order('created_at',{ascending:true}).limit(160);
  if(error){box.innerHTML='<div class="muted">Hikâyeler yüklenemedi.</div>';console.warn(error);return}
- const rows=(data||[]).filter(x=>(x.user_id!==user.id||x.metadata?.archived!==true)&&!(x.user_id!==user.id&&(vybeStorySettings.muted_user_ids||[]).includes(x.user_id)));
+ const rows=(data||[]).filter(x=>{const m=x.metadata||{};if(x.user_id===user.id)return m.archived!==true;if((vybeStorySettings.muted_user_ids||[]).includes(x.user_id))return false;if(m.archived===true||(Array.isArray(m.hidden_from_ids)&&m.hidden_from_ids.includes(user.id)))return false;if(m.visibility==='close_friends'&&!(Array.isArray(m.close_friends_ids)&&m.close_friends_ids.includes(user.id)))return false;return true});
  const ids=rows.map(x=>x.id),inviteBox=$('storyInviteBar');
  const [viewsResult,invitesResult]=await Promise.all([
   ids.length?sb.from('story_views').select('story_id').eq('viewer_id',user.id).in('story_id',ids):Promise.resolve({data:[]}),
@@ -1231,11 +1231,11 @@ async function openStoryGroup(ownerId){
  let groupIndex=groups.findIndex(g=>g.ownerId===ownerId);
  if(groupIndex<0){
   const {data,error}=await sb.from('stories').select('id,user_id,media_url,media_type,caption,metadata,created_at,expires_at,profile:profiles!stories_user_id_fkey(display_name,avatar_url,username)').eq('user_id',ownerId).gt('expires_at',new Date().toISOString()).order('created_at',{ascending:true}).limit(50);
-  const visibleStories=(data||[]).filter(x=>ownerId!==user.id||x.metadata?.archived!==true);
+  const visibleStories=(data||[]).filter(x=>{const m=x.metadata||{};if(ownerId===user.id)return m.archived!==true;if(m.archived===true||(Array.isArray(m.hidden_from_ids)&&m.hidden_from_ids.includes(user.id)))return false;if(m.visibility==='close_friends'&&!(Array.isArray(m.close_friends_ids)&&m.close_friends_ids.includes(user.id)))return false;return true});
   if(error||!visibleStories.length){toast('Bu kullanıcının görüntülenebilir hikâyesi yok.');return}
   groups=[...groups,{ownerId,items:visibleStories,profile:visibleStories[0].profile||{},allSeen:false}];groupIndex=groups.length-1;
  }
- let storyIndex=0,timer=null,startedAt=0,remaining=5500,paused=false,layer=null,progressFrame=null;
+ let storyIndex=0,timer=null,accessPoll=null,startedAt=0,remaining=5500,paused=false,layer=null,progressFrame=null;
  const storyPageScrollY=window.scrollY||window.pageYOffset||0,storyLayoutViewportHeight=window.innerHeight,storyHtmlOverflow=document.documentElement.style.overflow,storyBodyOverflow=document.body.style.overflow;
  document.documentElement.classList.add('story-keyboard-lock');document.body.classList.add('story-keyboard-lock');document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden';
  const duration=st=>{const clipStart=Math.max(0,Number(st.metadata?.video_clip_start)||0),clipEnd=Number(st.metadata?.video_clip_end)||0;if(st.media_type==='video'&&clipEnd>clipStart)return Math.min(60000,(clipEnd-clipStart)*1000);const selectedMs=Math.max(0,Math.min(60000,(Number(st.metadata?.story_duration)||0)*1000));if(selectedMs>0)return selectedMs;const musicMs=Math.max(0,Math.min(60000,(Number(st.metadata?.music_sticker?.duration)||0)*1000));const base=st.media_type==='video'?Math.max(5000,Math.min(60000,((Number(st.duration)||12)*1000))):4500;return Math.max(base,musicMs)};
@@ -1257,7 +1257,7 @@ async function openStoryGroup(ownerId){
   logStoryAnalyticsEvent(eventType,storyEventWatchedMs,storyEventStoryId);
   storyEventStoryId=null;storyEventWatchedMs=0;
  }
- const close=()=>{document.querySelectorAll('.vybe-owner-caption-editor,.vybe-owner-mentions-editor').forEach(el=>el.remove());finalizeStoryAnalyticsEvent();stopStoryMusic();const closingStoryVideo=layer.querySelector('#storyMediaSlot video');if(closingStoryVideo){closingStoryVideo.pause();closingStoryVideo.removeAttribute('src');closingStoryVideo.load()}pollRealtimeChannels.forEach(ch=>sb.removeChannel(ch));pollRealtimeChannels=[];removeStoryKeyboardListeners();clearTimeout(timer);cancelAnimationFrame(progressFrame);document.querySelectorAll('.story-heart-flight').forEach(el=>{el.getAnimations().forEach(a=>a.cancel());el.remove()});layer.remove();document.documentElement.classList.remove('story-keyboard-lock');document.body.classList.remove('story-keyboard-lock');document.documentElement.style.overflow=storyHtmlOverflow;document.body.style.overflow=storyBodyOverflow;window.scrollTo(0,storyPageScrollY);document.removeEventListener('keydown',keyHandler);document.removeEventListener('visibilitychange',visibilityHandler);storyPublicProfileClose?.removeEventListener('click',resumeStoryAfterProfile);storyPublicProfileLayer?.removeEventListener('click',resumeStoryAfterProfileBackdrop);loadStories()};
+ const close=()=>{document.querySelectorAll('.vybe-owner-caption-editor,.vybe-owner-mentions-editor').forEach(el=>el.remove());finalizeStoryAnalyticsEvent();stopStoryMusic();const closingStoryVideo=layer.querySelector('#storyMediaSlot video');if(closingStoryVideo){closingStoryVideo.pause();closingStoryVideo.removeAttribute('src');closingStoryVideo.load()}pollRealtimeChannels.forEach(ch=>sb.removeChannel(ch));pollRealtimeChannels=[];if(accessPoll)clearInterval(accessPoll);removeStoryKeyboardListeners();clearTimeout(timer);cancelAnimationFrame(progressFrame);document.querySelectorAll('.story-heart-flight').forEach(el=>{el.getAnimations().forEach(a=>a.cancel());el.remove()});layer.remove();document.documentElement.classList.remove('story-keyboard-lock');document.body.classList.remove('story-keyboard-lock');document.documentElement.style.overflow=storyHtmlOverflow;document.body.style.overflow=storyBodyOverflow;window.scrollTo(0,storyPageScrollY);document.removeEventListener('keydown',keyHandler);document.removeEventListener('visibilitychange',visibilityHandler);storyPublicProfileClose?.removeEventListener('click',resumeStoryAfterProfile);storyPublicProfileLayer?.removeEventListener('click',resumeStoryAfterProfileBackdrop);loadStories()};
  function currentGroup(){return groups[groupIndex]}
  function currentStory(){return currentGroup()?.items[storyIndex]}
  function drawProgress(){
@@ -1434,6 +1434,24 @@ async function openStoryGroup(ownerId){
    .on('postgres_changes',{event:'DELETE',schema:'public',table:'follows',filter:'follower_id=eq.'+user.id},payload=>{if(payload.old?.following_id===st.user_id)enforceCurrentStoryAccess(st.metadata||{})})
    .subscribe();
   pollRealtimeChannels.push(storyFollowChannel);
+  // Realtime aboneliği kaçırılırsa da silme/gizleme/engelleme izleyicide en geç birkaç saniyede uygulanır.
+  accessPoll=setInterval(async()=>{
+   if(currentStory()?.id!==st.id){clearInterval(accessPoll);return}
+   const {data:latest,error:latestError}=await sb.from('stories').select('id,user_id,metadata,expires_at').eq('id',st.id).maybeSingle();
+   if(currentStory()?.id!==st.id)return;
+   if(latestError){console.warn('Hikâye erişim kontrolü:',latestError.message);return}
+   if(!latest|| (latest.expires_at&&new Date(latest.expires_at)<=new Date())){toast('Bu hikâye silindi veya süresi doldu.');close();return}
+   st.metadata=latest.metadata||{};
+   await enforceCurrentStoryAccess(st.metadata);
+   if(currentStory()?.id!==st.id)return;
+   const commentsAllowed=st.metadata.comments_enabled!==false;
+   const repliesAllowed=st.metadata.replies_enabled!==false;
+   const commentButton=layer.querySelector('#storyCommentOpen');
+   if(commentButton){commentButton.hidden=!commentsAllowed;commentButton.style.setProperty('display',commentsAllowed?'':'none','important')}
+   if(!commentsAllowed)layer.querySelector('#storyCommentSheet').hidden=true;
+   const replyForm=layer.querySelector('#storyReplyForm');
+   if(replyForm)replyForm.hidden=st.user_id===user.id||!repliesAllowed;
+  },2500);
   layer.querySelector('.story-full-viewer').classList.toggle('own-story',ownStory);layer.querySelector('#storyOwnerMore').hidden=!ownStory;layer.querySelector('#storyMore').hidden=true;const commentButton=layer.querySelector('#storyCommentOpen');const commentsAllowed=meta.comments_enabled!==false;commentButton.hidden=!commentsAllowed;commentButton.style.setProperty('display',commentsAllowed?'':'none','important');if(!commentsAllowed)layer.querySelector('#storyCommentSheet').hidden=true;
   const slot=layer.querySelector('#storyMediaSlot');
   slot.innerHTML=st.media_type==='video'?'<video class="story-view" playsinline autoplay preload="auto" src="'+esc(st.media_url)+'"></video>':'<img class="story-view" fetchpriority="high" decoding="async" loading="eager" src="'+esc(st.media_url)+'" alt="Hikâye">';
