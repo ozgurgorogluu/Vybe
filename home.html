@@ -715,6 +715,46 @@ button,button:hover,button:active,button:focus{background:transparent!important;
 @media(min-width:700px){.vybe-story-settings-page{align-items:center}.vybe-story-settings-header{width:min(680px,100%);box-sizing:border-box}.vybe-story-settings-scroll{padding-top:24px}}
 </style>
 
+
+<style id="vybe-profile-full-bleed-safe-area">
+/* Profil ekranı dört kenara kadar uzanır; üst kontroller iPhone durum çubuğunun altında kalır. */
+#page-profile.active{
+  position:relative!important;
+  width:100vw!important;max-width:none!important;
+  margin-left:calc(50% - 50vw)!important;margin-right:calc(50% - 50vw)!important;
+  padding:0!important;overflow-x:hidden!important;
+  background:#030208!important;
+}
+#page-profile.active .profile-instagram{
+  box-sizing:border-box!important;
+  width:100%!important;max-width:none!important;
+  min-height:100dvh!important;
+  margin:0!important;
+  padding:calc(env(safe-area-inset-top, 0px) + 8px) 0 calc(env(safe-area-inset-bottom, 0px) + 24px)!important;
+  border:0!important;border-radius:0!important;
+}
+#page-profile.active .vybe-profile-brand{
+  box-sizing:border-box!important;
+  padding:8px 14px 22px!important;
+  padding-top:calc(env(safe-area-inset-top, 0px) + 8px)!important;
+}
+#page-profile.active .profile-topline,
+#page-profile.active .profile-details,
+#page-profile.active .vybe-profile-highlights-head,
+#page-profile.active .vybe-profile-highlights,
+#page-profile.active .profile-content{
+  margin-left:14px!important;margin-right:14px!important;
+}
+@media(max-width:520px){
+  #page-profile.active .profile-instagram{
+    padding:calc(env(safe-area-inset-top, 0px) + 8px) 0 calc(env(safe-area-inset-bottom, 0px) + 24px)!important;
+  }
+  #page-profile.active .vybe-profile-brand{
+    padding:calc(env(safe-area-inset-top, 0px) + 8px) 14px 22px!important;
+  }
+}
+</style>
+
 </head>
 <body><div class="app">
 <aside><div class="brand">VYBE</div><nav class="nav" id="sideNav">
