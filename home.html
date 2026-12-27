@@ -405,7 +405,51 @@ button,button:hover,button:active,button:focus{background:transparent!important;
 
 /* Çıkartma paneli: görselin üzerinde, telefon alt kenarından ekranın ortasına kadar */
 .vybe-edit-panel:has(.vybe-sticker-sheet){position:absolute!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;width:100%!important;height:50%!important;min-height:0!important;max-height:50%!important;box-sizing:border-box!important;overflow-y:auto!important;padding-bottom:calc(14px + env(safe-area-inset-bottom))!important;border-radius:22px 22px 0 0!important}
-\n.vybe-question-sticker-card .sticker-art{display:grid;place-items:center;min-height:110px;width:100%;border-radius:15px;background:linear-gradient(145deg,#21183d,#38245d 55%,#633b87);padding:10px}.vybe-question-sticker-preview{display:grid;gap:5px;width:100%;padding:9px;border-radius:12px;background:#ffffff;color:#242039;text-align:center;box-shadow:0 5px 18px #0004}.vybe-question-sticker-preview b{display:grid;place-items:center;margin:auto;width:25px;height:25px;border-radius:50%;background:#8b6cff;color:#fff;font-size:17px}.vybe-question-sticker-preview small{font-size:10px;font-weight:800}.vybe-question-sticker-preview i{padding:6px;border-radius:7px;background:#f0edf8;color:#77718a;font-size:9px;font-style:normal;text-align:left}\n</style></style><style>
+\n.vybe-question-sticker-card .sticker-art{display:grid;place-items:center;min-height:110px;width:100%;border-radius:15px;background:linear-gradient(145deg,#21183d,#38245d 55%,#633b87);padding:10px}.vybe-question-sticker-preview{display:grid;gap:5px;width:100%;padding:9px;border-radius:12px;background:#ffffff;color:#242039;text-align:center;box-shadow:0 5px 18px #0004}.vybe-question-sticker-preview b{display:grid;place-items:center;margin:auto;width:25px;height:25px;border-radius:50%;background:#8b6cff;color:#fff;font-size:17px}.vybe-question-sticker-preview small{font-size:10px;font-weight:800}.vybe-question-sticker-preview i{padding:6px;border-radius:7px;background:#f0edf8;color:#77718a;font-size:9px;font-style:normal;text-align:left}\n
+/* VYBE exact dark-purple profile visual pass */
+.profile-instagram{color:#fff!important;background:#050509!important}
+.profile-instagram .vybe-profile-brand{display:flex;align-items:center;justify-content:space-between;padding:8px 4px 18px}
+.vybe-profile-wordmark{font-size:30px;font-weight:1000;letter-spacing:-1.8px;font-style:italic;background:linear-gradient(100deg,#fff 8%,#d7b4ff 45%,#8700ff 85%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.vybe-profile-head-actions{display:flex;gap:18px}
+.vybe-profile-head-actions button{width:38px;height:38px;border:0;background:transparent;color:#fff;font-size:31px;line-height:1}
+.profile-instagram .profile-topline{gap:22px;padding:8px 0 12px;align-items:center}
+.profile-instagram .profile-avatar-large{width:clamp(104px,29vw,132px);height:clamp(104px,29vw,132px);border:5px solid #9b00ff;background:#171020;box-shadow:0 0 15px #8b00ff70, inset 0 0 0 3px #08040e}
+.profile-instagram .profile-level{right:auto;left:4px;bottom:-5px;border:2px solid #08050e;background:linear-gradient(100deg,#a900ff,#6d00d8);font-size:12px;padding:5px 12px}
+.profile-instagram .profile-stat{color:#fff}
+.profile-instagram .profile-stat b{font-size:clamp(20px,5vw,25px);font-weight:850}
+.profile-instagram .profile-stat span{font-size:13px;color:#c8c2d2}
+.profile-instagram .vybe-profile-identity{padding:0 4px 0;margin-top:0}
+.vybe-profile-name-row{display:flex;align-items:center;gap:10px}
+.vybe-profile-name-row h2{font-size:22px!important;font-weight:850!important;margin:0!important}
+.vybe-profile-account-caret{font-size:25px;color:#fff}
+.vybe-profile-category{font-size:14px;color:#bcb3c8;margin-top:5px}
+.profile-instagram .profile-details{padding:0 4px 17px}
+.profile-instagram .profile-bio{font-size:15px;color:#f5f1fa;margin:8px 0 5px}
+.profile-instagram .profile-music-display a,.profile-instagram .profile-links-display a{color:#a900ff}
+.profile-instagram .profile-extra-stat{display:none}
+.profile-instagram .profile-action-row{grid-template-columns:1.15fr 1fr 52px;gap:9px;margin-top:20px}
+.profile-instagram .profile-edit-jump{min-height:48px;background:linear-gradient(105deg,#a000ff,#7200df);border:1px solid #b65aff;border-radius:14px;font-size:15px}
+.profile-instagram .profile-wallet-jump{min-height:48px;border-radius:14px;background:#17121f;border:1px solid #30263a;font-size:15px}
+.profile-instagram .profile-action-row:after{content:"♙";display:grid;place-items:center;border:1px solid #30263a;border-radius:14px;background:#17121f;color:#fff;font-size:23px}
+.vybe-profile-highlights-head{display:flex;justify-content:space-between;align-items:center;margin:18px 4px 12px;font-size:16px}
+.vybe-profile-highlights-head button{border:0;background:transparent;color:#b000ff;font-weight:750;font-size:14px}
+.vybe-profile-highlights{min-height:102px;margin:0 -2px 16px}
+.profile-instagram .highlight-profile-tools{display:none}
+.profile-instagram .highlight-profile-list{display:flex;gap:18px;overflow-x:auto;padding:2px 2px 9px;scrollbar-width:none}
+.profile-instagram .highlight-profile-list::-webkit-scrollbar{display:none}
+.profile-instagram .profile-highlight{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:76px;border:0;background:transparent;color:#fff;font-size:13px}
+.profile-instagram .profile-highlight-cover{width:76px;height:76px;border:3px solid #9700ff;border-radius:50%;padding:4px;background:#08050d;box-shadow:0 0 9px #8e00ff55}
+.profile-instagram .profile-highlight-cover img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.profile-instagram .profile-highlight-add .profile-highlight-cover{display:grid;place-items:center;color:#b000ff;font-size:32px}
+.profile-instagram .profile-content{border-top:1px solid #ffffff24;margin-top:5px}
+.profile-instagram .profile-tabs{background:#050509!important;position:sticky;top:0}
+.profile-instagram .profile-tabs button{font-size:25px;color:#9e96a9;padding:14px 5px}
+.profile-instagram .profile-tabs button span{display:none}
+.profile-instagram .profile-tabs button.active{color:#a900ff;border-top:0;box-shadow:inset 0 -3px #a900ff}
+.profile-instagram .profile-gallery{gap:2px}
+.profile-instagram .profile-gallery-item{aspect-ratio:1/1}
+@media(max-width:420px){.profile-instagram .profile-topline{gap:15px}.profile-instagram .profile-stat b{font-size:20px}.profile-instagram .profile-action-row{grid-template-columns:1.15fr 1fr 44px}.profile-instagram .profile-edit-jump,.profile-instagram .profile-wallet-jump{font-size:12px}}
+</style></style><style>
 /* Hikâye önizlemesi: medya tam alan, paylaşım alanı altta siyah kalır. */
 .vybe-camera-review.vybe-story-review{position:absolute!important;inset:0!important;padding:0!important;gap:0!important}
 #vybeCamera:has(.vybe-camera-review.vybe-story-review:not([hidden])){padding-top:0!important}
@@ -635,14 +679,15 @@ button,button:hover,button:active,button:focus{background:transparent!important;
 <section class="section" id="page-chat"><div class="chat-layout"><div class="chat-list"><h3 class="mini-title">Sohbetlerin</h3><div id="conversationList" class="empty">Yükleniyor...</div></div><div class="chat-window"><div class="chat-head" id="chatHead">Bir sohbet seç</div><div class="chat-messages" id="chatMessages"><div class="empty">Arkadaşlarından birini seçerek sohbete başlayabilirsin.</div></div><div id="chatReplyBar" class="chat-reply-bar" hidden><span id="chatReplyText"></span><button type="button" id="chatReplyCancel" aria-label="Yanıtlamayı iptal et">×</button></div><form class="chat-compose" id="chatForm"><input id="chatInput" maxlength="4000" placeholder="Mesajını yaz..." disabled><span class="chat-writing-mark" aria-hidden="true"><i></i><i></i></span><input id="chatMediaFile" type="file" accept="image/*,video/*" hidden><button type="button" class="secondary" id="chatAttach" disabled aria-label="Fotoğraf veya video ekle">＋</button><button class="primary" id="chatSend" disabled>Gönder</button></form></div></div></section>
 <section class="section" id="page-rooms"><div class="welcome"><h2>Sesini duyur 🎙️</h2><p>Canlı sesli sohbetlere katıl, farklı konularda insanlarla tanış.</p></div><div class="card"><h3 class="mini-title">Yeni sesli oda oluştur</h3><input class="field" id="roomTitle" maxlength="80" placeholder="Oda adı"><input class="field" id="roomCategory" maxlength="40" placeholder="Kategori"><textarea class="field" id="roomDescription" maxlength="240" placeholder="Odanı tanıt"></textarea><button class="primary" id="createRoom">Oda oluştur</button><p class="muted" style="font-size:12px">Canlı odalarda mikrofonla konuşabilir, diğer katılımcıları dinleyebilirsin.</p></div><div id="activeRoom" class="card" style="display:none"></div><div id="roomsList"><div class="empty">Canlı odalar yükleniyor...</div></div></section>
 <section class="section" id="page-profile"><div class="profile-shell profile-instagram" id="profileMainView">
+<div class="vybe-profile-brand"><span class="vybe-profile-wordmark">VYBE</span><div class="vybe-profile-head-actions"><button type="button" id="vybeProfileCreate" aria-label="Oluştur">＋</button><button type="button" id="vybeProfileMenu" aria-label="Menü">☰</button></div></div>
 <div class="profile-cover profile-cover-main" id="profileCover" aria-hidden="true"></div>
 <div class="profile-topline">
   <div class="profile-avatar-wrap"><div class="avatar profile-avatar-large" id="profileAvatar">V</div><span class="profile-level">LV <b id="level">1</b></span></div>
   <div class="profile-stats"><div class="profile-stat"><b id="postCount">0</b><span>Gönderi</span></div><button class="profile-stat" id="showFollowers"><b id="followerCount">0</b><span>Takipçi</span></button><button class="profile-stat" id="showFollowing"><b id="followingCount">0</b><span>Takip</span></button></div>
 </div>
+<div class="vybe-profile-identity"><div class="vybe-profile-name-row"><h2 id="profileName">VYBE üyesi</h2><span class="vybe-profile-account-caret">⌄</span></div><div class="vybe-profile-category" id="profileCategoryDisplay" hidden></div><div class="vybe-profile-music" id="vybeProfileMusicLine" hidden>♫ <span></span> ›</div></div>
 <div class="profile-details">
-  <h2 id="profileName">VYBE üyesi</h2>
-  <div class="profile-category-label" id="profileCategoryDisplay" hidden></div>
+  
   <p class="profile-bio" id="profileBio"></p>
   <div class="profile-music-display" id="profileMusicDisplay" hidden></div>
   <div class="profile-links-display" id="profileLinksDisplay" hidden></div>
@@ -653,6 +698,7 @@ button,button:hover,button:active,button:focus{background:transparent!important;
   </div>
   <div class="profile-social-links" aria-hidden="true"><button type="button" id="profileFollowersJump" tabindex="-1">Takipçiler</button><button type="button" id="profileFollowingJump" tabindex="-1">Takip ettiklerin</button></div>
 </div>
+<div class="vybe-profile-highlights-head"><b>Hikâye Öne Çıkanlar</b><button type="button" id="vybeHighlightEdit">Düzenle ›</button></div><div id="profileHighlights" class="vybe-profile-highlights"></div>
 <div class="profile-content"><div class="profile-tabs" role="tablist" aria-label="Profil içerikleri"><button class="active" type="button" data-profile-filter="all" role="tab" aria-selected="true">▦ <span>Gönderiler</span></button><button type="button" data-profile-filter="reel" role="tab" aria-selected="false">▶ <span>Loop</span></button><button type="button" data-profile-filter="saved" role="tab" aria-selected="false">▣ <span>Kaydedilenler</span></button><button type="button" data-profile-filter="reposted" role="tab" aria-selected="false">🔁 <span>Yeniden paylaşılanlar</span></button></div><div id="profileGallery" class="profile-gallery"><div class="profile-gallery-empty">Paylaşımların yükleniyor...</div></div></div>
 </div>
 <div class="creator-overlay" id="creatorOverlay" hidden><div class="creator-sheet"><div class="creator-sheet-head"><div><b>VYBE Oluştur</b><small>Paylaşım türünü seç</small></div><button type="button" class="creator-close" id="closeCreator">✕</button></div><div class="creator-options" id="creatorOptions"><button type="button" data-create-kind="post"><span class="creator-option-icon">▧</span><span class="creator-option-copy"><b>Gönderi</b><small>Fotoğraf veya video paylaş</small></span><i>›</i></button><button type="button" data-create-kind="story"><span class="creator-option-icon">◉</span><span class="creator-option-copy"><b>Hikâye</b><small>24 saat boyunca paylaş</small></span><i>›</i></button><button type="button" data-create-kind="reel"><span class="creator-option-icon">▣</span><span class="creator-option-copy"><b>Loop</b><small>Kısa video oluştur ve paylaş</small></span><i>›</i></button><button type="button" data-create-kind="live"><span class="creator-option-icon">⊙</span><span class="creator-option-copy"><b>Canlı yayın</b><small>Takipçilerinle canlı buluş</small></span><i>›</i></button><button type="button" data-create-kind="highlight"><span class="creator-option-icon">☆</span><span class="creator-option-copy"><b>Öne çıkanlar</b><small>Hikâyelerini profiline sabitle</small></span><i>›</i></button></div><div class="creator-compose" id="creatorCompose" hidden><div class="creator-compose-title" id="creatorComposeTitle">Gönderi oluştur</div><textarea id="creatorCaption" maxlength="2000" placeholder="Açıklama yaz..."></textarea><label class="ghost creator-file-label" for="creatorMediaFile">＋ Fotoğraf / video seç</label><input type="file" id="creatorMediaFile" accept="image/*,video/*" hidden><div class="creator-file-name" id="creatorFileName">Henüz dosya seçilmedi</div><div class="creator-preview" id="creatorPreview" hidden></div><button type="button" class="primary" id="creatorPublish">Paylaş</button></div><div class="creator-highlights" id="creatorHighlights" hidden><div class="creator-compose-title">Öne çıkan hikâyelerini seç</div><input class="field" id="highlightTitle" maxlength="40" placeholder="Öne çıkan adı (ör. Seyahat)"><div id="highlightStoryChoices" class="highlight-story-choices">Hikâyeler yükleniyor...</div><div class="highlight-creator-actions"><button type="button" class="secondary" id="previewHighlight">Önizle</button><button type="button" class="primary" id="saveHighlight">Öne Çıkanı Oluştur</button></div><small class="highlight-draft-note">Seçimlerin bu cihazda taslak olarak saklanır.</small></div></div></div><div class="profile-subpage" id="profileEditDetails" hidden><div class="profile-subpage-head"><button class="profile-back-button" id="profileEditBack" type="button">← Profil</button><h2>Profili düzenle</h2></div><div class="profile-editor-body">
