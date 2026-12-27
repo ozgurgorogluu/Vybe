@@ -849,28 +849,7 @@ button,button:hover,button:active,button:focus{background:transparent!important;
 }
 </style>
 
-<style id="vybe-profile-background-temporary-remove">
-/* Temporary test: remove the profile's custom background artwork and fill. */
-@media(max-width:850px){
-  #page-profile.active,
-  #page-profile .profile-instagram,
-  #page-profile .profile-instagram:before,
-  #page-profile .profile-instagram:after,
-  html:has(#page-profile.active),
-  body:has(#page-profile.active),
-  body:has(#page-profile.active) .app,
-  body:has(#page-profile.active) .main{
-    background:transparent!important;
-    background-color:transparent!important;
-    box-shadow:none!important;
-  }
-  #page-profile .profile-instagram:before,
-  #page-profile .profile-instagram:after,
-  body:has(#page-profile.active)::before{
-    display:none!important;content:none!important;
-  }
-}
-</style>
+
 
 <style id="vybe-profile-fullscreen-layout-final">
 /* Profile page: edge-to-edge viewport layout; safe-area padding only for its contents. */
@@ -4972,6 +4951,12 @@ init();
  #page-profile .profile-avatar-large{width:clamp(108px,29vw,132px)!important;height:clamp(108px,29vw,132px)!important}
  #page-profile .profile-action-row{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) 50px!important;gap:8px!important}
 }
+
+/* Restore the original violet planet / orbital profile artwork. */
+#page-profile.active{background:#030208!important}
+#page-profile .profile-instagram{background:#030208!important}
+#page-profile .profile-instagram:before,
+#page-profile .profile-instagram:after{display:block!important;content:""!important}
 </style>
 
 
