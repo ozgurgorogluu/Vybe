@@ -1153,7 +1153,7 @@ async function openStoryGroup(ownerId){
   logStoryAnalyticsEvent(eventType,storyEventWatchedMs,storyEventStoryId);
   storyEventStoryId=null;storyEventWatchedMs=0;
  }
- const close=()=>{finalizeStoryAnalyticsEvent();stopStoryMusic();const closingStoryVideo=layer.querySelector('#storyMediaSlot video');if(closingStoryVideo){closingStoryVideo.pause();closingStoryVideo.removeAttribute('src');closingStoryVideo.load()}pollRealtimeChannels.forEach(ch=>sb.removeChannel(ch));pollRealtimeChannels=[];removeStoryKeyboardListeners();clearTimeout(timer);cancelAnimationFrame(progressFrame);document.querySelectorAll('.story-heart-flight').forEach(el=>{el.getAnimations().forEach(a=>a.cancel());el.remove()});layer.remove();document.documentElement.classList.remove('story-keyboard-lock');document.body.classList.remove('story-keyboard-lock');document.documentElement.style.overflow=storyHtmlOverflow;document.body.style.overflow=storyBodyOverflow;window.scrollTo(0,storyPageScrollY);document.removeEventListener('keydown',keyHandler);document.removeEventListener('visibilitychange',visibilityHandler);storyPublicProfileClose?.removeEventListener('click',resumeStoryAfterProfile);storyPublicProfileLayer?.removeEventListener('click',resumeStoryAfterProfileBackdrop);loadStories()};
+ const close=()=>{document.querySelectorAll('.vybe-owner-caption-editor,.vybe-owner-mentions-editor').forEach(el=>el.remove());finalizeStoryAnalyticsEvent();stopStoryMusic();const closingStoryVideo=layer.querySelector('#storyMediaSlot video');if(closingStoryVideo){closingStoryVideo.pause();closingStoryVideo.removeAttribute('src');closingStoryVideo.load()}pollRealtimeChannels.forEach(ch=>sb.removeChannel(ch));pollRealtimeChannels=[];removeStoryKeyboardListeners();clearTimeout(timer);cancelAnimationFrame(progressFrame);document.querySelectorAll('.story-heart-flight').forEach(el=>{el.getAnimations().forEach(a=>a.cancel());el.remove()});layer.remove();document.documentElement.classList.remove('story-keyboard-lock');document.body.classList.remove('story-keyboard-lock');document.documentElement.style.overflow=storyHtmlOverflow;document.body.style.overflow=storyBodyOverflow;window.scrollTo(0,storyPageScrollY);document.removeEventListener('keydown',keyHandler);document.removeEventListener('visibilitychange',visibilityHandler);storyPublicProfileClose?.removeEventListener('click',resumeStoryAfterProfile);storyPublicProfileLayer?.removeEventListener('click',resumeStoryAfterProfileBackdrop);loadStories()};
  function currentGroup(){return groups[groupIndex]}
  function currentStory(){return currentGroup()?.items[storyIndex]}
  function drawProgress(){
@@ -1871,6 +1871,21 @@ layer.querySelector('#storySave').addEventListener('click',async()=>{
  
  const ownerEditSheet=layer.querySelector('#storyOwnerEditSheet');
  const ownerCaptionField=layer.querySelector('#storyOwnerEditCaption');
+ const ownerMentionsField=layer.querySelector('#storyOwnerEditMentions');
+ const mentionsEditor=document.createElement('section');
+ mentionsEditor.className='vybe-owner-mentions-editor';mentionsEditor.hidden=true;
+ mentionsEditor.innerHTML='<div class="vybe-owner-mentions-head"><span class="vybe-owner-mentions-grab"></span><b>Bahsedilen kişiler</b><button type="button" data-mentions-editor-done>Bitti</button></div><textarea maxlength="300" placeholder="@kullanici1, @kullanici2" enterkeyhint="done"></textarea><small>Kullanıcı adlarını @ ile yaz. Birden fazla kişiyi virgülle ayırabilirsin.</small>';
+ document.body.append(mentionsEditor);
+ const mentionsEditorInput=mentionsEditor.querySelector('textarea');
+ const closeMentionsEditor=()=>{mentionsEditor.classList.remove('is-open');mentionsEditorInput.blur();setTimeout(()=>{mentionsEditor.hidden=true},220)};
+ const openMentionsEditor=()=>{
+  mentionsEditorInput.value=ownerMentionsField.value||'';
+  mentionsEditor.hidden=false;
+  requestAnimationFrame(()=>{mentionsEditor.classList.add('is-open');setTimeout(()=>mentionsEditorInput.focus({preventScroll:true}),100)});
+ };
+ ownerMentionsField.addEventListener('click',e=>{e.preventDefault();ownerMentionsField.blur();openMentionsEditor()});
+ mentionsEditorInput.addEventListener('input',()=>{ownerMentionsField.value=mentionsEditorInput.value});
+ mentionsEditor.querySelector('[data-mentions-editor-done]').addEventListener('click',closeMentionsEditor);
  const captionEditor=document.createElement('section');
  captionEditor.className='vybe-owner-caption-editor';captionEditor.hidden=true;
  captionEditor.innerHTML='<div class="vybe-owner-caption-head"><span class="vybe-owner-caption-grab"></span><b>Açıklama</b><button type="button" data-caption-editor-done>Bitti</button></div><textarea maxlength="500" placeholder="Hikâyene açıklama ekle..." enterkeyhint="done"></textarea><small>En fazla 500 karakter</small>';
@@ -1885,13 +1900,13 @@ layer.querySelector('#storySave').addEventListener('click',async()=>{
  ownerCaptionField.addEventListener('click',e=>{e.preventDefault();ownerCaptionField.blur();openCaptionEditor()});
  captionEditorInput.addEventListener('input',()=>{ownerCaptionField.value=captionEditorInput.value});
  captionEditor.querySelector('[data-caption-editor-done]').addEventListener('click',closeCaptionEditor);
- const closeOwnerEdit=()=>{closeCaptionEditor();ownerEditSheet.classList.remove('is-open');ownerEditSheet.hidden=true;ownerMoreSheet.hidden=false;ownerCaptionField.blur()};
+ const closeOwnerEdit=()=>{closeCaptionEditor();closeMentionsEditor();ownerEditSheet.classList.remove('is-open');ownerEditSheet.hidden=true;ownerMoreSheet.hidden=false;ownerCaptionField.blur()};
  const openOwnerEdit=()=>{
   const st=currentStory();if(!st||st.user_id!==user.id)return;
   ownerMoreSheet.hidden=true;activitySheet.hidden=true;ownerEditSheet.hidden=false;
   ownerCaptionField.value=st.caption||'';
   layer.querySelector('#storyOwnerEditLocation').value=st.metadata?.location||'';
-  layer.querySelector('#storyOwnerEditMentions').value=(st.metadata?.mention_overlays||[]).map(x=>'@'+(x.username||'')).filter(x=>x!=='@').join(', ');
+  ownerMentionsField.value=(st.metadata?.mention_overlays||[]).map(x=>'@'+(x.username||'')).filter(x=>x!=='@').join(', ');
   requestAnimationFrame(()=>ownerEditSheet.classList.add('is-open'));
  };
  const ownerLocationInput=layer.querySelector('#storyOwnerEditLocation');ownerLocationInput.addEventListener('click',()=>{window.vybeOwnerLocationEditTarget=ownerLocationInput;let trigger=vybeEditPanel.querySelector('[data-edit-action="quick-location"]');if(!trigger){trigger=document.createElement('button');trigger.type='button';trigger.dataset.editAction='quick-location';trigger.hidden=true;vybeEditPanel.append(trigger)}trigger.click()});
@@ -3330,6 +3345,37 @@ init();
 .story-fullscreen .story-full-viewer.own-story .vybe-owner-caption-grab{top:5px}
 </style>
 
+<style id="vybe-owner-mentions-body-portal-fix">
+/* Bahsedilen kişiler alanı, açıklama editörüyle aynı tam ekran body katmanında açılır. */
+.vybe-owner-mentions-editor{
+ position:fixed!important;inset:0!important;z-index:2147483647!important;
+ display:flex!important;flex-direction:column!important;gap:14px!important;
+ width:100%!important;height:100vh!important;height:100dvh!important;
+ min-height:100vh!important;min-height:100dvh!important;max-height:100vh!important;max-height:100dvh!important;
+ box-sizing:border-box!important;overflow-x:hidden!important;overflow-y:auto!important;
+ margin:0!important;padding:max(18px,env(safe-area-inset-top)) 15px calc(18px + env(safe-area-inset-bottom))!important;
+ border:0!important;border-radius:22px 22px 0 0!important;
+ background:#171b25!important;color:#fff!important;box-shadow:0 -12px 40px #000b!important;
+ transform:translate3d(0,105%,0)!important;opacity:1!important;
+ transition:transform .28s cubic-bezier(.2,.75,.25,1)!important;
+ overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;
+}
+.vybe-owner-mentions-editor[hidden]{display:none!important}
+.vybe-owner-mentions-editor.is-open{transform:translate3d(0,0,0)!important}
+.vybe-owner-mentions-editor .vybe-owner-mentions-head{
+ position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;
+ min-height:42px;padding:4px 0 12px;background:#171b25;color:#fff;
+}
+.vybe-owner-mentions-editor .vybe-owner-mentions-grab{position:absolute;top:5px;left:calc(50% - 19px);width:38px;height:4px;border-radius:5px;background:#ffffff55}
+.vybe-owner-mentions-editor .vybe-owner-mentions-head b{font-size:15px}
+.vybe-owner-mentions-editor .vybe-owner-mentions-head button{border:0;background:transparent;color:#c9a5ff;font-size:14px;font-weight:800;padding:7px}
+.vybe-owner-mentions-editor textarea{
+ display:block;flex:1 0 180px;width:100%;height:38dvh;min-height:180px;max-height:none;
+ box-sizing:border-box;resize:none;border:1px solid #ffffff25;border-radius:13px;
+ background:#ffffff0d;color:#fff;padding:12px;font:inherit;font-size:16px;outline:none;
+}
+.vybe-owner-mentions-editor small{margin-top:2px;color:#aeb6c8;font-size:11px;line-height:1.5}
+</style>
 <style id="vybe-owner-caption-body-portal-fix">
 /* Açıklama editörü konum seçicisi gibi body katmanında çalışır; dönüştürülmüş hikâye katmanına bağlı kalmaz. */
 .vybe-owner-caption-editor{
