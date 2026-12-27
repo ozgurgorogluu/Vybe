@@ -4705,3 +4705,43 @@ init();
  .profile-instagram .profile-avatar-large{width:clamp(104px,29vw,126px)!important;height:clamp(104px,29vw,126px)!important}
 }
 </style>
+
+<style id="vybe-profile-screen-match-final">
+@media(max-width:850px){
+ .main:has(#page-profile.active){padding:0 0 calc(72px + env(safe-area-inset-bottom))!important}
+ .main:has(#page-profile.active)>.top{display:none!important}
+ #page-profile.active{padding:0!important}
+ #page-profile.active>.profile-shell{width:100%!important;max-width:none!important}
+ .mobilebar{display:flex!important;justify-content:space-around!important;align-items:center!important;gap:0!important;padding:8px 7px calc(8px + env(safe-area-inset-bottom))!important;background:#030306f5!important;border-top:1px solid #27212f!important}
+ .mobilebar button{flex:1 1 20%!important;min-width:0!important;gap:4px!important;color:#c8c3d0!important;font-size:11px!important;font-weight:600!important}
+ .mobilebar button span{display:block!important;font-size:25px!important;line-height:1.05!important}
+ .mobilebar button.active,.mobilebar button.active span{color:#a900ff!important}
+}
+.profile-instagram .profile-avatar-large{border:3px solid #a000ff!important;box-shadow:0 0 0 2px #5e16a0,0 0 14px #8b00ff70,inset 0 0 0 2px #08040e!important}
+.profile-instagram .profile-level{left:2px!important;bottom:-3px!important;padding:5px 13px!important;border-radius:20px!important}
+.profile-instagram .profile-stats{margin-top:8px!important;gap:4px!important}
+.profile-instagram .profile-stat{text-align:center!important}
+.profile-instagram .profile-stat b{font-size:clamp(20px,5.2vw,25px)!important}
+.profile-instagram .profile-stat span{font-size:12px!important}
+.profile-instagram .profile-action-row{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) 52px!important;gap:9px!important}
+.profile-instagram #profileWalletJump{font-size:0!important;position:relative!important}
+.profile-instagram #profileWalletJump:before{content:"";position:absolute;left:17px;top:14px;width:15px;height:15px;border:2px solid #fff;border-radius:50% 50% 45% 45%}
+.profile-instagram #profileWalletJump:after{content:"+";position:absolute;right:10px;top:6px;font-size:17px;font-weight:800;color:#fff}
+.profile-instagram .profile-tabs button{font-size:0!important;position:relative!important}
+.profile-instagram .profile-tabs button:before{display:block!important;font-size:26px!important;line-height:1!important;color:inherit!important}
+.profile-instagram .profile-tabs button:nth-child(1):before{content:"▦"}
+.profile-instagram .profile-tabs button:nth-child(2):before{content:"▣"}
+.profile-instagram .profile-tabs button:nth-child(3):before{content:"♧"}
+.profile-instagram .profile-tabs button:nth-child(4):before{content:"♙"}
+.profile-instagram .profile-tabs button span{display:none!important}
+.profile-instagram .profile-gallery{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:3px!important}
+.profile-instagram .profile-gallery>*{width:100%!important;max-width:none!important}
+.profile-instagram .profile-gallery img,.profile-instagram .profile-gallery video{display:block!important;width:100%!important;aspect-ratio:1/1!important;object-fit:cover!important}
+@media(max-width:520px){
+ .profile-instagram{padding:0 12px 18px!important}
+ .profile-instagram .vybe-profile-brand{padding:8px 3px 17px!important}
+ .profile-instagram .profile-topline{gap:13px!important;padding:8px 0 12px!important}
+ .profile-instagram .profile-avatar-large{width:clamp(108px,29vw,132px)!important;height:clamp(108px,29vw,132px)!important}
+ .profile-instagram .profile-tabs button{min-height:56px!important}
+}
+</style>
