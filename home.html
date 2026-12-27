@@ -2964,7 +2964,7 @@ init();
 
 <style id="vybe-story-owner-toolbar-equal">
 /* Hikâye sahibi alt menüsü: yalnızca dört eşit ve bağımsız buton */
-#storyOwnerTools{
+.story-full-viewer.own-story #storyOwnerTools{
  display:grid!important;
  grid-template-columns:repeat(4,minmax(0,1fr))!important;
  align-items:stretch!important;
@@ -2973,14 +2973,14 @@ init();
  width:auto!important;
  padding:8px!important;
 }
-#storyOwnerTools>#storyOwnerSay,
-#storyOwnerTools>#storyOwnerShare,
-#storyOwnerTools>#storySendOpen,
-#storyOwnerTools>#storyDeleteDirect{display:none!important}
-#storyOwnerTools>#storyActivityOpen,
-#storyOwnerTools>#storyActivityShare,
-#storyOwnerTools>#storyOwnerFeature,
-#storyOwnerTools>#storyOwnerMore{
+.story-full-viewer.own-story #storyOwnerTools>#storyOwnerSay,
+.story-full-viewer.own-story #storyOwnerTools>#storyOwnerShare,
+.story-full-viewer.own-story #storyOwnerTools>#storySendOpen,
+.story-full-viewer.own-story #storyOwnerTools>#storyDeleteDirect{display:none!important}
+.story-full-viewer.own-story #storyOwnerTools>#storyActivityOpen,
+.story-full-viewer.own-story #storyOwnerTools>#storyActivityShare,
+.story-full-viewer.own-story #storyOwnerTools>#storyOwnerFeature,
+.story-full-viewer.own-story #storyOwnerTools>#storyOwnerMore{
  display:flex!important;
  position:static!important;
  float:none!important;
@@ -3010,10 +3010,10 @@ init();
  text-align:center!important;
  white-space:nowrap!important;
 }
-#storyOwnerTools>#storyActivityOpen svg,
-#storyOwnerTools>#storyActivityShare svg,
-#storyOwnerTools>#storyOwnerFeature>span[aria-hidden="true"],
-#storyOwnerTools>#storyOwnerMore>span[aria-hidden="true"]{
+.story-full-viewer.own-story #storyOwnerTools>#storyActivityOpen svg,
+.story-full-viewer.own-story #storyOwnerTools>#storyActivityShare svg,
+.story-full-viewer.own-story #storyOwnerTools>#storyOwnerFeature>span[aria-hidden="true"],
+.story-full-viewer.own-story #storyOwnerTools>#storyOwnerMore>span[aria-hidden="true"]{
  display:block!important;
  position:static!important;
  inset:auto!important;
@@ -3028,12 +3028,12 @@ init();
  font-size:20px!important;
  line-height:22px!important;
 }
-#storyOwnerTools>#storyActivityOpen .story-owner-viewer-avatars,
-#storyOwnerTools>#storyActivityOpen #storyActivityCounts{display:none!important}
-#storyOwnerTools>#storyActivityOpen>span:not(.story-owner-viewer-avatars):not(#storyActivityCounts),
-#storyOwnerTools>#storyActivityShare>span,
-#storyOwnerTools>#storyOwnerFeature>b,
-#storyOwnerTools>#storyOwnerMore>b{
+.story-full-viewer.own-story #storyOwnerTools>#storyActivityOpen .story-owner-viewer-avatars,
+.story-full-viewer.own-story #storyOwnerTools>#storyActivityOpen #storyActivityCounts{display:none!important}
+.story-full-viewer.own-story #storyOwnerTools>#storyActivityOpen>span:not(.story-owner-viewer-avatars):not(#storyActivityCounts),
+.story-full-viewer.own-story #storyOwnerTools>#storyActivityShare>span,
+.story-full-viewer.own-story #storyOwnerTools>#storyOwnerFeature>b,
+.story-full-viewer.own-story #storyOwnerTools>#storyOwnerMore>b{
  display:block!important;
  position:static!important;
  width:auto!important;
@@ -3045,11 +3045,11 @@ init();
  line-height:1.1!important;
 }
 @media(max-width:360px){
- #storyOwnerTools{gap:2px!important;padding:6px!important}
- #storyOwnerTools>#storyActivityOpen,
- #storyOwnerTools>#storyActivityShare,
- #storyOwnerTools>#storyOwnerFeature,
- #storyOwnerTools>#storyOwnerMore{font-size:9px!important}
+ .story-full-viewer.own-story #storyOwnerTools{gap:2px!important;padding:6px!important}
+ .story-full-viewer.own-story #storyOwnerTools>#storyActivityOpen,
+ .story-full-viewer.own-story #storyOwnerTools>#storyActivityShare,
+ .story-full-viewer.own-story #storyOwnerTools>#storyOwnerFeature,
+ .story-full-viewer.own-story #storyOwnerTools>#storyOwnerMore{font-size:9px!important}
 }
 </style>
 </body></html>
