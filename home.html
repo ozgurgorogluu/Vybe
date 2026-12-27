@@ -2898,6 +2898,27 @@ async function loadHighlights(){
   item.addEventListener('dragstart',e=>{if(!arranging){e.preventDefault();return}dragged=item;e.dataTransfer.effectAllowed='move';item.classList.add('dragging')});
   item.addEventListener('dragend',()=>{item.classList.remove('dragging');dragged=null;const p=readHighlightPrefs();p.order=[...box.querySelectorAll('.highlight-profile-item')].map(x=>x.dataset.highlightItem);writeHighlightPrefs(p)});
   item.addEventListener('dragover',e=>{if(!arranging||!dragged||dragged===item)return;e.preventDefault();const r=item.getBoundingClientRect();const after=e.clientX>r.left+r.width/2;item.parentNode.insertBefore(dragged,after?item.nextSibling:item)});
+  let holdTimer=null,touchDragging=false;
+  item.addEventListener('pointerdown',e=>{
+   if(!arranging||e.pointerType==='mouse')return;
+   holdTimer=setTimeout(()=>{touchDragging=true;dragged=item;item.classList.add('dragging');try{item.setPointerCapture(e.pointerId)}catch(_){}},320);
+  });
+  item.addEventListener('pointermove',e=>{
+   if(!arranging)return;
+   if(holdTimer&&!touchDragging&&Math.abs(e.movementX)+Math.abs(e.movementY)>12){clearTimeout(holdTimer);holdTimer=null}
+   if(!touchDragging||!dragged)return;
+   e.preventDefault();
+   const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.highlight-profile-item');
+   if(!target||target===dragged||target.parentNode!==dragged.parentNode)return;
+   const r=target.getBoundingClientRect();dragged.parentNode.insertBefore(dragged,e.clientX>r.left+r.width/2?target.nextSibling:target);
+  });
+  const finishTouchDrag=()=>{
+   if(holdTimer){clearTimeout(holdTimer);holdTimer=null}
+   if(!touchDragging)return;
+   touchDragging=false;dragged?.classList.remove('dragging');dragged=null;
+   const p=readHighlightPrefs();p.order=[...box.querySelectorAll('.highlight-profile-item')].map(x=>x.dataset.highlightItem);writeHighlightPrefs(p);
+  };
+  item.addEventListener('pointerup',finishTouchDrag);item.addEventListener('pointercancel',finishTouchDrag);
  });
 }
 function showHighlight(id,rows,preview=false){
