@@ -1477,13 +1477,13 @@ layer.querySelector('#storySave').addEventListener('click',async()=>{
  commentInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendStoryComment()}});
  const shareSheet=layer.querySelector('#storyShareSheet'),shareBackdrop=layer.querySelector('#storyShareBackdrop'),shareFriends=layer.querySelector('#storyShareFriends'),shareSearch=layer.querySelector('#storyShareSearch');
  let sharePeople=[];
- shareSearch.addEventListener('focus',()=>{shareSheet.classList.add('share-search-focused');refreshStoryKeyboard()});
- shareSearch.addEventListener('blur',()=>{shareSheet.classList.remove('share-search-focused');refreshStoryKeyboard()});
+ shareSearch.addEventListener('focus',()=>{shareSheet.classList.add('share-search-focused','share-fullscreen');refreshStoryKeyboard()});
+ shareSearch.addEventListener('blur',()=>{shareSheet.classList.remove('share-search-focused','share-fullscreen');refreshStoryKeyboard()});
  const closeShare=()=>{shareSheet.hidden=true;shareBackdrop.hidden=true;shareSearch.blur();shareSheet.classList.remove('share-search-focused','share-fullscreen');shareSheet.style.bottom='';shareSheet.style.transform='';shareSheet.style.maxHeight='';resume()};
  const showShare=async()=>{
   activitySheet.hidden=true;ownerMoreSheet.hidden=true;commentSheet.hidden=true;mentionBox.hidden=true;commentInput.blur();layer.querySelector('#storyReplyInput').blur();
   layer.querySelectorAll('.story-live-activity').forEach(node=>{node.getAnimations?.().forEach(animation=>animation.cancel());node.remove()});
-  shareSheet.hidden=false;shareSheet.classList.add('share-fullscreen');shareBackdrop.hidden=true;pause();shareSearch.value='';
+  shareSheet.hidden=false;shareSheet.classList.remove('share-fullscreen','share-search-focused');shareBackdrop.hidden=true;pause();shareSearch.value='';
   shareFriends.innerHTML='<div class="share-loading">Sohbetlerin yükleniyor...</div>';
   if(!sharePeople.length){
    const {data:mine,error:mineError}=await sb.from('conversation_members').select('conversation_id').eq('user_id',user.id);
@@ -3659,7 +3659,7 @@ init();
 .story-fullscreen .story-full-viewer.own-story #storyShareSheet.share-fullscreen .share-section-title{grid-column:1/-1;color:#aeb6c3;font-size:13px;font-weight:800;padding:10px 2px 0}
 .story-fullscreen .story-full-viewer.own-story #storyShareSheet.share-fullscreen .story-share-shortcuts{flex:none}
 .story-fullscreen .story-full-viewer.own-story #storyShareSheet.share-fullscreen.share-search-focused{height:100dvh!important;max-height:none!important;bottom:auto!important;transform:none!important}
-.story-fullscreen .story-full-viewer.own-story #storyShareSheet.share-search-focused{
+.story-fullscreen .story-full-viewer.own-story #storyShareSheet.share-search-focused:not(.share-fullscreen){
  bottom:calc(env(safe-area-inset-bottom) + 8px)!important;
  transform:none!important;
  max-height:58%!important;
