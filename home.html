@@ -848,6 +848,29 @@ button,button:hover,button:active,button:focus{background:transparent!important;
   }
 }
 </style>
+
+<style id="vybe-profile-background-temporary-remove">
+/* Temporary test: remove the profile's custom background artwork and fill. */
+@media(max-width:850px){
+  #page-profile.active,
+  #page-profile .profile-instagram,
+  #page-profile .profile-instagram:before,
+  #page-profile .profile-instagram:after,
+  html:has(#page-profile.active),
+  body:has(#page-profile.active),
+  body:has(#page-profile.active) .app,
+  body:has(#page-profile.active) .main{
+    background:transparent!important;
+    background-color:transparent!important;
+    box-shadow:none!important;
+  }
+  #page-profile .profile-instagram:before,
+  #page-profile .profile-instagram:after,
+  body:has(#page-profile.active)::before{
+    display:none!important;content:none!important;
+  }
+}
+</style>
 </head>
 <body><div class="app">
 <aside><div class="brand">VYBE</div><nav class="nav" id="sideNav">
