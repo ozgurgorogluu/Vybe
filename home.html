@@ -900,9 +900,10 @@ button,button:hover,button:active,button:focus{background:transparent!important;
     box-sizing:border-box!important;width:100%!important;min-width:0!important;
     max-width:none!important;min-height:100dvh!important;height:auto!important;
     margin:0!important;border:0!important;border-radius:0!important;
-    padding:calc(env(safe-area-inset-top,0px) + 7px) 13px calc(20px + env(safe-area-inset-bottom))!important;
+    padding:0 13px calc(20px + env(safe-area-inset-bottom))!important;
     overflow:visible!important;
   }
+  body:has(#page-profile.active) #page-profile .vybe-profile-brand{padding-top:0!important;}
 }
 </style>
 </head>
