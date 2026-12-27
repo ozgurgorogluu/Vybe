@@ -1870,13 +1870,14 @@ layer.querySelector('#storySave').addEventListener('click',async()=>{
  layer.querySelector('#storySendOpen').addEventListener('click',showShare);
  
  const ownerEditSheet=layer.querySelector('#storyOwnerEditSheet');
- const closeOwnerEdit=()=>{ownerEditSheet.hidden=true;ownerMoreSheet.hidden=false};
+ const closeOwnerEdit=()=>{ownerEditSheet.classList.remove('is-open');ownerEditSheet.hidden=true;ownerMoreSheet.hidden=false;ownerEditSheet.querySelector('#storyOwnerEditCaption')?.blur()};
  const openOwnerEdit=()=>{
   const st=currentStory();if(!st||st.user_id!==user.id)return;
   ownerMoreSheet.hidden=true;activitySheet.hidden=true;ownerEditSheet.hidden=false;
   layer.querySelector('#storyOwnerEditCaption').value=st.caption||'';
   layer.querySelector('#storyOwnerEditLocation').value=st.metadata?.location||'';
   layer.querySelector('#storyOwnerEditMentions').value=(st.metadata?.mention_overlays||[]).map(x=>'@'+(x.username||'')).filter(x=>x!=='@').join(', ');
+  requestAnimationFrame(()=>{ownerEditSheet.classList.add('is-open');setTimeout(()=>{const field=ownerEditSheet.querySelector('#storyOwnerEditCaption');field?.focus({preventScroll:true})},90)});
  };
  const ownerLocationInput=layer.querySelector('#storyOwnerEditLocation');ownerLocationInput.addEventListener('click',()=>{window.vybeOwnerLocationEditTarget=ownerLocationInput;let trigger=vybeEditPanel.querySelector('[data-edit-action="quick-location"]');if(!trigger){trigger=document.createElement('button');trigger.type='button';trigger.dataset.editAction='quick-location';trigger.hidden=true;vybeEditPanel.append(trigger)}trigger.click()});
  layer.querySelector('#storyOwnerEditClose').addEventListener('click',closeOwnerEdit);
@@ -3265,6 +3266,28 @@ init();
  .story-full-viewer.own-story #storyOwnerTools>#storyActivityShare,
  .story-full-viewer.own-story #storyOwnerTools>#storyOwnerMention,
  .story-full-viewer.own-story #storyOwnerTools>#storyOwnerMore{font-size:9px!important}
+}
+</style>
+
+<style id="vybe-story-owner-edit-keyboard-sheet">
+.story-fullscreen .story-full-viewer.own-story #storyOwnerEditSheet{
+ position:fixed!important;left:10px!important;right:10px!important;
+ bottom:calc(env(safe-area-inset-bottom,0px) + 8px)!important;
+ top:auto!important;width:auto!important;height:auto!important;
+ max-height:min(64dvh,540px)!important;overflow-y:auto!important;
+ box-sizing:border-box!important;z-index:2147483001!important;
+ border-radius:22px!important;
+ transform:translate3d(0,110%,0)!important;opacity:0!important;
+ transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .2s ease!important;
+ padding-bottom:calc(15px + env(safe-area-inset-bottom,0px))!important;
+ overscroll-behavior:contain!important;
+}
+.story-fullscreen .story-full-viewer.own-story #storyOwnerEditSheet.is-open{
+ transform:translate3d(0,0,0)!important;opacity:1!important;
+}
+.story-fullscreen .story-full-viewer.own-story #storyOwnerEditSheet[hidden]{display:none!important}
+@media(max-height:720px){
+ .story-fullscreen .story-full-viewer.own-story #storyOwnerEditSheet{max-height:58dvh!important}
 }
 </style>
 </body></html>
