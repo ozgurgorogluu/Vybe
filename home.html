@@ -1761,7 +1761,11 @@ layer.querySelector('#storySave').addEventListener('click',async()=>{
   pause();activitySheet.hidden=true;ownerMoreSheet.hidden=true;
   const creator=$('creatorOverlay');
   if(!creator){toast('Öne çıkarma ekranı şu anda açılamıyor.');resume();return}
-  creator.hidden=false;creator.style.zIndex='10001';$('creatorOptions')?.setAttribute('hidden','');$('creatorHighlights').hidden=false;
+  // Hikâye görüntüleyicisinin üstünde kalması için katmanı uygulama sarmalayıcısından çıkarıp body'ye taşı.
+  if(creator.parentElement!==document.body)document.body.appendChild(creator);
+  creator.hidden=false;
+  creator.style.cssText+=';position:fixed;inset:0;z-index:2147483000;display:flex;';
+  $('creatorOptions')?.setAttribute('hidden','');$('creatorHighlights').hidden=false;
   await openHighlightCreator();
   if(currentStory()?.id!==st.id)return;
   const choice=$('highlightStoryChoices').querySelector('input[value="'+CSS.escape(String(st.id))+'"]');
@@ -1771,7 +1775,7 @@ layer.querySelector('#storySave').addEventListener('click',async()=>{
  });
  const creatorOverlayWatch=$('creatorOverlay');
  if(creatorOverlayWatch){
-  const creatorObserver=new MutationObserver(()=>{if(creatorOverlayWatch.hidden){creatorOverlayWatch.style.zIndex='';if(currentStory()?.user_id===user.id&&activitySheet.hidden)resume()}});
+  const creatorObserver=new MutationObserver(()=>{if(creatorOverlayWatch.hidden){creatorOverlayWatch.style.cssText='';if(currentStory()?.user_id===user.id&&activitySheet.hidden)resume()}});
   creatorObserver.observe(creatorOverlayWatch,{attributes:true,attributeFilter:['hidden']});
   layer.querySelector('.story-close')?.addEventListener('click',()=>creatorObserver.disconnect(),{once:true});
  }
