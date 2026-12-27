@@ -4944,3 +4944,44 @@ body:has(#page-profile.active) #page-profile .vybe-profile-brand {
   padding-top:7px!important;
 }
 </style>
+
+<style id="vybe-profile-true-viewport-background">
+/* Remove the mobile safe-area top offset from the page layout.
+   The profile background itself extends behind both iPhone system areas. */
+@media(max-width:850px){
+  html:has(body #page-profile.active),
+  body:has(#page-profile.active){
+    margin:0!important;padding:0!important;
+    min-height:100dvh!important;background:#030208!important;
+  }
+  body:has(#page-profile.active) .app{
+    display:block!important;position:relative!important;
+    width:100vw!important;max-width:none!important;
+    min-height:100dvh!important;margin:0!important;padding:0!important;
+    background:#030208!important;
+  }
+  body:has(#page-profile.active) .main{
+    display:block!important;position:relative!important;
+    width:100vw!important;max-width:none!important;
+    min-height:100dvh!important;height:auto!important;
+    margin:0!important;padding:0!important;
+    background:#030208!important;
+  }
+  body:has(#page-profile.active) #page-profile.active{
+    display:block!important;position:relative!important;
+    width:100vw!important;min-height:100dvh!important;
+    margin:0!important;padding:0!important;
+    background:#030208!important;
+  }
+  body:has(#page-profile.active) #page-profile .profile-instagram{
+    width:100vw!important;max-width:none!important;
+    min-height:100dvh!important;height:auto!important;
+    margin:0!important;padding:0 13px calc(20px + env(safe-area-inset-bottom))!important;
+    border:0!important;border-radius:0!important;
+    background:#030208!important;
+  }
+  body:has(#page-profile.active) #page-profile .vybe-profile-brand{
+    padding-top:calc(env(safe-area-inset-top,0px) + 7px)!important;
+  }
+}
+</style>
