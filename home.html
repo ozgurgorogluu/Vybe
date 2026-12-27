@@ -1479,9 +1479,67 @@ layer.querySelector('#storySave').addEventListener('click',async()=>{
  let sharePeople=[];
  shareSearch.addEventListener('focus',()=>{shareSheet.classList.add('share-search-focused');refreshStoryKeyboard()});
  shareSearch.addEventListener('blur',()=>{shareSheet.classList.remove('share-search-focused');refreshStoryKeyboard()});
- const closeShare=()=>{shareSheet.hidden=true;shareBackdrop.hidden=true;shareSearch.blur();shareSheet.classList.remove('share-search-focused');shareSheet.style.bottom='';shareSheet.style.transform='';shareSheet.style.maxHeight='';resume()};
- const showShare=async()=>{activitySheet.hidden=true;ownerMoreSheet.hidden=true;commentSheet.hidden=true;mentionBox.hidden=true;commentInput.blur();layer.querySelector('#storyReplyInput').blur();layer.querySelectorAll('.story-live-activity').forEach(node=>{node.getAnimations?.().forEach(animation=>animation.cancel());node.remove()});shareSheet.hidden=false;shareBackdrop.hidden=true;pause();shareSearch.value='';shareFriends.innerHTML='<div class="share-loading">Sohbetlerin yükleniyor...</div>';if(!sharePeople.length){const {data:mine,error:mineError}=await sb.from('conversation_members').select('conversation_id').eq('user_id',user.id);if(mineError){shareFriends.innerHTML='<div class="share-loading">Sohbetler yüklenemedi.</div>';return}const ids=(mine||[]).map(x=>x.conversation_id);if(!ids.length){sharePeople=[];renderSharePeople('');return}const {data:convs,error:convError}=await sb.from('conversations').select('id,created_by,direct_peer_id').in('id',ids);if(convError){shareFriends.innerHTML='<div class="share-loading">Sohbetler yüklenemedi.</div>';return}const peerFor=cv=>cv.created_by===user.id?cv.direct_peer_id:cv.created_by;const directConvs=(convs||[]).filter(cv=>peerFor(cv));const peerIds=[...new Set(directConvs.map(peerFor))];if(!peerIds.length){sharePeople=[];renderSharePeople('');return}const convIds=directConvs.map(cv=>cv.id);const {data:msgs,error:msgError}=await sb.from('messages').select('conversation_id,sender_id,created_at').in('conversation_id',convIds).is('deleted_at',null).order('created_at',{ascending:false}).limit(1000);if(msgError){shareFriends.innerHTML='<div class="share-loading">Mesaj geçmişi yüklenemedi.</div>';return}const stats={};(msgs||[]).forEach(m=>{const cv=directConvs.find(c=>c.id===m.conversation_id);if(!cv)return;const peer=peerFor(cv);if(!stats[peer])stats[peer]={count:0,lastAt:0};stats[peer].count++;const at=new Date(m.created_at).getTime()||0;if(at>stats[peer].lastAt)stats[peer].lastAt=at});const {data:profiles,error:profileError}=await sb.from('profiles').select('id,username,display_name,avatar_url').in('id',peerIds);if(profileError){shareFriends.innerHTML='<div class="share-loading">Kişiler yüklenemedi.</div>';return}sharePeople=(profiles||[]).filter(p=>stats[p.id]).map(p=>({...p,messageCount:stats[p.id].count,lastMessageAt:stats[p.id].lastAt})).sort((a,b)=>b.messageCount-a.messageCount||b.lastMessageAt-a.lastMessageAt)}renderSharePeople('')};
- function renderSharePeople(q){const query=(q||'').toLocaleLowerCase('tr-TR');const rows=sharePeople.filter(p=>((p.display_name||'')+' '+(p.username||'')).toLocaleLowerCase('tr-TR').includes(query));shareFriends.innerHTML=rows.map(p=>'<button type="button" class="story-share-person" data-share-user="'+esc(p.id)+'">'+(p.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':'<span class="share-avatar">'+esc(initials(p.display_name||p.username||'V'))+'</span>')+'<b>'+esc(p.display_name||p.username||'VYBE üyesi')+'</b></button>').join('')||'<div class="share-loading">'+(query?'Kişi bulunamadı.':'Henüz mesajlaştığın kişi yok.')+'</div>'}
+ const closeShare=()=>{shareSheet.hidden=true;shareBackdrop.hidden=true;shareSearch.blur();shareSheet.classList.remove('share-search-focused','share-fullscreen');shareSheet.style.bottom='';shareSheet.style.transform='';shareSheet.style.maxHeight='';resume()};
+ const showShare=async()=>{
+  activitySheet.hidden=true;ownerMoreSheet.hidden=true;commentSheet.hidden=true;mentionBox.hidden=true;commentInput.blur();layer.querySelector('#storyReplyInput').blur();
+  layer.querySelectorAll('.story-live-activity').forEach(node=>{node.getAnimations?.().forEach(animation=>animation.cancel());node.remove()});
+  shareSheet.hidden=false;shareSheet.classList.add('share-fullscreen');shareBackdrop.hidden=true;pause();shareSearch.value='';
+  shareFriends.innerHTML='<div class="share-loading">Sohbetlerin yükleniyor...</div>';
+  if(!sharePeople.length){
+   const {data:mine,error:mineError}=await sb.from('conversation_members').select('conversation_id').eq('user_id',user.id);
+   if(mineError){shareFriends.innerHTML='<div class="share-loading">Sohbetler yüklenemedi.</div>';return}
+   const ids=(mine||[]).map(x=>x.conversation_id);
+   if(ids.length){
+    const {data:convs,error:convError}=await sb.from('conversations').select('id,created_by,direct_peer_id').in('id',ids);
+    if(convError){shareFriends.innerHTML='<div class="share-loading">Sohbetler yüklenemedi.</div>';return}
+    const peerFor=cv=>cv.created_by===user.id?cv.direct_peer_id:cv.created_by;
+    const directConvs=(convs||[]).filter(cv=>peerFor(cv));
+    const peerIds=[...new Set(directConvs.map(peerFor))];
+    if(peerIds.length){
+     const convIds=directConvs.map(cv=>cv.id);
+     const {data:msgs,error:msgError}=await sb.from('messages').select('conversation_id,sender_id,created_at').in('conversation_id',convIds).is('deleted_at',null).order('created_at',{ascending:false}).limit(1500);
+     if(msgError){shareFriends.innerHTML='<div class="share-loading">Mesaj geçmişi yüklenemedi.</div>';return}
+     const stats={};
+     (msgs||[]).forEach(m=>{const cv=directConvs.find(c=>c.id===m.conversation_id);if(!cv)return;const peer=peerFor(cv);if(!stats[peer])stats[peer]={count:0,lastAt:0};stats[peer].count++;const at=new Date(m.created_at).getTime()||0;if(at>stats[peer].lastAt)stats[peer].lastAt=at});
+     const {data:profiles,error:profileError}=await sb.from('profiles').select('id,username,display_name,avatar_url').in('id',peerIds);
+     if(profileError){shareFriends.innerHTML='<div class="share-loading">Kişiler yüklenemedi.</div>';return}
+     sharePeople=(profiles||[]).filter(p=>stats[p.id]).map(p=>({...p,messageCount:stats[p.id].count,lastMessageAt:stats[p.id].lastAt})).sort((a,b)=>b.lastMessageAt-a.lastMessageAt||b.messageCount-a.messageCount);
+    }
+   }
+  }
+  await loadShareNetworkPeople();
+  renderSharePeople('');
+ };
+ let shareNetworkPeople=[];
+ async function loadShareNetworkPeople(){
+  if(shareNetworkPeople.length)return;
+  const [followersRes,followingRes]=await Promise.all([
+   sb.from('follows').select('follower_id').eq('following_id',user.id),
+   sb.from('follows').select('following_id').eq('follower_id',user.id)
+  ]);
+  if(followersRes.error&&followingRes.error)return;
+  const ids=[...new Set([...(followersRes.data||[]).map(x=>x.follower_id),...(followingRes.data||[]).map(x=>x.following_id)].filter(id=>id&&id!==user.id))];
+  if(!ids.length)return;
+  const {data}=await sb.from('profiles').select('id,username,display_name,avatar_url').in('id',ids);
+  shareNetworkPeople=data||[];
+ }
+ function sharePersonMarkup(p){return '<button type="button" class="story-share-person" data-share-user="'+esc(p.id)+'">'+(p.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':'<span class="share-avatar">'+esc(initials(p.display_name||p.username||'V'))+'</span>')+'<b>'+esc(p.display_name||p.username||'VYBE üyesi')+'</b></button>'}
+ function renderSharePeople(q){
+  const query=(q||'').toLocaleLowerCase('tr-TR');
+  const matches=p=>((p.display_name||'')+' '+(p.username||'')).toLocaleLowerCase('tr-TR').includes(query);
+  if(query){
+   const chatMatches=sharePeople.filter(matches);
+   const rows=chatMatches.length?chatMatches:shareNetworkPeople.filter(matches);
+   shareFriends.innerHTML=rows.map(sharePersonMarkup).join('')||'<div class="share-loading">Takipçilerin ve takip ettiklerin arasında da kişi bulunamadı.</div>';
+   return;
+  }
+  const recent=sharePeople.slice().sort((a,b)=>b.lastMessageAt-a.lastMessageAt).slice(0,12);
+  const frequent=sharePeople.slice().sort((a,b)=>b.messageCount-a.messageCount||b.lastMessageAt-a.lastMessageAt).slice(0,12);
+  const recentIds=new Set(recent.map(p=>p.id));
+  const moreFrequent=frequent.filter(p=>!recentIds.has(p.id));
+  const section=(title,rows)=>rows.length?'<div class="share-section-title">'+title+'</div>'+rows.map(sharePersonMarkup).join(''):'';
+  shareFriends.innerHTML=section('En son mesajlaştıkların',recent)+section('En çok mesajlaştıkların',moreFrequent)||'<div class="share-loading">Henüz mesajlaştığın kişi yok. Arama yaparak takipçilerini ve takip ettiklerini bulabilirsin.</div>';
+ }
  async function sendStoryToPerson(p){const st=currentStory();const {data:conversationId,error:chatError}=await sb.rpc('start_direct_conversation',{p_peer_id:p.id});if(chatError||!conversationId){toast('Sohbet açılamadı: '+(chatError?.message||''));return}const shareUrl=location.origin+location.pathname+'?story='+encodeURIComponent(st.id);const {error:messageError}=await sb.from('messages').insert({conversation_id:conversationId,sender_id:user.id,body:'Sana bir VYBE hikâyesi gönderdi: '+(st.caption||'Hikâyeyi görüntüle')+' '+shareUrl,message_type:'text'});if(messageError){toast('Hikâye gönderilemedi: '+messageError.message);return}await sb.from('notifications').insert({user_id:p.id,actor_id:user.id,type:'story_shared',entity_type:'story',entity_id:st.id,title:'Sana bir hikâye gönderdi',body:(profile?.display_name||'Bir kullanıcı')+' seninle bir hikâye paylaştı.'});await logStoryShareEvent(st.id);toast('Hikâye gönderildi.');closeShare()}
  
  const logStoryShareEvent=storyId=>{if(!storyId||!user?.id)return sb.from('story_analytics_events').insert({story_id:storyId,actor_id:user.id,event_type:'share',watched_ms:0}).then(({error})=>{if(error)console.warn('Hikâye paylaşımı kaydedilemedi:',error.message)})};
@@ -3589,6 +3647,18 @@ init();
 .story-analytics-retry{margin-top:10px;padding:10px 14px;border:0;border-radius:10px;background:#7954cf;color:#fff;font-weight:800}
 @media(max-width:390px){.story-analytics-panel{padding:13px}.story-analytics-card{padding:10px}.story-analytics-card b{font-size:20px}.story-analytics-demographics{grid-template-columns:1fr}}
 /* Klavye acikken paylasim paneli sabit kalir; alt icerik klavyenin arkasinda devam eder */
+.story-fullscreen .story-full-viewer.own-story #storyShareSheet.share-fullscreen{
+ position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;
+ max-height:none!important;bottom:auto!important;left:0!important;right:0!important;
+ border-radius:0!important;padding:calc(env(safe-area-inset-top) + 14px) 20px calc(env(safe-area-inset-bottom) + 16px)!important;
+ transform:none!important;z-index:40!important;overflow:hidden!important;background:#11151b!important;
+}
+.story-fullscreen .story-full-viewer.own-story #storyShareSheet.share-fullscreen .share-sheet-handle{display:none}
+.story-fullscreen .story-full-viewer.own-story #storyShareSheet.share-fullscreen .share-search-row{flex:none;margin:8px 0 18px}
+.story-fullscreen .story-full-viewer.own-story #storyShareSheet.share-fullscreen .story-share-friends{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;align-content:start;padding:8px 0 22px}
+.story-fullscreen .story-full-viewer.own-story #storyShareSheet.share-fullscreen .share-section-title{grid-column:1/-1;color:#aeb6c3;font-size:13px;font-weight:800;padding:10px 2px 0}
+.story-fullscreen .story-full-viewer.own-story #storyShareSheet.share-fullscreen .story-share-shortcuts{flex:none}
+.story-fullscreen .story-full-viewer.own-story #storyShareSheet.share-fullscreen.share-search-focused{height:100dvh!important;max-height:none!important;bottom:auto!important;transform:none!important}
 .story-fullscreen .story-full-viewer.own-story #storyShareSheet.share-search-focused{
  bottom:calc(env(safe-area-inset-bottom) + 8px)!important;
  transform:none!important;
