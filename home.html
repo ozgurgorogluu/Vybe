@@ -1874,18 +1874,46 @@ layer.querySelector('#storySave').addEventListener('click',async()=>{
  const ownerMentionsField=layer.querySelector('#storyOwnerEditMentions');
  const mentionsEditor=document.createElement('section');
  mentionsEditor.className='vybe-owner-mentions-editor';mentionsEditor.hidden=true;
- mentionsEditor.innerHTML='<div class="vybe-owner-mentions-head"><span class="vybe-owner-mentions-grab"></span><b>Bahsedilen kişiler</b><button type="button" data-mentions-editor-done>Bitti</button></div><textarea maxlength="300" placeholder="@kullanici1, @kullanici2" enterkeyhint="done"></textarea><small>Kullanıcı adlarını @ ile yaz. Birden fazla kişiyi virgülle ayırabilirsin.</small>';
+ mentionsEditor.innerHTML='<div class="vybe-owner-mentions-head"><span class="vybe-owner-mentions-grab"></span><b>Bahsedilen kişiler</b><button type="button" data-mentions-editor-done>Bitti</button></div><div class="vybe-owner-mentions-search"><span>@</span><input type="search" autocomplete="off" placeholder="Kullanıcı adı ara"></div><div class="vybe-owner-mentions-results"><div class="vybe-owner-mentions-hint">Bahsetmek istediğin kişinin kullanıcı adını yaz.</div></div><div class="vybe-owner-mentions-selected-wrap"><b>Seçilen kişiler</b><div class="vybe-owner-mentions-selected"><span class="vybe-owner-mentions-empty">Henüz kişi seçilmedi.</span></div></div>';
  document.body.append(mentionsEditor);
- const mentionsEditorInput=mentionsEditor.querySelector('textarea');
+ const mentionsEditorInput=mentionsEditor.querySelector('input');
+ const mentionsResults=mentionsEditor.querySelector('.vybe-owner-mentions-results');
+ const mentionsSelected=mentionsEditor.querySelector('.vybe-owner-mentions-selected');
+ let selectedMentionPeople=[],mentionsSearchTimer=null,mentionsSearchRequest=0;
+ const renderSelectedMentions=()=>{
+  mentionsSelected.innerHTML=selectedMentionPeople.length?selectedMentionPeople.map(p=>'<button type="button" data-remove-owner-mention="'+esc(p.id)+'"><span>@'+esc(p.username)+'</span><b>×</b></button>').join(''):'<span class="vybe-owner-mentions-empty">Henüz kişi seçilmedi.</span>';
+ };
  const closeMentionsEditor=()=>{mentionsEditor.classList.remove('is-open');mentionsEditorInput.blur();setTimeout(()=>{mentionsEditor.hidden=true},220)};
  const openMentionsEditor=()=>{
-  mentionsEditorInput.value=ownerMentionsField.value||'';
+  const existing=(ownerMentionsField.value||'').split(/[ ,\n]+/).map(x=>x.trim().replace(/^@/,'').toLowerCase()).filter(Boolean);
+  selectedMentionPeople=existing.map(username=>({id:'existing:'+username,username,display_name:username,existing:true}));
+  renderSelectedMentions();mentionsEditorInput.value='';
+  mentionsResults.innerHTML='<div class="vybe-owner-mentions-hint">Yeni kişi bulmak için kullanıcı adını ara.</div>';
   mentionsEditor.hidden=false;
   requestAnimationFrame(()=>{mentionsEditor.classList.add('is-open');setTimeout(()=>mentionsEditorInput.focus({preventScroll:true}),100)});
  };
  ownerMentionsField.addEventListener('click',e=>{e.preventDefault();ownerMentionsField.blur();openMentionsEditor()});
- mentionsEditorInput.addEventListener('input',()=>{ownerMentionsField.value=mentionsEditorInput.value});
- mentionsEditor.querySelector('[data-mentions-editor-done]').addEventListener('click',closeMentionsEditor);
+ mentionsEditorInput.addEventListener('input',()=>{
+  const raw=mentionsEditorInput.value.trim().replace(/^@/,'');if(mentionsSearchTimer)clearTimeout(mentionsSearchTimer);
+  const request=++mentionsSearchRequest;
+  if(!raw){mentionsResults.innerHTML='<div class="vybe-owner-mentions-hint">Bahsetmek istediğin kişinin kullanıcı adını yaz.</div>';return}
+  mentionsResults.innerHTML='<div class="vybe-owner-mentions-hint">Kullanıcılar aranıyor…</div>';
+  mentionsSearchTimer=setTimeout(async()=>{
+   const {data,error}=await sb.from('profiles').select('id,username,display_name,avatar_url').neq('id',user.id).or('username.ilike.%'+raw+'%,display_name.ilike.%'+raw+'%').not('username','is',null).neq('username','').limit(12);
+   if(request!==mentionsSearchRequest||mentionsEditor.hidden)return;
+   if(error){mentionsResults.innerHTML='<div class="vybe-owner-mentions-hint">Kullanıcılar aranamadı. Tekrar dene.</div>';return}
+   const found=(data||[]).filter(p=>!selectedMentionPeople.some(x=>x.id===p.id||x.username.toLowerCase()===p.username.toLowerCase()));
+   mentionsResults.innerHTML=found.length?found.map(p=>'<button type="button" data-owner-mention-result="'+esc(p.id)+'"><span class="vybe-owner-mentions-avatar">'+(p.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':esc(initials(p.display_name||p.username)))+'</span><span class="vybe-owner-mentions-person"><b>'+esc(p.display_name||p.username)+'</b><small>@'+esc(p.username)+'</small></span><span class="vybe-owner-mentions-add">Ekle +</span></button>').join(''):'<div class="vybe-owner-mentions-hint">Uygun kullanıcı bulunamadı.</div>';
+   mentionsResults.querySelectorAll('[data-owner-mention-result]').forEach(button=>button.addEventListener('click',()=>{
+    const person=(data||[]).find(p=>p.id===button.dataset.ownerMentionResult);if(!person||selectedMentionPeople.some(x=>x.id===person.id))return;
+    selectedMentionPeople.push(person);renderSelectedMentions();mentionsEditorInput.value='';mentionsSearchRequest++;mentionsResults.innerHTML='<div class="vybe-owner-mentions-hint">Başka bir kişiyi arayabilirsin.</div>';mentionsEditorInput.focus({preventScroll:true});
+   }));
+  },220);
+ });
+ mentionsSelected.addEventListener('click',e=>{const b=e.target.closest('[data-remove-owner-mention]');if(!b)return;selectedMentionPeople=selectedMentionPeople.filter(p=>p.id!==b.dataset.removeOwnerMention);renderSelectedMentions()});
+ mentionsEditor.querySelector('[data-mentions-editor-done]').addEventListener('click',()=>{
+  ownerMentionsField.value=selectedMentionPeople.map(p=>'@'+p.username).join(', ');closeMentionsEditor();
+ });
  const captionEditor=document.createElement('section');
  captionEditor.className='vybe-owner-caption-editor';captionEditor.hidden=true;
  captionEditor.innerHTML='<div class="vybe-owner-caption-head"><span class="vybe-owner-caption-grab"></span><b>Açıklama</b><button type="button" data-caption-editor-done>Bitti</button></div><textarea maxlength="500" placeholder="Hikâyene açıklama ekle..." enterkeyhint="done"></textarea><small>En fazla 500 karakter</small>';
@@ -3345,6 +3373,27 @@ init();
 .story-fullscreen .story-full-viewer.own-story .vybe-owner-caption-grab{top:5px}
 </style>
 
+<style id="vybe-owner-mentions-search-layout">
+.vybe-owner-mentions-editor{gap:12px!important}
+.vybe-owner-mentions-editor .vybe-owner-mentions-search{height:46px;min-height:46px;flex:0 0 46px;display:flex;align-items:center;gap:9px;padding:0 13px;border-radius:13px;background:#ffffff12;border:1px solid #ffffff20;color:#c58cff}
+.vybe-owner-mentions-editor .vybe-owner-mentions-search span{font-size:19px;font-weight:800}
+.vybe-owner-mentions-editor .vybe-owner-mentions-search input{width:100%;min-width:0;height:100%;border:0;outline:0;background:transparent;color:#fff;font-size:15px}
+.vybe-owner-mentions-results{flex:1 1 auto;min-height:90px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-bottom:8px}
+.vybe-owner-mentions-hint{padding:12px 4px;color:#aeb5c5;font-size:13px}
+.vybe-owner-mentions-results>button{display:flex;align-items:center;gap:10px;width:100%;min-height:58px;padding:8px 10px;border:0;border-radius:12px;background:#ffffff0d;color:#fff;text-align:left}
+.vybe-owner-mentions-avatar{width:40px;height:40px;flex:0 0 40px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#34394a;font-weight:800}
+.vybe-owner-mentions-avatar img{width:100%;height:100%;object-fit:cover}
+.vybe-owner-mentions-person{min-width:0;display:grid;gap:3px;flex:1}
+.vybe-owner-mentions-person b{font-size:13px}
+.vybe-owner-mentions-person small{font-size:12px;color:#b8a0d9}
+.vybe-owner-mentions-add{font-size:12px;font-weight:800;color:#c9a5ff}
+.vybe-owner-mentions-selected-wrap{flex:0 0 auto;padding:12px;border:1px solid #ffffff20;border-radius:14px;background:#ffffff09}
+.vybe-owner-mentions-selected-wrap> b{display:block;margin-bottom:9px;color:#fff;font-size:13px}
+.vybe-owner-mentions-selected{display:flex;flex-wrap:wrap;gap:7px;max-height:24dvh;overflow-y:auto}
+.vybe-owner-mentions-selected>button{display:flex;align-items:center;gap:8px;max-width:100%;padding:8px 10px;border:1px solid #9b75d755;border-radius:18px;background:#7650a833;color:#f4eaff;font-size:12px}
+.vybe-owner-mentions-selected>button b{font-size:16px;color:#d8baff}
+.vybe-owner-mentions-empty{color:#aeb5c5;font-size:12px;padding:3px}
+</style>
 <style id="vybe-owner-mentions-body-portal-fix">
 /* Bahsedilen kişiler alanı, açıklama editörüyle aynı tam ekran body katmanında açılır. */
 .vybe-owner-mentions-editor{
