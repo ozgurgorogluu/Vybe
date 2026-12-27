@@ -802,6 +802,41 @@ button,button:hover,button:active,button:focus{background:transparent!important;
 }
 </style>
 
+
+<style id="vybe-profile-edge-layout-v3">
+@media(max-width:700px){
+  body:has(#page-profile.active),
+  body:has(#page-profile.active) .app,
+  body:has(#page-profile.active) .main{background:#030208!important}
+  body:has(#page-profile.active) .app{display:block!important;min-height:100dvh!important}
+  body:has(#page-profile.active) .main{
+    width:100%!important;max-width:none!important;min-height:100dvh!important;height:auto!important;
+    margin:0!important;padding:0!important;overflow:visible!important;
+  }
+  #page-profile.active{
+    width:100vw!important;max-width:none!important;min-height:100dvh!important;
+    margin:0!important;padding:0!important;left:50%!important;transform:translateX(-50%)!important;
+    background:#030208!important;overflow:visible!important;
+  }
+  #page-profile.active .profile-instagram{
+    width:100vw!important;max-width:none!important;min-height:100dvh!important;
+    margin:0!important;padding:0 0 calc(58px + env(safe-area-inset-bottom))!important;
+    border:0!important;border-radius:0!important;box-sizing:border-box!important;
+    background:#030208!important;overflow:hidden!important;
+  }
+  #page-profile.active .vybe-profile-brand{
+    min-height:calc(54px + max(env(safe-area-inset-top), 44px))!important;
+    margin:0!important;padding:max(env(safe-area-inset-top), 44px) 14px 10px!important;
+    box-sizing:border-box!important;
+  }
+  #page-profile.active .profile-topline,
+  #page-profile.active .profile-details,
+  #page-profile.active .vybe-profile-highlights-head,
+  #page-profile.active .vybe-profile-highlights,
+  #page-profile.active .profile-content{margin-left:14px!important;margin-right:14px!important}
+}
+</style>
+
 </head>
 <body><div class="app">
 <aside><div class="brand">VYBE</div><nav class="nav" id="sideNav">
