@@ -2934,6 +2934,97 @@ init();
 .story-full-viewer.own-story #storyOwnerMoreSheet[hidden]{display:none!important}
 @media(max-width:360px){.story-full-viewer.own-story #storyOwnerTools{left:7px!important;right:7px!important;gap:2px!important;padding:6px!important}.story-full-viewer.own-story #storyOwnerTools>button{font-size:9px!important}.story-full-viewer.own-story #storyOwnerTools>button b{font-size:9px!important}}
 </style>
+
+<style id="vybe-story-owner-toolbar-equal">
+/* Hikâye sahibi alt menüsü: yalnızca dört eşit ve bağımsız buton */
+#storyOwnerTools{
+ display:grid!important;
+ grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ align-items:stretch!important;
+ justify-items:stretch!important;
+ gap:5px!important;
+ width:auto!important;
+ padding:8px!important;
+}
+#storyOwnerTools>#storyOwnerSay,
+#storyOwnerTools>#storyOwnerShare,
+#storyOwnerTools>#storySendOpen,
+#storyOwnerTools>#storyDeleteDirect{display:none!important}
+#storyOwnerTools>#storyActivityOpen,
+#storyOwnerTools>#storyActivityShare,
+#storyOwnerTools>#storyOwnerFeature,
+#storyOwnerTools>#storyOwnerMore{
+ display:flex!important;
+ position:static!important;
+ float:none!important;
+ flex:none!important;
+ width:100%!important;
+ min-width:0!important;
+ max-width:none!important;
+ height:58px!important;
+ min-height:58px!important;
+ max-height:58px!important;
+ margin:0!important;
+ padding:5px 2px!important;
+ box-sizing:border-box!important;
+ flex-direction:column!important;
+ align-items:center!important;
+ justify-content:center!important;
+ gap:5px!important;
+ overflow:hidden!important;
+ border:0!important;
+ border-radius:12px!important;
+ background:transparent!important;
+ color:#fff!important;
+ box-shadow:none!important;
+ font-size:10px!important;
+ line-height:1.1!important;
+ font-weight:650!important;
+ text-align:center!important;
+ white-space:nowrap!important;
+}
+#storyOwnerTools>#storyActivityOpen svg,
+#storyOwnerTools>#storyActivityShare svg,
+#storyOwnerTools>#storyOwnerFeature>span[aria-hidden="true"],
+#storyOwnerTools>#storyOwnerMore>span[aria-hidden="true"]{
+ display:block!important;
+ position:static!important;
+ inset:auto!important;
+ transform:none!important;
+ width:22px!important;
+ height:22px!important;
+ min-width:22px!important;
+ max-width:22px!important;
+ flex:0 0 22px!important;
+ margin:0!important;
+ padding:0!important;
+ font-size:20px!important;
+ line-height:22px!important;
+}
+#storyOwnerTools>#storyActivityOpen .story-owner-viewer-avatars,
+#storyOwnerTools>#storyActivityOpen #storyActivityCounts{display:none!important}
+#storyOwnerTools>#storyActivityOpen>span:not(.story-owner-viewer-avatars):not(#storyActivityCounts),
+#storyOwnerTools>#storyActivityShare>span,
+#storyOwnerTools>#storyOwnerFeature>b,
+#storyOwnerTools>#storyOwnerMore>b{
+ display:block!important;
+ position:static!important;
+ width:auto!important;
+ height:auto!important;
+ margin:0!important;
+ padding:0!important;
+ transform:none!important;
+ font-size:10px!important;
+ line-height:1.1!important;
+}
+@media(max-width:360px){
+ #storyOwnerTools{gap:2px!important;padding:6px!important}
+ #storyOwnerTools>#storyActivityOpen,
+ #storyOwnerTools>#storyActivityShare,
+ #storyOwnerTools>#storyOwnerFeature,
+ #storyOwnerTools>#storyOwnerMore{font-size:9px!important}
+}
+</style>
 </body></html>
 <style>
 /* Hikâye mesaj, yorum ve beğeni alanı: uygulama zeminiyle aynı, tam genişlikte ve köşesiz */
