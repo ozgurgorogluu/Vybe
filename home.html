@@ -1998,7 +1998,8 @@ layer.querySelector('#storySave').addEventListener('click',async()=>{
    }else if(action==='comments'){
     const enabled=st.metadata?.comments_enabled!==false,next={...(st.metadata||{}),comments_enabled:!enabled};
     const {error}=await sb.from('stories').update({metadata:next}).eq('id',st.id).eq('user_id',user.id);if(error)throw error;
-    st.metadata=next;toast(enabled?'Yorumlar kapatıldı.':'Yorumlar açıldı.');b.textContent=enabled?'Yorumları aç':'Yorumları kapat';
+    st.metadata=next;toast(enabled?'Yorumlar kapatıldı.':'Yorumlar açıldı.');b.querySelector('span').textContent=enabled?'Yorumları aç':'Yorumları kapat';
+    const commentIcon=b.querySelector('svg');if(commentIcon)commentIcon.innerHTML=enabled?'<path d="M4 5h16v12H9l-5 4zM8 10h8m-8 4h5"/><path d="m5 19 14-14"/>':'<path d="M4 5h16v12H9l-5 4zM8 10h8m-8 4h5"/>';
     layer.querySelector('#storyCommentOpen').hidden=!enabled;
     if(!enabled)layer.querySelector('#storyCommentSheet').hidden=true;
    }
