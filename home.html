@@ -449,7 +449,54 @@ button,button:hover,button:active,button:focus{background:transparent!important;
 .profile-instagram .profile-gallery{gap:2px}
 .profile-instagram .profile-gallery-item{aspect-ratio:1/1}
 @media(max-width:420px){.profile-instagram .profile-topline{gap:15px}.profile-instagram .profile-stat b{font-size:20px}.profile-instagram .profile-action-row{grid-template-columns:1.15fr 1fr 44px}.profile-instagram .profile-edit-jump,.profile-instagram .profile-wallet-jump{font-size:12px}}
-</style></style><style>
+
+/* Reference-matched VYBE profile: replace earlier experimental profile skin */
+.profile-instagram{background:#101016!important;color:#fff!important}
+.profile-instagram .vybe-profile-brand{display:flex;align-items:center;justify-content:space-between;padding:12px 2px 14px}
+.profile-instagram .vybe-profile-name-row{display:flex;align-items:center;gap:5px}
+.profile-instagram .vybe-profile-name-row h2{font-size:19px!important;font-weight:800!important;margin:0!important;color:#fff}
+.profile-instagram .vybe-profile-account-caret{border:0;background:none;color:#fff;font-size:23px;padding:0 4px}
+.profile-instagram .vybe-profile-head-actions{display:flex;align-items:center;gap:15px}
+.profile-instagram .vybe-profile-head-actions button{width:32px;height:34px;border:0;background:transparent;color:#fff;font-size:26px;line-height:1}
+.profile-instagram>.profile-cover-main{display:none!important}
+.profile-instagram .profile-topline{display:flex;align-items:center;gap:clamp(12px,4vw,24px);padding:4px 2px 12px}
+.profile-instagram .profile-avatar-wrap{margin:0;flex:0 0 auto}
+.profile-instagram .profile-avatar-large{width:clamp(82px,20vw,100px);height:clamp(82px,20vw,100px);border:3px solid #a45bff;background:#24212b;box-shadow:none}
+.profile-instagram .profile-level{right:-5px;bottom:0;left:auto;border:2px solid #101016;background:linear-gradient(110deg,#8c62e8,#e45caa);font-size:9px;padding:4px 7px}
+.profile-instagram .profile-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));flex:1;gap:4px;padding:0;border:0}
+.profile-instagram .profile-stat{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;padding:5px 1px;color:#c7c4ce;background:transparent;border:0}
+.profile-instagram .profile-stat b{font-size:clamp(16px,4.3vw,20px);font-weight:800;color:#fff;margin:0 0 3px}
+.profile-instagram .profile-stat span{font-size:11px;color:#c7c4ce;white-space:nowrap}
+.profile-instagram .profile-stats .profile-stat:nth-child(4){display:none}
+.profile-instagram .profile-details{padding:0 3px 14px}
+.profile-instagram .profile-bio{font-size:13px;line-height:1.45;color:#f0eef4;margin:4px 0 7px}
+.profile-instagram .profile-category-label,.profile-instagram .vybe-profile-category{font-size:12px;color:#bcb4c9;margin:2px 0}
+.profile-instagram .profile-music-display,.profile-instagram .profile-links-display{font-size:12px;margin:5px 0;color:#c7a5ff}
+.profile-instagram .profile-extra-stat{display:none}
+.profile-instagram .profile-action-row{display:grid;grid-template-columns:1fr 1fr 42px;gap:7px;margin:12px 0 2px}
+.profile-instagram .profile-edit-jump,.profile-instagram .profile-wallet-jump{height:36px;min-height:36px;margin:0;padding:0 8px;border-radius:8px;font-size:12px;font-weight:750;display:flex;align-items:center;justify-content:center}
+.profile-instagram .profile-edit-jump{background:#7628c9;border:0;color:#fff}
+.profile-instagram .profile-wallet-jump{background:#292432;border:0;color:#fff}
+.profile-instagram .profile-action-row:after{display:none!important;content:none!important}
+.profile-instagram .vybe-profile-highlights-head{display:flex;justify-content:space-between;align-items:center;margin:12px 2px 9px;font-size:14px}
+.profile-instagram .vybe-profile-highlights-head button{border:0;background:transparent;color:#c9a5ff;font-size:12px}
+.profile-instagram .vybe-profile-highlights{min-height:92px;margin:0 -2px 12px}
+.profile-instagram .highlight-profile-tools{display:none}
+.profile-instagram .highlight-profile-list{display:flex;gap:14px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}
+.profile-instagram .highlight-profile-list::-webkit-scrollbar{display:none}
+.profile-instagram .profile-highlight{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:68px;border:0;background:transparent;color:#fff;font-size:11px}
+.profile-instagram .profile-highlight-cover{width:66px;height:66px;border:2px solid #9b61e9;border-radius:50%;padding:3px;background:#101016;box-shadow:none}
+.profile-instagram .profile-highlight-cover img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.profile-instagram .profile-highlight-add .profile-highlight-cover{display:grid;place-items:center;color:#c9a5ff;font-size:28px}
+.profile-instagram .profile-content{border-top:1px solid #ffffff20;margin-top:2px}
+.profile-instagram .profile-tabs{display:flex;justify-content:space-around;position:sticky;top:0;z-index:3;background:#101016!important}
+.profile-instagram .profile-tabs button{flex:1;padding:11px 4px;color:#9c97a5;font-size:20px;border:0;border-top:0}
+.profile-instagram .profile-tabs button span{display:none}
+.profile-instagram .profile-tabs button.active{color:#c18aff;box-shadow:inset 0 -2px #a45bff}
+.profile-instagram .profile-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin:0}
+.profile-instagram .profile-gallery-item{aspect-ratio:1/1;border-radius:0}
+@media(max-width:420px){.profile-instagram .profile-topline{gap:10px}.profile-instagram .profile-stat b{font-size:16px}.profile-instagram .profile-stat span{font-size:10px}.profile-instagram .profile-avatar-large{width:84px;height:84px}}
+</style><style>
 /* Hikâye önizlemesi: medya tam alan, paylaşım alanı altta siyah kalır. */
 .vybe-camera-review.vybe-story-review{position:absolute!important;inset:0!important;padding:0!important;gap:0!important}
 #vybeCamera:has(.vybe-camera-review.vybe-story-review:not([hidden])){padding-top:0!important}
@@ -679,13 +726,13 @@ button,button:hover,button:active,button:focus{background:transparent!important;
 <section class="section" id="page-chat"><div class="chat-layout"><div class="chat-list"><h3 class="mini-title">Sohbetlerin</h3><div id="conversationList" class="empty">Yükleniyor...</div></div><div class="chat-window"><div class="chat-head" id="chatHead">Bir sohbet seç</div><div class="chat-messages" id="chatMessages"><div class="empty">Arkadaşlarından birini seçerek sohbete başlayabilirsin.</div></div><div id="chatReplyBar" class="chat-reply-bar" hidden><span id="chatReplyText"></span><button type="button" id="chatReplyCancel" aria-label="Yanıtlamayı iptal et">×</button></div><form class="chat-compose" id="chatForm"><input id="chatInput" maxlength="4000" placeholder="Mesajını yaz..." disabled><span class="chat-writing-mark" aria-hidden="true"><i></i><i></i></span><input id="chatMediaFile" type="file" accept="image/*,video/*" hidden><button type="button" class="secondary" id="chatAttach" disabled aria-label="Fotoğraf veya video ekle">＋</button><button class="primary" id="chatSend" disabled>Gönder</button></form></div></div></section>
 <section class="section" id="page-rooms"><div class="welcome"><h2>Sesini duyur 🎙️</h2><p>Canlı sesli sohbetlere katıl, farklı konularda insanlarla tanış.</p></div><div class="card"><h3 class="mini-title">Yeni sesli oda oluştur</h3><input class="field" id="roomTitle" maxlength="80" placeholder="Oda adı"><input class="field" id="roomCategory" maxlength="40" placeholder="Kategori"><textarea class="field" id="roomDescription" maxlength="240" placeholder="Odanı tanıt"></textarea><button class="primary" id="createRoom">Oda oluştur</button><p class="muted" style="font-size:12px">Canlı odalarda mikrofonla konuşabilir, diğer katılımcıları dinleyebilirsin.</p></div><div id="activeRoom" class="card" style="display:none"></div><div id="roomsList"><div class="empty">Canlı odalar yükleniyor...</div></div></section>
 <section class="section" id="page-profile"><div class="profile-shell profile-instagram" id="profileMainView">
-<div class="vybe-profile-brand"><span class="vybe-profile-wordmark">VYBE</span><div class="vybe-profile-head-actions"><button type="button" id="vybeProfileCreate" aria-label="Oluştur">＋</button><button type="button" id="vybeProfileMenu" aria-label="Menü">☰</button></div></div>
+<div class="vybe-profile-brand"><div class="vybe-profile-name-row"><h2 id="profileName">VYBE üyesi</h2><button type="button" class="vybe-profile-account-caret" id="vybeProfileAccounts" aria-label="Hesap değiştir">⌄</button></div><div class="vybe-profile-head-actions"><button type="button" id="vybeProfileCreate" aria-label="Oluştur">＋</button><button type="button" id="vybeProfileMenu" aria-label="Menü">☰</button></div></div>
 <div class="profile-cover profile-cover-main" id="profileCover" aria-hidden="true"></div>
 <div class="profile-topline">
   <div class="profile-avatar-wrap"><div class="avatar profile-avatar-large" id="profileAvatar">V</div><span class="profile-level">LV <b id="level">1</b></span></div>
-  <div class="profile-stats"><div class="profile-stat"><b id="postCount">0</b><span>Gönderi</span></div><button class="profile-stat" id="showFollowers"><b id="followerCount">0</b><span>Takipçi</span></button><button class="profile-stat" id="showFollowing"><b id="followingCount">0</b><span>Takip</span></button></div>
+  <div class="profile-stats"><button class="profile-stat" id="showFollowers"><b id="followerCount">0</b><span>Takipçi</span></button><button class="profile-stat" id="showFollowing"><b id="followingCount">0</b><span>Takip</span></button><div class="profile-stat"><b id="postCount">0</b><span>Gönderi</span></div><div class="profile-stat"><b id="profileLoopCount">0</b><span>LOOP</span></div></div>
 </div>
-<div class="vybe-profile-identity"><div class="vybe-profile-name-row"><h2 id="profileName">VYBE üyesi</h2><span class="vybe-profile-account-caret">⌄</span></div><div class="vybe-profile-category" id="profileCategoryDisplay" hidden></div><div class="vybe-profile-music" id="vybeProfileMusicLine" hidden>♫ <span></span> ›</div></div>
+<div class="vybe-profile-identity"><div class="vybe-profile-category" id="profileCategoryDisplay" hidden></div></div>
 <div class="profile-details">
   
   <p class="profile-bio" id="profileBio"></p>
@@ -694,7 +741,8 @@ button,button:hover,button:active,button:focus{background:transparent!important;
   <div class="profile-extra-stat" id="friendCountWrap"><b id="friendCount">0</b> arkadaş</div>
   <div class="profile-action-row">
     <button class="primary profile-edit-jump" type="button" id="profileEditJump">Profili düzenle</button>
-    <button class="profile-wallet-jump" type="button" id="profileWalletJump"><span aria-hidden="true">◇</span> Cüzdanım</button>
+    <button class="profile-wallet-jump" type="button" id="vybeProfileShare">Profili paylaş</button>
+    <button class="profile-wallet-jump" type="button" id="profileWalletJump" aria-label="Cüzdanım">◇</button>
   </div>
   <div class="profile-social-links" aria-hidden="true"><button type="button" id="profileFollowersJump" tabindex="-1">Takipçiler</button><button type="button" id="profileFollowingJump" tabindex="-1">Takip ettiklerin</button></div>
 </div>
@@ -784,7 +832,11 @@ document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',(
 /* Allow swiping onward from the full-screen camera overlay */
 /* Yatay sayfa kaydırma navigasyonu kaldırıldı. */
 
-document.querySelectorAll('[data-profile-filter]').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('[data-profile-filter]').forEach(x=>{const active=x===button;x.classList.toggle('active',active);x.setAttribute('aria-selected',String(active))});renderProfileGallery(button.dataset.profileFilter)}));function showProfileSubpage(id){$('profileMainView').hidden=true;$('profileEditDetails').hidden=id!=='profileEditDetails';$('profileWalletDetails').hidden=id!=='profileWalletDetails';window.scrollTo({top:0,behavior:'smooth'})}function showMainProfile(){$('profileEditDetails').hidden=true;$('profileWalletDetails').hidden=true;$('profileMainView').hidden=false;window.scrollTo({top:0,behavior:'smooth'})}$('profileEditJump').addEventListener('click',()=>showProfileSubpage('profileEditDetails'));$('profileWalletJump').addEventListener('click',()=>showProfileSubpage('profileWalletDetails'));$('profileEditBack').addEventListener('click',showMainProfile);$('profileWalletBack').addEventListener('click',showMainProfile);$('profileFollowersJump').addEventListener('click',()=>$('showFollowers').click());$('profileFollowingJump').addEventListener('click',()=>$('showFollowing').click());
+document.querySelectorAll('[data-profile-filter]').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('[data-profile-filter]').forEach(x=>{const active=x===button;x.classList.toggle('active',active);x.setAttribute('aria-selected',String(active))});renderProfileGallery(button.dataset.profileFilter)}));function showProfileSubpage(id){$('profileMainView').hidden=true;$('profileEditDetails').hidden=id!=='profileEditDetails';$('profileWalletDetails').hidden=id!=='profileWalletDetails';window.scrollTo({top:0,behavior:'smooth'})}function showMainProfile(){$('profileEditDetails').hidden=true;$('profileWalletDetails').hidden=true;$('profileMainView').hidden=false;window.scrollTo({top:0,behavior:'smooth'})}$('vybeProfileCreate').addEventListener('click',()=>$('openCreator')?.click()||$('creatorOverlay').removeAttribute('hidden'));
+$('vybeProfileMenu').addEventListener('click',()=>$('profileAccountTrigger').click());
+$('vybeProfileAccounts').addEventListener('click',()=>$('profileAccountTrigger').click());
+$('vybeProfileShare').addEventListener('click',async()=>{const url=location.origin+location.pathname+'?profile='+encodeURIComponent(user?.id||'');try{if(navigator.share)await navigator.share({title:'VYBE profilim',url});else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);toast('Profil bağlantısı kopyalandı.')}else toast('Profil bağlantısı: '+url)}catch(e){if(e?.name!=='AbortError')toast('Profil paylaşımı açılamadı.')}});
+$('profileEditJump').addEventListener('click',()=>showProfileSubpage('profileEditDetails'));$('profileWalletJump').addEventListener('click',()=>showProfileSubpage('profileWalletDetails'));$('profileEditBack').addEventListener('click',showMainProfile);$('profileWalletBack').addEventListener('click',showMainProfile);$('profileFollowersJump').addEventListener('click',()=>$('showFollowers').click());$('profileFollowingJump').addEventListener('click',()=>$('showFollowing').click());
 function readSavedAccounts(){try{const rows=JSON.parse(localStorage.getItem(ACCOUNT_STORE_KEY)||'[]');return Array.isArray(rows)?rows.filter(x=>x&&x.id&&x.refresh_token&&x.access_token):[]}catch{return []}}
 function writeSavedAccounts(rows){try{localStorage.setItem(ACCOUNT_STORE_KEY,JSON.stringify(rows.slice(0,5)))}catch(e){toast('Hesap listesi bu cihazda saklanamadı.')}}
 function rememberCurrentAccount(session){const active=session||currentAuthSession;if(!active?.user||!active.access_token||!active.refresh_token)return;const rows=readSavedAccounts(),p=profile||{},entry={id:active.user.id,email:active.user.email||'',access_token:active.access_token,refresh_token:active.refresh_token,display_name:p.display_name||active.user.user_metadata?.display_name||active.user.email||'VYBE hesabı',username:p.username||'',avatar_url:p.avatar_url||'',last_used:Date.now()};const i=rows.findIndex(x=>x.id===entry.id);if(i>=0)rows.splice(i,1);rows.unshift(entry);writeSavedAccounts(rows)}
