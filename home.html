@@ -1538,7 +1538,7 @@ layer.querySelector('#storySave').addEventListener('click',async()=>{
   const recentIds=new Set(recent.map(p=>p.id));
   const moreFrequent=frequent.filter(p=>!recentIds.has(p.id));
   const section=(title,rows)=>rows.length?'<div class="share-section-title">'+title+'</div>'+rows.map(sharePersonMarkup).join(''):'';
-  shareFriends.innerHTML=section('En son mesajlaştıkların',recent)+section('En çok mesajlaştıkların',moreFrequent)||'<div class="share-loading">Henüz mesajlaştığın kişi yok. Arama yaparak takipçilerini ve takip ettiklerini bulabilirsin.</div>';
+  shareFriends.innerHTML=recent.map(sharePersonMarkup).join('')+section('En çok mesajlaştıkların',moreFrequent)||'<div class="share-loading">Henüz mesajlaştığın kişi yok. Arama yaparak takipçilerini ve takip ettiklerini bulabilirsin.</div>';
  }
  async function sendStoryToPerson(p){const st=currentStory();const {data:conversationId,error:chatError}=await sb.rpc('start_direct_conversation',{p_peer_id:p.id});if(chatError||!conversationId){toast('Sohbet açılamadı: '+(chatError?.message||''));return}const shareUrl=location.origin+location.pathname+'?story='+encodeURIComponent(st.id);const {error:messageError}=await sb.from('messages').insert({conversation_id:conversationId,sender_id:user.id,body:'Sana bir VYBE hikâyesi gönderdi: '+(st.caption||'Hikâyeyi görüntüle')+' '+shareUrl,message_type:'text'});if(messageError){toast('Hikâye gönderilemedi: '+messageError.message);return}await sb.from('notifications').insert({user_id:p.id,actor_id:user.id,type:'story_shared',entity_type:'story',entity_id:st.id,title:'Sana bir hikâye gönderdi',body:(profile?.display_name||'Bir kullanıcı')+' seninle bir hikâye paylaştı.'});await logStoryShareEvent(st.id);toast('Hikâye gönderildi.');closeShare()}
  
