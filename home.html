@@ -726,17 +726,14 @@ button,button:hover,button:active,button:focus{background:transparent!important;
 <section class="section" id="page-chat"><div class="chat-layout"><div class="chat-list"><h3 class="mini-title">Sohbetlerin</h3><div id="conversationList" class="empty">Yükleniyor...</div></div><div class="chat-window"><div class="chat-head" id="chatHead">Bir sohbet seç</div><div class="chat-messages" id="chatMessages"><div class="empty">Arkadaşlarından birini seçerek sohbete başlayabilirsin.</div></div><div id="chatReplyBar" class="chat-reply-bar" hidden><span id="chatReplyText"></span><button type="button" id="chatReplyCancel" aria-label="Yanıtlamayı iptal et">×</button></div><form class="chat-compose" id="chatForm"><input id="chatInput" maxlength="4000" placeholder="Mesajını yaz..." disabled><span class="chat-writing-mark" aria-hidden="true"><i></i><i></i></span><input id="chatMediaFile" type="file" accept="image/*,video/*" hidden><button type="button" class="secondary" id="chatAttach" disabled aria-label="Fotoğraf veya video ekle">＋</button><button class="primary" id="chatSend" disabled>Gönder</button></form></div></div></section>
 <section class="section" id="page-rooms"><div class="welcome"><h2>Sesini duyur 🎙️</h2><p>Canlı sesli sohbetlere katıl, farklı konularda insanlarla tanış.</p></div><div class="card"><h3 class="mini-title">Yeni sesli oda oluştur</h3><input class="field" id="roomTitle" maxlength="80" placeholder="Oda adı"><input class="field" id="roomCategory" maxlength="40" placeholder="Kategori"><textarea class="field" id="roomDescription" maxlength="240" placeholder="Odanı tanıt"></textarea><button class="primary" id="createRoom">Oda oluştur</button><p class="muted" style="font-size:12px">Canlı odalarda mikrofonla konuşabilir, diğer katılımcıları dinleyebilirsin.</p></div><div id="activeRoom" class="card" style="display:none"></div><div id="roomsList"><div class="empty">Canlı odalar yükleniyor...</div></div></section>
 <section class="section" id="page-profile"><div class="profile-shell profile-instagram" id="profileMainView">
-<div class="vybe-profile-brand"><div class="vybe-profile-name-row"><h2 id="profileName">VYBE üyesi</h2><button type="button" class="vybe-profile-account-caret" id="vybeProfileAccounts" aria-label="Hesap değiştir">⌄</button></div><div class="vybe-profile-head-actions"><button type="button" id="vybeProfileCreate" aria-label="Oluştur">＋</button><button type="button" id="vybeProfileMenu" aria-label="Menü">☰</button></div></div>
+<div class="vybe-profile-brand"><div class="vybe-profile-wordmark">VYBE</div><div class="vybe-profile-head-actions"><button type="button" id="vybeProfileCreate" aria-label="Oluştur">＋</button><button type="button" id="vybeProfileMenu" aria-label="Menü">☰</button></div></div>
 <div class="profile-cover profile-cover-main" id="profileCover" aria-hidden="true"></div>
 <div class="profile-topline">
   <div class="profile-avatar-wrap"><div class="avatar profile-avatar-large" id="profileAvatar">V</div><span class="profile-level">LV <b id="level">1</b></span></div>
-  <div class="profile-stats"><button class="profile-stat" id="showFollowers"><b id="followerCount">0</b><span>Takipçi</span></button><button class="profile-stat" id="showFollowing"><b id="followingCount">0</b><span>Takip</span></button><div class="profile-stat"><b id="postCount">0</b><span>Gönderi</span></div><div class="profile-stat"><b id="profileLoopCount">0</b><span>LOOP</span></div></div>
+  <div class="profile-summary"><div class="vybe-profile-name-row"><h2 id="profileName">VYBE üyesi</h2><button type="button" class="vybe-profile-account-caret" id="vybeProfileAccounts" aria-label="Hesap değiştir">⌄</button></div><div class="vybe-profile-category" id="profileCategoryDisplay" hidden></div><div class="profile-music-display" id="profileMusicDisplay" hidden></div><div class="profile-stats"><button class="profile-stat" id="showFollowers"><b id="followerCount">0</b><span>Takipçi</span></button><button class="profile-stat" id="showFollowing"><b id="followingCount">0</b><span>Takip</span></button><div class="profile-stat"><b id="postCount">0</b><span>Gönderi</span></div><div class="profile-stat"><b id="profileLoopCount">0</b><span>LOOP</span></div></div></div>
 </div>
-<div class="vybe-profile-identity"><div class="vybe-profile-category" id="profileCategoryDisplay" hidden></div></div>
 <div class="profile-details">
-  
   <p class="profile-bio" id="profileBio"></p>
-  <div class="profile-music-display" id="profileMusicDisplay" hidden></div>
   <div class="profile-links-display" id="profileLinksDisplay" hidden></div>
   <div class="profile-extra-stat" id="friendCountWrap"><b id="friendCount">0</b> arkadaş</div>
   <div class="profile-action-row">
@@ -4627,3 +4624,74 @@ init();
 .profile-instagram .profile-tabs button.active{color:#c29aef!important;box-shadow:inset 0 -2px #a879df!important}
 @media(max-width:520px){.main:has(#page-profile.active)>.top{display:none!important}.profile-instagram{margin-top:0!important}.profile-instagram .vybe-profile-brand{padding-top:8px!important}}
 
+
+<style id="vybe-profile-cosmic-reference">
+/* VYBE cosmic profile — refined, light typography and restrained neon */
+#page-profile.active{position:relative!important;isolation:isolate!important}
+.main:has(#page-profile.active)>.top,
+.main:has(#page-profile.active) .feed-tabs,
+.main:has(#page-profile.active) .notification-panel,
+.main:has(#page-profile.active) .notif-wrap,
+.main:has(#page-profile.active) .notifications-bar{display:none!important}
+#page-profile.active{padding-top:0!important}
+#page-profile .profile-instagram{position:relative!important;isolation:isolate!important;overflow:hidden!important;width:100%!important;max-width:none!important;min-height:100vh!important;margin:0!important;padding:8px 14px 24px!important;border:0!important;border-radius:0!important;background:#030208!important;color:#f8f5ff!important;box-shadow:none!important}
+#page-profile .profile-instagram:before{content:"";position:absolute;z-index:-1;pointer-events:none;right:-48%;top:118px;width:90vw;height:54vw;max-height:430px;border-radius:50%;transform:rotate(-23deg);background:radial-gradient(ellipse at 28% 72%,#a100ff33 0%,#6e16d522 24%,#19072e55 48%,transparent 72%);border-top:2px solid #8f18ff55;box-shadow:0 -8px 35px #7500ff20}
+#page-profile .profile-instagram:after{content:"";position:absolute;z-index:-1;pointer-events:none;right:-32%;bottom:175px;width:60vw;height:35vw;border-radius:50%;transform:rotate(-22deg);border-top:2px solid #8700ff50;box-shadow:0 -7px 24px #7600ff22}
+#page-profile .profile-cover-main{display:none!important}
+#page-profile .vybe-profile-brand{display:flex!important;align-items:center!important;justify-content:space-between!important;padding:7px 4px 24px!important;background:transparent!important}
+#page-profile .vybe-profile-wordmark{font-size:31px!important;line-height:1!important;font-weight:750!important;letter-spacing:-1.7px!important;font-style:italic!important;background:linear-gradient(105deg,#fff 5%,#d8b6ff 43%,#9a00ff 88%)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+#page-profile .vybe-profile-head-actions{display:flex!important;align-items:center!important;gap:18px!important}
+#page-profile .vybe-profile-head-actions button{width:36px!important;height:36px!important;padding:0!important;border:0!important;background:transparent!important;color:#fff!important;font-size:29px!important;font-weight:300!important;line-height:1!important}
+#page-profile .profile-topline{display:flex!important;align-items:center!important;gap:16px!important;padding:4px 0 8px!important}
+#page-profile .profile-avatar-wrap{position:relative!important;flex:0 0 auto!important}
+#page-profile .profile-avatar-large{width:clamp(112px,29vw,138px)!important;height:clamp(112px,29vw,138px)!important;border:3px solid #9800ff!important;border-radius:50%!important;background:#171020!important;box-shadow:0 0 0 3px #4d167d,0 0 19px #8700ff75!important}
+#page-profile .profile-level{left:0!important;right:auto!important;bottom:-5px!important;padding:5px 13px!important;border:1px solid #a900ff!important;border-radius:20px!important;background:linear-gradient(100deg,#a900ff,#6500d6)!important;color:#fff!important;font-size:12px!important;font-weight:650!important;box-shadow:0 0 12px #8700ff45!important}
+#page-profile .profile-summary{flex:1!important;min-width:0!important}
+#page-profile .vybe-profile-name-row{display:flex!important;align-items:center!important;gap:8px!important;margin:0 0 4px!important}
+#page-profile .vybe-profile-name-row h2{margin:0!important;color:#fff!important;font-size:23px!important;font-weight:650!important;letter-spacing:-.35px!important}
+#page-profile .vybe-profile-account-caret{padding:0 3px!important;border:0!important;background:transparent!important;color:#fff!important;font-size:22px!important;font-weight:350!important}
+#page-profile .vybe-profile-category{display:block!important;margin:3px 0 7px!important;color:#c9c0d4!important;font-size:13px!important;font-weight:400!important}
+#page-profile .profile-music-display{display:block!important;margin:4px 0 12px!important;color:#d8cce8!important;font-size:12px!important;font-weight:400!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#page-profile .profile-music-display:before{content:"♫ ";color:#ad00ff!important;font-size:20px!important;vertical-align:-2px!important}
+#page-profile .profile-stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important;margin-top:5px!important;padding:0!important}
+#page-profile .profile-stat{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;min-width:0!important;padding:0!important;border:0!important;background:transparent!important;color:#fff!important;text-align:center!important}
+#page-profile .profile-stat:nth-child(4){display:none!important}
+#page-profile .profile-stat b{display:block!important;margin:0 0 2px!important;color:#fff!important;font-size:clamp(20px,5vw,25px)!important;font-weight:650!important}
+#page-profile .profile-stat span{display:block!important;color:#c9c2d1!important;font-size:12px!important;font-weight:400!important;white-space:nowrap!important}
+#page-profile .profile-details{padding:3px 3px 14px!important}
+#page-profile .profile-bio{margin:5px 0 9px!important;color:#f2edf8!important;font-size:15px!important;font-weight:400!important;line-height:1.45!important}
+#page-profile .profile-links-display{margin:3px 0 8px!important;color:#a900ff!important;font-size:13px!important;font-weight:450!important}
+#page-profile .profile-links-display a{color:#ad20ff!important}
+#page-profile .profile-extra-stat,#page-profile .profile-social-links{display:none!important}
+#page-profile .profile-action-row{display:grid!important;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) 52px!important;gap:9px!important;margin:22px 0 4px!important}
+#page-profile .profile-action-row button{height:50px!important;min-height:50px!important;padding:0 10px!important;border-radius:15px!important;font-size:14px!important;font-weight:600!important;letter-spacing:0!important}
+#page-profile .profile-edit-jump{border:1px solid #a52aff!important;background:linear-gradient(105deg,#a500ff,#6500d8)!important;color:#fff!important;box-shadow:0 5px 22px #8000ff24!important}
+#page-profile .profile-wallet-jump{border:1px solid #34233f!important;background:#110d19!important;color:#fff!important}
+#page-profile .vybe-profile-highlights-head{display:flex!important;align-items:center!important;justify-content:space-between!important;margin:23px 3px 13px!important;color:#fff!important;font-size:16px!important;font-weight:550!important}
+#page-profile .vybe-profile-highlights-head b{font-weight:600!important}
+#page-profile .vybe-profile-highlights-head button{border:0!important;background:transparent!important;color:#b20aff!important;font-size:14px!important;font-weight:500!important}
+#page-profile .vybe-profile-highlights{min-height:105px!important;margin:0 -2px 17px!important}
+#page-profile .highlight-profile-tools{display:none!important}
+#page-profile .highlight-profile-list{display:flex!important;gap:15px!important;overflow-x:auto!important;padding:2px 2px 9px!important;scrollbar-width:none!important}
+#page-profile .highlight-profile-list::-webkit-scrollbar{display:none!important}
+#page-profile .profile-highlight{display:flex!important;flex-direction:column!important;align-items:center!important;gap:7px!important;min-width:76px!important;border:0!important;background:transparent!important;color:#f5f0fa!important;font-size:12px!important;font-weight:400!important}
+#page-profile .profile-highlight-cover{width:76px!important;height:76px!important;padding:3px!important;border:2px solid #9900ff!important;border-radius:50%!important;background:#0a0611!important;box-shadow:0 0 13px #8a00ff35!important}
+#page-profile .profile-highlight-cover img{width:100%!important;height:100%!important;object-fit:cover!important;border-radius:50%!important}
+#page-profile .profile-highlight-add .profile-highlight-cover{display:grid!important;place-items:center!important;color:#b400ff!important;font-size:29px!important}
+#page-profile .profile-content{margin-top:2px!important;border-top:1px solid #ffffff24!important}
+#page-profile .profile-tabs{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:0!important;background:transparent!important;border:0!important}
+#page-profile .profile-tabs button{min-height:57px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;color:#928b9d!important;font-size:23px!important;font-weight:400!important}
+#page-profile .profile-tabs button.active{color:#b20aff!important;box-shadow:inset 0 -3px #a500ff!important}
+#page-profile .profile-tabs button span{display:none!important}
+#page-profile .profile-gallery{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:3px!important}
+#page-profile .profile-gallery>*{min-width:0!important}
+#page-profile .profile-gallery img,#page-profile .profile-gallery video{display:block!important;width:100%!important;aspect-ratio:1/1!important;object-fit:cover!important;border-radius:0!important}
+@media(max-width:520px){
+ #page-profile .profile-instagram{padding:7px 13px 20px!important}
+ #page-profile .vybe-profile-brand{padding:7px 4px 23px!important}
+ #page-profile .profile-topline{gap:14px!important}
+ #page-profile .profile-avatar-large{width:clamp(108px,29vw,132px)!important;height:clamp(108px,29vw,132px)!important}
+ #page-profile .profile-summary .profile-stats{margin-top:5px!important}
+ #page-profile .profile-action-row{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) 50px!important;gap:8px!important}
+}
+</style>
