@@ -1084,7 +1084,7 @@ async function loadStories(){
  const allowedIds=[...new Set([user.id,...followRows.map(x=>x.following_id).filter(Boolean),...(acceptedResult.data||[]).map(x=>x.owner_id)])];
  const {data,error}=await sb.from('stories').select('id,user_id,media_url,media_type,caption,metadata,created_at,expires_at,profile:profiles!stories_user_id_fkey(display_name,avatar_url,username)').in('user_id',allowedIds).gt('expires_at',new Date().toISOString()).order('created_at',{ascending:true}).limit(160);
  if(error){box.innerHTML='<div class="muted">Hikâyeler yüklenemedi.</div>';console.warn(error);return}
- const rows=(data||[]).filter(x=>x.user_id===user.id||!(vybeStorySettings.muted_user_ids||[]).includes(x.user_id));
+ const rows=(data||[]).filter(x=>(x.user_id!==user.id||x.metadata?.archived!==true)&&!(x.user_id!==user.id&&(vybeStorySettings.muted_user_ids||[]).includes(x.user_id)));
  const ids=rows.map(x=>x.id),inviteBox=$('storyInviteBar');
  const [viewsResult,invitesResult]=await Promise.all([
   ids.length?sb.from('story_views').select('story_id').eq('viewer_id',user.id).in('story_id',ids):Promise.resolve({data:[]}),
@@ -1127,8 +1127,9 @@ async function openStoryGroup(ownerId){
  let groupIndex=groups.findIndex(g=>g.ownerId===ownerId);
  if(groupIndex<0){
   const {data,error}=await sb.from('stories').select('id,user_id,media_url,media_type,caption,metadata,created_at,expires_at,profile:profiles!stories_user_id_fkey(display_name,avatar_url,username)').eq('user_id',ownerId).gt('expires_at',new Date().toISOString()).order('created_at',{ascending:true}).limit(50);
-  if(error||!data?.length){toast('Bu kullanıcının görüntülenebilir hikâyesi yok.');return}
-  groups=[...groups,{ownerId,items:data,profile:data[0].profile||{},allSeen:false}];groupIndex=groups.length-1;
+  const visibleStories=(data||[]).filter(x=>ownerId!==user.id||x.metadata?.archived!==true);
+  if(error||!visibleStories.length){toast('Bu kullanıcının görüntülenebilir hikâyesi yok.');return}
+  groups=[...groups,{ownerId,items:visibleStories,profile:visibleStories[0].profile||{},allSeen:false}];groupIndex=groups.length-1;
  }
  let storyIndex=0,timer=null,startedAt=0,remaining=5500,paused=false,layer=null,progressFrame=null;
  const storyPageScrollY=window.scrollY||window.pageYOffset||0,storyLayoutViewportHeight=window.innerHeight,storyHtmlOverflow=document.documentElement.style.overflow,storyBodyOverflow=document.body.style.overflow;
@@ -1921,7 +1922,7 @@ layer.querySelector('#storySave').addEventListener('click',async()=>{
    }else if(action==='archive'){
     const next={...(st.metadata||{}),archived:true,archived_at:new Date().toISOString()};
     const {error}=await sb.from('stories').update({metadata:next}).eq('id',st.id).eq('user_id',user.id);if(error)throw error;
-    st.metadata=next;toast('Hikâye arşivlendi.');close();
+    st.metadata=next;vybeStoryGroups=vybeStoryGroups.map(g=>({...g,items:g.items.filter(x=>x.id!==st.id)})).filter(g=>g.items.length);toast('Hikâye arşivlendi.');close();
    }else if(action==='settings'){
     const choice=prompt('Hikâye gizliliği:\n1: Herkese açık\n2: Takipçilerim\n3: Yakın arkadaşlar\n4: Yanıtları aç/kapat\n5: Hikâyeyi belirli kişilerden gizle');
     if(choice==='1'||choice==='2'||choice==='3'){
