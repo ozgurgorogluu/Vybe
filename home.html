@@ -1381,7 +1381,23 @@ async function openStoryGroup(ownerId){
     .subscribe();
    pollRealtimeChannels.push(liveChannel);
    const replayStoryId=st.id;setTimeout(()=>{if(currentStory()?.id===replayStoryId)replayRecentStoryActivity(replayStoryId)},1100);
-  }layer.querySelector('.story-full-viewer').classList.toggle('own-story',ownStory);layer.querySelector('#storyOwnerMore').hidden=!ownStory;layer.querySelector('#storyMore').hidden=true;const commentButton=layer.querySelector('#storyCommentOpen');const commentsAllowed=meta.comments_enabled!==false;commentButton.hidden=!commentsAllowed;commentButton.style.setProperty('display',commentsAllowed?'':'none','important');if(!commentsAllowed)layer.querySelector('#storyCommentSheet').hidden=true;
+  }
+  const storySettingsChannel=sb.channel('story-settings-live-'+st.id)
+   .on('postgres_changes',{event:'UPDATE',schema:'public',table:'stories',filter:'id=eq.'+st.id},payload=>{
+    if(currentStory()?.id!==st.id||!payload.new)return;
+    const updatedMeta=payload.new.metadata||{};
+    st.metadata=updatedMeta;
+    const commentsAllowed=updatedMeta.comments_enabled!==false;
+    const repliesAllowed=updatedMeta.replies_enabled!==false;
+    const commentButton=layer.querySelector('#storyCommentOpen');
+    if(commentButton){commentButton.hidden=!commentsAllowed;commentButton.style.setProperty('display',commentsAllowed?'':'none','important')}
+    if(!commentsAllowed)layer.querySelector('#storyCommentSheet').hidden=true;
+    const replyForm=layer.querySelector('#storyReplyForm');
+    if(replyForm)replyForm.hidden=st.user_id===user.id||!repliesAllowed;
+   })
+   .subscribe();
+  pollRealtimeChannels.push(storySettingsChannel);
+  layer.querySelector('.story-full-viewer').classList.toggle('own-story',ownStory);layer.querySelector('#storyOwnerMore').hidden=!ownStory;layer.querySelector('#storyMore').hidden=true;const commentButton=layer.querySelector('#storyCommentOpen');const commentsAllowed=meta.comments_enabled!==false;commentButton.hidden=!commentsAllowed;commentButton.style.setProperty('display',commentsAllowed?'':'none','important');if(!commentsAllowed)layer.querySelector('#storyCommentSheet').hidden=true;
   const slot=layer.querySelector('#storyMediaSlot');
   slot.innerHTML=st.media_type==='video'?'<video class="story-view" playsinline autoplay preload="auto" src="'+esc(st.media_url)+'"></video>':'<img class="story-view" fetchpriority="high" decoding="async" loading="eager" src="'+esc(st.media_url)+'" alt="Hikâye">';
   const storyMusic=meta.music_sticker;
