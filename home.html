@@ -4904,3 +4904,43 @@ init();
  #page-profile .profile-action-row{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) 50px!important;gap:8px!important}
 }
 </style>
+
+
+<style id="vybe-profile-background-edge-to-edge">
+/* Profile background must bleed to the physical top and bottom screen edges.
+   Safe-area spacing is for foreground controls only, never for the background. */
+html:has(#page-profile.active),
+body:has(#page-profile.active),
+body:has(#page-profile.active) .app,
+body:has(#page-profile.active) .main,
+body:has(#page-profile.active) #page-profile,
+body:has(#page-profile.active) #page-profile.active {
+  background-color:#030208!important;
+}
+html:has(#page-profile.active),
+body:has(#page-profile.active) { min-height:100dvh!important; }
+body:has(#page-profile.active) .app {
+  width:100%!important;max-width:none!important;min-height:100dvh!important;
+  margin:0!important;padding:0!important;
+}
+body:has(#page-profile.active) .main {
+  width:100%!important;max-width:none!important;min-height:100dvh!important;
+  margin:0!important;padding:0!important;
+}
+body:has(#page-profile.active) #page-profile.active {
+  width:100%!important;min-height:100dvh!important;
+  margin:0!important;padding:0!important;
+  overflow:visible!important;
+}
+body:has(#page-profile.active) #page-profile .profile-instagram {
+  box-sizing:border-box!important;width:100%!important;max-width:none!important;
+  min-height:100dvh!important;height:auto!important;
+  margin:0!important;border:0!important;border-radius:0!important;
+  padding-top:7px!important;
+  padding-bottom:calc(20px + env(safe-area-inset-bottom))!important;
+  background:#030208!important;
+}
+body:has(#page-profile.active) #page-profile .vybe-profile-brand {
+  padding-top:7px!important;
+}
+</style>
