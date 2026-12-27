@@ -837,6 +837,17 @@ button,button:hover,button:active,button:focus{background:transparent!important;
 }
 </style>
 
+<style id="vybe-profile-top-background-only-fix">
+@media(max-width:850px){
+  html:has(#page-profile.active),
+  body:has(#page-profile.active){
+    background:#030208!important;
+  }
+  body:has(#page-profile.active){
+    padding-top:0!important;
+  }
+}
+</style>
 </head>
 <body><div class="app">
 <aside><div class="brand">VYBE</div><nav class="nav" id="sideNav">
