@@ -4695,28 +4695,3 @@ init();
  #page-profile .profile-action-row{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) 50px!important;gap:8px!important}
 }
 </style>
-
-
-<style id="vybe-profile-planet-background">
-/* Gezegenli profil arka plani: uygulama icinde CSS ile olusturulur */
-#page-profile .profile-instagram{background:radial-gradient(ellipse at 76% 28%,#21083b 0%,#0b0713 34%,#030208 72%)!important}
-#page-profile .profile-instagram:before{
- content:"";position:absolute;z-index:-1;pointer-events:none;
- width:min(76vw,350px);height:min(76vw,350px);right:-92px;top:150px;border-radius:50%;
- background:radial-gradient(ellipse at 30% 24%,#f1caff 0%,#b76aff 5%,#7133a8 17%,#301344 39%,#10091c 65%,#05030a 78%),linear-gradient(135deg,#a65be0,#170b27);
- border:1px solid #b879ed55;
- box-shadow:inset -25px -18px 42px #020106,inset 13px 8px 28px #d99cff38,0 0 55px #8e27d83b;
- transform:rotate(-18deg);
-}
-#page-profile .profile-instagram:after{
- content:"";position:absolute;z-index:-1;pointer-events:none;
- width:min(105vw,480px);height:min(31vw,142px);right:-145px;top:244px;
- border:2px solid #c58aff65;border-left-color:#7b36b8aa;border-right-color:#d3a5ff77;
- border-radius:50%;transform:rotate(-23deg);
- box-shadow:0 0 18px #9d4bdf55,inset 0 0 12px #9d4bdf22;
-}
-@media(max-width:520px){
- #page-profile .profile-instagram:before{width:285px;height:285px;right:-88px;top:160px}
- #page-profile .profile-instagram:after{width:390px;height:116px;right:-128px;top:255px}
-}
-</style>
