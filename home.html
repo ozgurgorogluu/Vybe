@@ -1523,7 +1523,7 @@ layer.querySelector('#storySave').addEventListener('click',async()=>{
   const {data}=await sb.from('profiles').select('id,username,display_name,avatar_url').in('id',ids);
   shareNetworkPeople=data||[];
  }
- function sharePersonMarkup(p){return '<button type="button" class="story-share-person" data-share-user="'+esc(p.id)+'">'+(p.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':'<span class="share-avatar">'+esc(initials(p.display_name||p.username||'V'))+'</span>')+'<b>'+esc(p.display_name||p.username||'VYBE üyesi')+'</b></button>'}
+ function sharePersonMarkup(p){return '<button type="button" class="story-share-person" data-share-user="'+esc(p.id)+'">'+(p.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':'<span class="share-avatar">'+esc(initials(p.display_name||p.username||'V'))+'</span>')+'<span class="share-person-names"><b>'+esc(p.username||'vybe')+'</b><small>'+esc(p.display_name||'VYBE üyesi')+'</small></span></button>'}
  function renderSharePeople(q){
   const query=(q||'').toLocaleLowerCase('tr-TR');
   const matches=p=>((p.display_name||'')+' '+(p.username||'')).toLocaleLowerCase('tr-TR').includes(query);
@@ -1533,12 +1533,8 @@ layer.querySelector('#storySave').addEventListener('click',async()=>{
    shareFriends.innerHTML=rows.map(sharePersonMarkup).join('')||'<div class="share-loading">Takipçilerin ve takip ettiklerin arasında da kişi bulunamadı.</div>';
    return;
   }
-  const recent=sharePeople.slice().sort((a,b)=>b.lastMessageAt-a.lastMessageAt).slice(0,12);
-  const frequent=sharePeople.slice().sort((a,b)=>b.messageCount-a.messageCount||b.lastMessageAt-a.lastMessageAt).slice(0,12);
-  const recentIds=new Set(recent.map(p=>p.id));
-  const moreFrequent=frequent.filter(p=>!recentIds.has(p.id));
-  const section=(title,rows)=>rows.length?'<div class="share-section-title">'+title+'</div>'+rows.map(sharePersonMarkup).join(''):'';
-  shareFriends.innerHTML=recent.map(sharePersonMarkup).join('')+section('En çok mesajlaştıkların',moreFrequent)||'<div class="share-loading">Henüz mesajlaştığın kişi yok. Arama yaparak takipçilerini ve takip ettiklerini bulabilirsin.</div>';
+  const recent=sharePeople.slice().sort((a,b)=>b.lastMessageAt-a.lastMessageAt);
+  shareFriends.innerHTML=recent.map(sharePersonMarkup).join('')||'<div class="share-loading">Henüz mesajlaştığın kişi yok. Arama yaparak takipçilerini ve takip ettiklerini bulabilirsin.</div>';
  }
  async function sendStoryToPerson(p){const st=currentStory();const {data:conversationId,error:chatError}=await sb.rpc('start_direct_conversation',{p_peer_id:p.id});if(chatError||!conversationId){toast('Sohbet açılamadı: '+(chatError?.message||''));return}const shareUrl=location.origin+location.pathname+'?story='+encodeURIComponent(st.id);const {error:messageError}=await sb.from('messages').insert({conversation_id:conversationId,sender_id:user.id,body:'Sana bir VYBE hikâyesi gönderdi: '+(st.caption||'Hikâyeyi görüntüle')+' '+shareUrl,message_type:'text'});if(messageError){toast('Hikâye gönderilemedi: '+messageError.message);return}await sb.from('notifications').insert({user_id:p.id,actor_id:user.id,type:'story_shared',entity_type:'story',entity_id:st.id,title:'Sana bir hikâye gönderdi',body:(profile?.display_name||'Bir kullanıcı')+' seninle bir hikâye paylaştı.'});await logStoryShareEvent(st.id);toast('Hikâye gönderildi.');closeShare()}
  
@@ -3656,6 +3652,12 @@ init();
 .story-fullscreen .story-full-viewer.own-story #storyShareSheet.share-fullscreen .share-sheet-handle{display:none}
 .story-fullscreen .story-full-viewer.own-story #storyShareSheet.share-fullscreen .share-search-row{flex:none;margin:8px 0 18px}
 .story-fullscreen .story-full-viewer.own-story #storyShareSheet.share-fullscreen .story-share-friends{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;align-content:start;padding:8px 0 22px}
+.story-fullscreen .story-full-viewer.own-story #storyShareSheet.share-fullscreen .story-share-friends{display:flex;flex-direction:column;gap:0;align-items:stretch}
+.story-fullscreen .story-full-viewer.own-story #storyShareSheet.share-fullscreen .story-share-person{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:13px;width:100%;padding:10px 2px;text-align:left;border-bottom:1px solid #ffffff12}
+.story-fullscreen .story-full-viewer.own-story #storyShareSheet.share-fullscreen .story-share-person img,.story-fullscreen .story-full-viewer.own-story #storyShareSheet.share-fullscreen .story-share-person .share-avatar{width:48px;height:48px;flex:0 0 48px;font-size:17px}
+.story-fullscreen .story-full-viewer.own-story #storyShareSheet.share-fullscreen .share-person-names{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
+.story-fullscreen .story-full-viewer.own-story #storyShareSheet.share-fullscreen .share-person-names b{font-size:14px;font-weight:750;line-height:1.2;color:#fff}
+.story-fullscreen .story-full-viewer.own-story #storyShareSheet.share-fullscreen .share-person-names small{font-size:12px;line-height:1.2;color:#aeb6c3}
 .story-fullscreen .story-full-viewer.own-story #storyShareSheet.share-fullscreen .share-section-title{grid-column:1/-1;color:#aeb6c3;font-size:13px;font-weight:800;padding:10px 2px 0}
 .story-fullscreen .story-full-viewer.own-story #storyShareSheet.share-fullscreen .story-share-shortcuts{flex:none}
 .story-fullscreen .story-full-viewer.own-story #storyShareSheet.share-fullscreen.share-search-focused{height:100dvh!important;max-height:none!important;bottom:auto!important;transform:none!important}
