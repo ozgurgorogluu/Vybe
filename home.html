@@ -1885,12 +1885,6 @@ layer.querySelector('#storySave').addEventListener('click',async()=>{
  ownerCaptionField.addEventListener('click',e=>{e.preventDefault();ownerCaptionField.blur();openCaptionEditor()});
  captionEditorInput.addEventListener('input',()=>{ownerCaptionField.value=captionEditorInput.value});
  captionEditor.querySelector('[data-caption-editor-done]').addEventListener('click',closeCaptionEditor);
- if(window.visualViewport){
-  const syncCaptionEditorViewport=()=>{if(!captionEditor.hidden){const offset=Math.max(0,window.innerHeight-window.visualViewport.height-window.visualViewport.offsetTop);captionEditor.style.bottom=offset+'px'}};
-  window.visualViewport.addEventListener('resize',syncCaptionEditorViewport);
-  window.visualViewport.addEventListener('scroll',syncCaptionEditorViewport);
-  captionEditorInput.addEventListener('focus',()=>setTimeout(syncCaptionEditorViewport,80));
- }
  const closeOwnerEdit=()=>{closeCaptionEditor();ownerEditSheet.classList.remove('is-open');ownerEditSheet.hidden=true;ownerMoreSheet.hidden=false;ownerCaptionField.blur()};
  const openOwnerEdit=()=>{
   const st=currentStory();if(!st||st.user_id!==user.id)return;
@@ -3310,6 +3304,30 @@ init();
 @media(max-height:720px){
  .story-fullscreen .story-full-viewer.own-story #storyOwnerEditSheet{max-height:58dvh!important}
 }
+</style>
+
+<style id="vybe-owner-caption-fullscreen-location-match">
+.story-fullscreen .story-full-viewer.own-story .vybe-owner-caption-editor{
+ position:fixed!important;inset:0!important;left:0!important;right:0!important;top:0!important;bottom:auto!important;
+ width:100%!important;height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;
+ box-sizing:border-box!important;overflow-x:hidden!important;overflow-y:auto!important;
+ border:0!important;border-radius:22px 22px 0 0!important;
+ padding:max(18px,env(safe-area-inset-top)) 15px calc(18px + env(safe-area-inset-bottom))!important;
+ transform:translate3d(0,105%,0)!important;opacity:1!important;
+ transition:transform .28s cubic-bezier(.2,.75,.25,1)!important;
+ display:flex!important;flex-direction:column!important;gap:14px!important;
+}
+.story-fullscreen .story-full-viewer.own-story .vybe-owner-caption-editor[hidden]{display:none!important}
+.story-fullscreen .story-full-viewer.own-story .vybe-owner-caption-editor.is-open{transform:translate3d(0,0,0)!important;opacity:1!important}
+.story-fullscreen .story-full-viewer.own-story .vybe-owner-caption-head{
+ position:sticky;top:0;z-index:2;min-height:42px;padding:4px 0 12px;
+ background:#171b25f8;
+}
+.story-fullscreen .story-full-viewer.own-story .vybe-owner-caption-editor textarea{
+ flex:1 0 180px;min-height:180px;max-height:none;height:38dvh;resize:none;
+}
+.story-fullscreen .story-full-viewer.own-story .vybe-owner-caption-editor small{margin-top:2px}
+.story-fullscreen .story-full-viewer.own-story .vybe-owner-caption-grab{top:5px}
 </style>
 
 <style id="vybe-owner-caption-keyboard-editor">
