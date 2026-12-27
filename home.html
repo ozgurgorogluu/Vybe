@@ -2846,18 +2846,50 @@ $('vybeStoryPublishPreview').addEventListener('click',function(e){e.preventDefau
 $('vybePublishMedia').addEventListener('click',function(e){e.preventDefault();publishVYBECurrentMedia(this)});
 const highlightDraftKey=()=> 'vybe-highlight-draft-'+user.id;
 const highlightOrderKey=()=> 'vybe-highlight-order-'+user.id;
-function readHighlightPrefs(){try{return JSON.parse(localStorage.getItem(highlightOrderKey())||'{}')}catch(_){return {}}}
-function writeHighlightPrefs(p){try{localStorage.setItem(highlightOrderKey(),JSON.stringify(p))}catch(_){}}
+let highlightPrefsCache=null,highlightDraftSaveTimer=null;
+function readLocalHighlightPrefs(){try{return JSON.parse(localStorage.getItem(highlightOrderKey())||'{}')}catch(_){return {}}}
+function writeLocalHighlightPrefs(p){try{localStorage.setItem(highlightOrderKey(),JSON.stringify(p))}catch(_){}}
+async function getHighlightPrefs(force=false){
+ if(highlightPrefsCache&&!force)return highlightPrefsCache;
+ const {data,error}=await sb.from('story_highlight_preferences').select('highlight_order,pinned_ids,draft').eq('user_id',user.id).maybeSingle();
+ if(error){console.warn('Öne çıkan tercihleri alınamadı:',error.message);return highlightPrefsCache||readLocalHighlightPrefs()}
+ if(data){
+  highlightPrefsCache={order:Array.isArray(data.highlight_order)?data.highlight_order:[],pinned:Array.isArray(data.pinned_ids)?data.pinned_ids:[],draft:data.draft&&typeof data.draft==='object'?data.draft:{}};
+  writeLocalHighlightPrefs(highlightPrefsCache);
+  try{localStorage.setItem(highlightDraftKey(),JSON.stringify(highlightPrefsCache.draft||{}))}catch(_){}
+  return highlightPrefsCache;
+ }
+ const local=readLocalHighlightPrefs();let draft={};try{draft=JSON.parse(localStorage.getItem(highlightDraftKey())||'{}')}catch(_){}
+ const migrated={order:Array.isArray(local.order)?local.order:[],pinned:Array.isArray(local.pinned)?local.pinned:[],draft};
+ if(migrated.order.length||migrated.pinned.length||draft.title||draft.ids?.length){
+  const {error:saveError}=await sb.from('story_highlight_preferences').upsert({user_id:user.id,highlight_order:migrated.order,pinned_ids:migrated.pinned,draft:migrated.draft,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+  if(saveError)console.warn('Yerel öne çıkan tercihleri buluta aktarılamadı:',saveError.message);
+ }
+ highlightPrefsCache=migrated;return migrated;
+}
+async function persistHighlightPrefs(p){
+ const next={order:Array.isArray(p.order)?p.order:[],pinned:Array.isArray(p.pinned)?p.pinned:[],draft:p.draft&&typeof p.draft==='object'?p.draft:{}};
+ highlightPrefsCache=next;writeLocalHighlightPrefs(next);
+ try{localStorage.setItem(highlightDraftKey(),JSON.stringify(next.draft))}catch(_){}
+ const {error}=await sb.from('story_highlight_preferences').upsert({user_id:user.id,highlight_order:next.order,pinned_ids:next.pinned,draft:next.draft,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+ if(error){console.error('Öne çıkan tercihleri buluta kaydedilemedi:',error.message);toast('Değişiklik buluta kaydedilemedi: '+error.message);return false}
+ return true;
+}
 function saveHighlightDraft(){
- try{localStorage.setItem(highlightDraftKey(),JSON.stringify({title:$('highlightTitle').value,ids:[...$('highlightStoryChoices').querySelectorAll('input:checked')].map(x=>x.value)}))}catch(_){}
+ const draft={title:$('highlightTitle').value,ids:[...$('highlightStoryChoices').querySelectorAll('input:checked')].map(x=>x.value)};
+ try{localStorage.setItem(highlightDraftKey(),JSON.stringify(draft))}catch(_){}
+ clearTimeout(highlightDraftSaveTimer);
+ highlightDraftSaveTimer=setTimeout(async()=>{
+  const p=await getHighlightPrefs();p.draft=draft;await persistHighlightPrefs(p);
+ },350);
 }
 async function openHighlightCreator(){
  $('creatorHighlights').hidden=false;$('highlightStoryChoices').textContent='Hikâyeler yükleniyor...';
  const {data,error}=await sb.from('stories').select('id,media_url,media_type,caption,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(80);
  if(error){$('highlightStoryChoices').textContent='Hikâyeler alınamadı: '+error.message;return}
  ownStoryArchive=data||[];
- let draft={};try{draft=JSON.parse(localStorage.getItem(highlightDraftKey())||'{}')}catch(_){}
- $('highlightTitle').value=draft.title||$('highlightTitle').value||'';
+ const prefs=await getHighlightPrefs(true);const draft=prefs.draft||{};
+ $('highlightTitle').value=draft.title||'';
  $('highlightStoryChoices').innerHTML=ownStoryArchive.length?ownStoryArchive.map(st=>'<label class="highlight-story-choice"><input type="checkbox" value="'+esc(st.id)+'" '+((draft.ids||[]).includes(st.id)?'checked':'')+'><'+(st.media_type==='video'?'video':'img')+' src="'+esc(st.media_url)+'" '+(st.media_type==='video'?'muted playsinline':'')+' alt=""><small>'+new Date(st.created_at).toLocaleDateString('tr-TR')+'</small></label>').join(''):'Henüz hikâye arşivin yok. Önce bir hikâye paylaş.';
  $('highlightTitle').oninput=saveHighlightDraft;
  $('highlightStoryChoices').onchange=saveHighlightDraft;
@@ -2877,14 +2909,14 @@ $('saveHighlight').addEventListener('click',async()=>{
  try{
   const {error}=await sb.from('story_highlights').insert({user_id:user.id,title,cover_url:items[0]?.media_url||null,items});
   if(error)throw error;
-  try{localStorage.removeItem(highlightDraftKey())}catch(_){}
+  const prefs=await getHighlightPrefs();prefs.draft={};await persistHighlightPrefs(prefs);
   $('highlightTitle').value='';$('creatorOverlay').hidden=true;$('creatorOptions')?.removeAttribute('hidden');toast('Öne çıkanın profile eklendi.');await loadHighlights();
  }catch(err){toast('Öne çıkan kaydedilemedi: '+err.message)}finally{btn.disabled=false}
 });
 async function loadHighlights(){
  const box=$('profileHighlights');const {data,error}=await sb.from('story_highlights').select('id,title,cover_url,items,created_at').eq('user_id',user.id).order('created_at',{ascending:true});
  if(error){box.innerHTML='';console.warn('Öne çıkanlar yüklenemedi:',error.message);return}
- let rows=data||[];const prefs=readHighlightPrefs();const order=prefs.order||[];
+ let rows=data||[];const prefs=await getHighlightPrefs(true);const order=prefs.order||[];
  rows=rows.slice().sort((a,b)=>{const ap=(prefs.pinned||[]).includes(a.id)?0:1,bp=(prefs.pinned||[]).includes(b.id)?0:1;if(ap!==bp)return ap-bp;const ai=order.indexOf(a.id),bi=order.indexOf(b.id);if(ai<0&&bi<0)return new Date(a.created_at)-new Date(b.created_at);if(ai<0)return 1;if(bi<0)return -1;return ai-bi});
  box.innerHTML='<div class="highlight-profile-tools"><button type="button" id="toggleHighlightArrange">Sırala / Sabitle</button></div><div class="highlight-profile-list"><button type="button" class="profile-highlight profile-highlight-add" id="addProfileHighlight"><span class="profile-highlight-cover">＋</span>Yeni</button>'+rows.map(h=>'<div class="highlight-profile-item" data-highlight-item="'+esc(h.id)+'"><button type="button" class="profile-highlight" data-highlight-id="'+esc(h.id)+'"><span class="profile-highlight-cover"><img src="'+esc(h.cover_url||h.items?.[0]?.media_url||'')+'" alt=""></span>'+esc(h.title)+'</button><button type="button" class="highlight-pin-toggle" data-highlight-pin="'+esc(h.id)+'" aria-label="Öne çıkanı sabitle">'+((prefs.pinned||[]).includes(h.id)?'★':'☆')+'</button></div>').join('')+'</div>';
  box.querySelector('#addProfileHighlight')?.addEventListener('click',async()=>{$('creatorOverlay').hidden=false;$('creatorOptions')?.setAttribute('hidden','');$('creatorHighlights').hidden=false;await openHighlightCreator()});
@@ -2892,11 +2924,11 @@ async function loadHighlights(){
  const arrangeBtn=box.querySelector('#toggleHighlightArrange');
  arrangeBtn.addEventListener('click',()=>{arranging=!arranging;box.classList.toggle('highlight-arranging',arranging);arrangeBtn.textContent=arranging?'Sıralamayı bitir':'Sırala / Sabitle';box.querySelectorAll('.highlight-profile-item').forEach(x=>x.draggable=arranging)});
  box.querySelectorAll('[data-highlight-id]').forEach(b=>b.addEventListener('click',()=>{if(!arranging)showHighlight(b.dataset.highlightId,rows)}));
- box.querySelectorAll('[data-highlight-pin]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const p=readHighlightPrefs();p.pinned=p.pinned||[];const id=b.dataset.highlightPin;p.pinned=p.pinned.includes(id)?p.pinned.filter(x=>x!==id):[...p.pinned,id];writeHighlightPrefs(p);loadHighlights()}));
+ box.querySelectorAll('[data-highlight-pin]').forEach(b=>b.addEventListener('click',async e=>{e.stopPropagation();const p=await getHighlightPrefs();const id=b.dataset.highlightPin;p.pinned=p.pinned||[];p.pinned=p.pinned.includes(id)?p.pinned.filter(x=>x!==id):[...p.pinned,id];await persistHighlightPrefs(p);await loadHighlights()}));
  let dragged=null;
  box.querySelectorAll('.highlight-profile-item').forEach(item=>{
   item.addEventListener('dragstart',e=>{if(!arranging){e.preventDefault();return}dragged=item;e.dataTransfer.effectAllowed='move';item.classList.add('dragging')});
-  item.addEventListener('dragend',()=>{item.classList.remove('dragging');dragged=null;const p=readHighlightPrefs();p.order=[...box.querySelectorAll('.highlight-profile-item')].map(x=>x.dataset.highlightItem);writeHighlightPrefs(p)});
+  item.addEventListener('dragend',async()=>{item.classList.remove('dragging');dragged=null;const p=await getHighlightPrefs();p.order=[...box.querySelectorAll('.highlight-profile-item')].map(x=>x.dataset.highlightItem);await persistHighlightPrefs(p)});
   item.addEventListener('dragover',e=>{if(!arranging||!dragged||dragged===item)return;e.preventDefault();const r=item.getBoundingClientRect();const after=e.clientX>r.left+r.width/2;item.parentNode.insertBefore(dragged,after?item.nextSibling:item)});
   let holdTimer=null,touchDragging=false;
   item.addEventListener('pointerdown',e=>{
@@ -2912,11 +2944,11 @@ async function loadHighlights(){
    if(!target||target===dragged||target.parentNode!==dragged.parentNode)return;
    const r=target.getBoundingClientRect();dragged.parentNode.insertBefore(dragged,e.clientX>r.left+r.width/2?target.nextSibling:target);
   });
-  const finishTouchDrag=()=>{
+  const finishTouchDrag=async()=>{
    if(holdTimer){clearTimeout(holdTimer);holdTimer=null}
    if(!touchDragging)return;
    touchDragging=false;dragged?.classList.remove('dragging');dragged=null;
-   const p=readHighlightPrefs();p.order=[...box.querySelectorAll('.highlight-profile-item')].map(x=>x.dataset.highlightItem);writeHighlightPrefs(p);
+   const p=await getHighlightPrefs();p.order=[...box.querySelectorAll('.highlight-profile-item')].map(x=>x.dataset.highlightItem);await persistHighlightPrefs(p);
   };
   item.addEventListener('pointerup',finishTouchDrag);item.addEventListener('pointercancel',finishTouchDrag);
  });
