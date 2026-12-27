@@ -755,6 +755,53 @@ button,button:hover,button:active,button:focus{background:transparent!important;
 }
 </style>
 
+
+<style id="vybe-profile-edge-layout-v2">
+/* Profil: ana uygulama kapsayıcısının padding/max-width sınırlarını da kaldır. */
+@media(max-width:700px){
+  body:has(#page-profile.active) .app{display:block!important;width:100%!important;min-height:100dvh!important}
+  body:has(#page-profile.active) .main{
+    display:block!important;position:relative!important;
+    width:100vw!important;max-width:none!important;
+    min-height:100dvh!important;height:auto!important;
+    margin:0!important;padding:0 0 calc(58px + env(safe-area-inset-bottom))!important;
+    overflow:visible!important;
+  }
+  body:has(#page-profile.active) .main>.top{display:none!important}
+  #page-profile.active{
+    display:block!important;position:relative!important;
+    width:100vw!important;max-width:none!important;
+    min-height:100dvh!important;height:auto!important;
+    margin:0!important;padding:0!important;
+    left:50%!important;transform:translateX(-50%)!important;
+    overflow:visible!important;background:#030208!important;
+  }
+  #page-profile.active .profile-instagram{
+    position:relative!important;display:block!important;
+    width:100vw!important;max-width:none!important;
+    min-height:100dvh!important;height:auto!important;
+    margin:0!important;padding:0 0 calc(24px + env(safe-area-inset-bottom))!important;
+    border:0!important;border-radius:0!important;
+    box-sizing:border-box!important;overflow:hidden!important;
+    background:#030208!important;
+  }
+  #page-profile.active .vybe-profile-brand{
+    width:100%!important;min-height:calc(54px + max(env(safe-area-inset-top), 44px))!important;
+    box-sizing:border-box!important;
+    padding:max(env(safe-area-inset-top), 44px) 14px 10px!important;
+    margin:0!important;
+    display:flex!important;align-items:center!important;justify-content:space-between!important;
+  }
+  #page-profile.active .profile-topline,
+  #page-profile.active .profile-details,
+  #page-profile.active .vybe-profile-highlights-head,
+  #page-profile.active .vybe-profile-highlights,
+  #page-profile.active .profile-content{
+    margin-left:14px!important;margin-right:14px!important;
+  }
+}
+</style>
+
 </head>
 <body><div class="app">
 <aside><div class="brand">VYBE</div><nav class="nav" id="sideNav">
