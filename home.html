@@ -737,8 +737,8 @@ button,button:hover,button:active,button:focus{background:transparent!important;
   <div class="profile-links-display" id="profileLinksDisplay" hidden></div>
   <div class="profile-extra-stat" id="friendCountWrap"><b id="friendCount">0</b> arkadaş</div>
   <div class="profile-action-row">
-    <button class="primary profile-edit-jump" type="button" id="profileEditJump">Profili düzenle</button>
-    <button class="profile-wallet-jump" type="button" id="vybeProfileShare">Profili paylaş</button>
+    <button class="primary profile-edit-jump" type="button" id="profileEditJump">Profili Düzenle</button>
+    <button class="profile-wallet-jump" type="button" id="vybeProfileShare">Profil Paylaş</button>
     <button class="profile-wallet-jump" type="button" id="profileWalletJump" aria-label="Cüzdanım">◇</button>
   </div>
   <div class="profile-social-links" aria-hidden="true"><button type="button" id="profileFollowersJump" tabindex="-1">Takipçiler</button><button type="button" id="profileFollowingJump" tabindex="-1">Takip ettiklerin</button></div>
@@ -4692,6 +4692,93 @@ init();
  #page-profile .profile-topline{gap:14px!important}
  #page-profile .profile-avatar-large{width:clamp(108px,29vw,132px)!important;height:clamp(108px,29vw,132px)!important}
  #page-profile .profile-summary .profile-stats{margin-top:5px!important}
+ #page-profile .profile-action-row{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) 50px!important;gap:8px!important}
+}
+</style>
+
+
+<style id="vybe-profile-0021-exact-layout">
+/* 00:21 VYBE profile reference — match the saved black-space / violet-planet mockup */
+#page-profile.active{background:#030208!important}
+#page-profile .profile-instagram{
+ background:#030208!important;color:#f8f5ff!important;
+ min-height:calc(100dvh - 72px)!important;
+}
+#page-profile .profile-instagram:before{
+ right:-39%!important;top:118px!important;width:92vw!important;height:57vw!important;
+ max-height:470px!important;transform:rotate(-19deg)!important;
+ background:
+  radial-gradient(ellipse at 43% 63%,#b31aff35 0%,#7b16d42b 22%,#30104e70 43%,#090410 67%,transparent 73%),
+  repeating-linear-gradient(165deg,transparent 0 5px,#b66aff08 6px,#b66aff08 7px,transparent 8px 13px)!important;
+ border-top:2px solid #a52bff9c!important;
+ box-shadow:0 -8px 36px #8500ff35,0 -1px 0 #d7a5ff45!important;
+}
+#page-profile .profile-instagram:after{
+ right:-34%!important;bottom:165px!important;width:66vw!important;height:39vw!important;
+ transform:rotate(-19deg)!important;border-top:2px solid #9700ff75!important;
+ box-shadow:0 -8px 28px #8c00ff35!important;
+}
+#page-profile .vybe-profile-brand{padding:8px 4px 22px!important}
+#page-profile .vybe-profile-wordmark{
+ font-size:32px!important;font-weight:800!important;letter-spacing:-1.8px!important;
+ background:linear-gradient(100deg,#fff 8%,#e3c9ff 43%,#a000ff 88%)!important;
+ -webkit-background-clip:text!important;background-clip:text!important;color:transparent!important
+}
+#page-profile .profile-topline{align-items:center!important;gap:15px!important;padding:3px 0 8px!important}
+#page-profile .profile-avatar-wrap{padding:0!important}
+#page-profile .profile-avatar-large{
+ border:3px solid #a000ff!important;
+ box-shadow:0 0 0 3px #4e1478,0 0 20px #a000ff8a!important
+}
+#page-profile .profile-level{
+ left:0!important;right:auto!important;bottom:-5px!important;
+ padding:5px 13px!important;border:1px solid #b000ff!important;
+ border-radius:22px!important;background:linear-gradient(100deg,#a900ff,#6700d8)!important;
+ font-size:12px!important;font-weight:700!important
+}
+#page-profile .vybe-profile-name-row h2{font-size:23px!important;font-weight:650!important}
+#page-profile .vybe-profile-category{font-size:13px!important;color:#d1c7dc!important}
+#page-profile .profile-music-display{font-size:12px!important;color:#e0d3ed!important}
+#page-profile .profile-stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:3px!important}
+#page-profile .profile-stat{padding:0!important;background:transparent!important}
+#page-profile .profile-stat b{font-size:25px!important;font-weight:650!important}
+#page-profile .profile-stat span{font-size:12px!important;font-weight:400!important}
+#page-profile .profile-stat:nth-child(4){display:none!important}
+#page-profile .profile-details{padding:3px 3px 12px!important}
+#page-profile .profile-bio{font-size:15px!important;font-weight:400!important;margin:5px 0 9px!important}
+#page-profile #friendCountWrap,#page-profile .profile-social-links{display:none!important}
+#page-profile .profile-action-row{
+ display:grid!important;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) 52px!important;
+ gap:9px!important;margin:22px 0 4px!important
+}
+#page-profile .profile-action-row button{
+ height:50px!important;min-height:50px!important;border-radius:15px!important;
+ font-size:14px!important;font-weight:600!important;letter-spacing:0!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;gap:9px!important
+}
+#page-profile #profileEditJump:before{content:"✎";font-size:22px;font-weight:400!important}
+#page-profile #vybeProfileShare:before{content:"▶";font-size:19px}
+#page-profile #profileWalletJump{font-size:0!important}
+#page-profile #profileWalletJump:before{content:"◇";font-size:25px!important;color:#eee6ff}
+#page-profile .profile-edit-jump{
+ background:linear-gradient(105deg,#a900ff,#6500d8)!important;
+ border:1px solid #a52aff!important;box-shadow:0 5px 22px #8000ff28!important
+}
+#page-profile .profile-wallet-jump{
+ background:#100b19!important;border:1px solid #392344!important;color:#fff!important
+}
+#page-profile .vybe-profile-highlights-head{margin:23px 3px 13px!important;font-size:16px!important;font-weight:550!important}
+#page-profile .profile-highlight-cover{box-shadow:0 0 15px #9900ff50!important}
+#page-profile .profile-content{margin-top:17px!important;border-top:1px solid #ffffff25!important}
+#page-profile .profile-tabs{height:57px!important}
+#page-profile .profile-tabs button{height:57px!important;font-size:24px!important}
+#page-profile .profile-tabs button.active{color:#b20aff!important;box-shadow:inset 0 -3px #a500ff!important}
+#page-profile .profile-gallery{gap:3px!important}
+@media(max-width:520px){
+ #page-profile .profile-instagram{padding:7px 13px 20px!important}
+ #page-profile .vybe-profile-brand{padding:7px 4px 23px!important}
+ #page-profile .profile-topline{gap:14px!important}
+ #page-profile .profile-avatar-large{width:clamp(108px,29vw,132px)!important;height:clamp(108px,29vw,132px)!important}
  #page-profile .profile-action-row{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) 50px!important;gap:8px!important}
 }
 </style>
