@@ -1116,10 +1116,9 @@ function openVYBEStorySettings(story){
   </div>`;
  document.body.append(page);
  const $p=sel=>page.querySelector(sel);
- const close=()=>{page.classList.remove('is-open');setTimeout(()=>page.remove(),260);resume()};
+ const close=()=>{page.classList.remove('is-open');setTimeout(()=>page.remove(),260)};
  const open=()=>requestAnimationFrame(()=>page.classList.add('is-open'));
- const pauseStory=()=>{pause();};
- pauseStory();open();
+ open();
  const visName=v=>v==='public'?'Herkes':v==='close_friends'?'Yakın arkadaşlar':'Takipçilerim';
  const paint=()=>{$p('.vss-visibility-label').textContent=visName(vybeStorySettings?.visibility||'followers');$p('.vss-hidden-label').textContent=(vybeStorySettings?.hidden_from_ids||[]).length+' kişi';$p('.vss-closefriends-label').textContent=(vybeStorySettings?.close_friends_ids||[]).length+' kişi';$p('[data-vss-replies]').checked=vybeStorySettings?.replies_enabled!==false;$p('[data-vss-viewers]').checked=vybeStorySettings?.viewer_list_hidden===true;$p('[data-vss-comments]').checked=story?.metadata?.comments_enabled!==false};
  paint();
