@@ -1256,9 +1256,10 @@ async function openStoryGroup(ownerId){
   finalizeStoryAnalyticsEvent();
   stopStoryMusic();const previousStoryVideo=layer.querySelector('#storyMediaSlot video');if(previousStoryVideo){previousStoryVideo.pause();previousStoryVideo.removeAttribute('src');previousStoryVideo.load()}pollRealtimeChannels.forEach(ch=>sb.removeChannel(ch));pollRealtimeChannels=[];
   const g=currentGroup(),st=currentStory();if(!g||!st){close();return}
-  const {data:latestStory,error:latestStoryError}=await sb.from('stories').select('metadata').eq('id',st.id).maybeSingle();
+  const {data:latestStory,error:latestStoryError}=await sb.from('stories').select('id,metadata').eq('id',st.id).maybeSingle();
   if(latestStoryError)console.warn('Hikâye ayarları yenilenemedi:',latestStoryError.message);
   if(latestStory)st.metadata=latestStory.metadata||{};
+  else if(!latestStoryError)console.warn('Hikâye ayarı okunamadı; eski yorum izni kullanılmayacak.');
   if(currentStory()?.id!==st.id)return;
   layer.querySelectorAll('.story-live-activity').forEach(node=>node.remove());liveActivitySeen=new Set();liveActivityQueue=0;
   clearTimeout(timer);remaining=duration(st);storyEventStoryId=st.user_id===user.id?null:st.id;storyEventWatchedMs=0;storyEventSegmentStartedAt=0;if(storyEventStoryId)logStoryAnalyticsEvent('started',0,storyEventStoryId);
@@ -2005,8 +2006,8 @@ layer.querySelector('#storySave').addEventListener('click',async()=>{
     }
    }else if(action==='comments'){
     const enabled=st.metadata?.comments_enabled!==false,next={...(st.metadata||{}),comments_enabled:!enabled};
-    const {error}=await sb.from('stories').update({metadata:next}).eq('id',st.id).eq('user_id',user.id);if(error)throw error;
-    st.metadata=next;toast(enabled?'Yorumlar kapatıldı.':'Yorumlar açıldı.');b.querySelector('span').textContent=enabled?'Yorumları aç':'Yorumları kapat';
+    const {data:savedStory,error}=await sb.from('stories').update({metadata:next}).eq('id',st.id).eq('user_id',user.id).select('id,metadata').single();if(error)throw error;if(!savedStory)throw new Error('Hikâye ayarı kaydedilemedi.');
+    st.metadata=savedStory.metadata||next;toast(enabled?'Yorumlar kapatıldı.':'Yorumlar açıldı.');b.querySelector('span').textContent=enabled?'Yorumları aç':'Yorumları kapat';
     const commentIcon=b.querySelector('svg');if(commentIcon){commentIcon.innerHTML=enabled?'<path d="M4 5h16v12H9l-5 4zM8 10h8m-8 4h5"/>':'<path d="M4 5h16v12H9l-5 4zM8 10h8m-8 4h5"/><path d="m4 3 17 18"/>';commentIcon.style.color=enabled?'#ff7188':'#f4f5fb'}
     layer.querySelector('#storyCommentOpen').hidden=!enabled;
     if(!enabled)layer.querySelector('#storyCommentSheet').hidden=true;
