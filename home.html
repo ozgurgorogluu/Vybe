@@ -726,17 +726,14 @@ button,button:hover,button:active,button:focus{background:transparent!important;
 <section class="section" id="page-chat"><div class="chat-layout"><div class="chat-list"><h3 class="mini-title">Sohbetlerin</h3><div id="conversationList" class="empty">Yükleniyor...</div></div><div class="chat-window"><div class="chat-head" id="chatHead">Bir sohbet seç</div><div class="chat-messages" id="chatMessages"><div class="empty">Arkadaşlarından birini seçerek sohbete başlayabilirsin.</div></div><div id="chatReplyBar" class="chat-reply-bar" hidden><span id="chatReplyText"></span><button type="button" id="chatReplyCancel" aria-label="Yanıtlamayı iptal et">×</button></div><form class="chat-compose" id="chatForm"><input id="chatInput" maxlength="4000" placeholder="Mesajını yaz..." disabled><span class="chat-writing-mark" aria-hidden="true"><i></i><i></i></span><input id="chatMediaFile" type="file" accept="image/*,video/*" hidden><button type="button" class="secondary" id="chatAttach" disabled aria-label="Fotoğraf veya video ekle">＋</button><button class="primary" id="chatSend" disabled>Gönder</button></form></div></div></section>
 <section class="section" id="page-rooms"><div class="welcome"><h2>Sesini duyur 🎙️</h2><p>Canlı sesli sohbetlere katıl, farklı konularda insanlarla tanış.</p></div><div class="card"><h3 class="mini-title">Yeni sesli oda oluştur</h3><input class="field" id="roomTitle" maxlength="80" placeholder="Oda adı"><input class="field" id="roomCategory" maxlength="40" placeholder="Kategori"><textarea class="field" id="roomDescription" maxlength="240" placeholder="Odanı tanıt"></textarea><button class="primary" id="createRoom">Oda oluştur</button><p class="muted" style="font-size:12px">Canlı odalarda mikrofonla konuşabilir, diğer katılımcıları dinleyebilirsin.</p></div><div id="activeRoom" class="card" style="display:none"></div><div id="roomsList"><div class="empty">Canlı odalar yükleniyor...</div></div></section>
 <section class="section" id="page-profile"><div class="profile-shell profile-instagram" id="profileMainView">
-<div class="vybe-profile-brand"><div class="vybe-profile-name-row"><h2 id="profileName">VYBE üyesi</h2><button type="button" class="vybe-profile-account-caret" id="vybeProfileAccounts" aria-label="Hesap değiştir">⌄</button></div><div class="vybe-profile-head-actions"><button type="button" id="vybeProfileCreate" aria-label="Oluştur">＋</button><button type="button" id="vybeProfileMenu" aria-label="Menü">☰</button></div></div>
+<div class="vybe-profile-brand"><div class="vybe-profile-wordmark">VYBE</div><div class="vybe-profile-head-actions"><button type="button" id="vybeProfileCreate" aria-label="Oluştur">＋</button><button type="button" id="vybeProfileMenu" aria-label="Menü">☰</button></div></div>
 <div class="profile-cover profile-cover-main" id="profileCover" aria-hidden="true"></div>
 <div class="profile-topline">
   <div class="profile-avatar-wrap"><div class="avatar profile-avatar-large" id="profileAvatar">V</div><span class="profile-level">LV <b id="level">1</b></span></div>
-  <div class="profile-stats"><button class="profile-stat" id="showFollowers"><b id="followerCount">0</b><span>Takipçi</span></button><button class="profile-stat" id="showFollowing"><b id="followingCount">0</b><span>Takip</span></button><div class="profile-stat"><b id="postCount">0</b><span>Gönderi</span></div><div class="profile-stat"><b id="profileLoopCount">0</b><span>LOOP</span></div></div>
+  <div class="profile-summary"><div class="vybe-profile-name-row"><h2 id="profileName">VYBE üyesi</h2><button type="button" class="vybe-profile-account-caret" id="vybeProfileAccounts" aria-label="Hesap değiştir">⌄</button></div><div class="vybe-profile-category" id="profileCategoryDisplay" hidden></div><div class="profile-music-display" id="profileMusicDisplay" hidden></div><div class="profile-stats"><button class="profile-stat" id="showFollowers"><b id="followerCount">0</b><span>Takipçi</span></button><button class="profile-stat" id="showFollowing"><b id="followingCount">0</b><span>Takip</span></button><div class="profile-stat"><b id="postCount">0</b><span>Gönderi</span></div><div class="profile-stat"><b id="profileLoopCount">0</b><span>LOOP</span></div></div></div>
 </div>
-<div class="vybe-profile-identity"><div class="vybe-profile-category" id="profileCategoryDisplay" hidden></div></div>
 <div class="profile-details">
-  
   <p class="profile-bio" id="profileBio"></p>
-  <div class="profile-music-display" id="profileMusicDisplay" hidden></div>
   <div class="profile-links-display" id="profileLinksDisplay" hidden></div>
   <div class="profile-extra-stat" id="friendCountWrap"><b id="friendCount">0</b> arkadaş</div>
   <div class="profile-action-row">
@@ -4600,30 +4597,69 @@ init();
 </style>
 
 
-/* Final profile reference alignment */
-.main:has(#page-profile.active) > .top{display:none!important}
-.profile-instagram{background:#101016!important;color:#f7f5fa!important;border:0!important;box-shadow:none!important}
-.profile-instagram .vybe-profile-brand{background:#101016!important;padding:10px 3px 15px!important}
-.profile-instagram .vybe-profile-name-row h2{color:#f7f5fa!important;font-size:19px!important;font-weight:750!important;letter-spacing:0!important}
-.profile-instagram .vybe-profile-account-caret{color:#f7f5fa!important;font-size:22px!important}
-.profile-instagram .vybe-profile-head-actions{gap:13px!important}
-.profile-instagram .vybe-profile-head-actions button{color:#f7f5fa!important;font-size:25px!important;width:32px!important;height:32px!important}
-.profile-instagram .profile-topline{padding:5px 2px 13px!important;gap:clamp(12px,4vw,22px)!important}
-.profile-instagram .profile-avatar-large{border:3px solid #9b68df!important;background:#24212b!important;box-shadow:0 0 0 2px #101016!important}
-.profile-instagram .profile-level{background:#8053bd!important;border-color:#101016!important;box-shadow:none!important}
-.profile-instagram .profile-stat b{color:#f7f5fa!important}
-.profile-instagram .profile-stat span{color:#c6c1cd!important}
-.profile-instagram .profile-bio{color:#eeebf2!important}
-.profile-instagram .profile-music-display a,.profile-instagram .profile-links-display a{color:#bd91f4!important}
-.profile-instagram .profile-edit-jump{background:#7540b3!important;border:0!important;color:#fff!important}
-.profile-instagram .profile-wallet-jump{background:#292530!important;border:1px solid #393341!important;color:#f7f5fa!important}
-.profile-instagram .vybe-profile-highlights-head{color:#f7f5fa!important}
-.profile-instagram .vybe-profile-highlights-head button{color:#bd91f4!important}
-.profile-instagram .profile-highlight-cover{border-color:#8d63c6!important;background:#17141d!important}
-.profile-instagram .profile-highlight-add .profile-highlight-cover{color:#c5a0f3!important}
-.profile-instagram .profile-content{border-top:1px solid #302b36!important}
-.profile-instagram .profile-tabs{background:#101016!important}
-.profile-instagram .profile-tabs button{color:#9993a2!important}
-.profile-instagram .profile-tabs button.active{color:#c29aef!important;box-shadow:inset 0 -2px #a879df!important}
-@media(max-width:520px){.main:has(#page-profile.active)>.top{display:none!important}.profile-instagram{margin-top:0!important}.profile-instagram .vybe-profile-brand{padding-top:8px!important}}
-
+<style id="vybe-profile-exact-reference">
+/* VYBE profile: exact visual alignment with the approved black / neon-violet reference */
+.main:has(#page-profile.active)>.top,
+.main:has(#page-profile.active) .feed-tabs,
+.main:has(#page-profile.active) .notif-wrap{display:none!important}
+#page-profile{padding-top:0!important}
+.profile-instagram{margin:0!important;padding:0 12px 22px!important;background:#030306!important;color:#fff!important;border:0!important;border-radius:0!important;box-shadow:none!important;min-height:100vh}
+.profile-instagram .profile-cover-main{display:none!important}
+.profile-instagram .vybe-profile-brand{display:flex!important;align-items:center!important;justify-content:space-between!important;padding:8px 3px 17px!important;background:transparent!important}
+.profile-instagram .vybe-profile-wordmark{font-size:31px!important;font-weight:1000!important;letter-spacing:-1.8px!important;font-style:italic!important;background:linear-gradient(100deg,#fff 8%,#dcbaff 43%,#9700ff 88%)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+.profile-instagram .vybe-profile-head-actions{display:flex!important;gap:18px!important}
+.profile-instagram .vybe-profile-head-actions button{width:38px!important;height:38px!important;border:0!important;background:transparent!important;color:#fff!important;font-size:31px!important;line-height:1!important}
+.profile-instagram .profile-topline{display:flex!important;align-items:center!important;gap:17px!important;padding:8px 0 12px!important}
+.profile-instagram .profile-avatar-wrap{flex:0 0 auto!important;position:relative!important}
+.profile-instagram .profile-avatar-large{width:clamp(108px,29vw,132px)!important;height:clamp(108px,29vw,132px)!important;border:5px solid #9900ff!important;background:#171020!important;box-shadow:0 0 17px #9200ff80,inset 0 0 0 3px #08040e!important}
+.profile-instagram .profile-level{right:auto!important;left:3px!important;bottom:-5px!important;border:2px solid #08050e!important;background:linear-gradient(100deg,#ad00ff,#6d00dc)!important;color:#fff!important;font-size:12px!important;padding:5px 12px!important;box-shadow:0 0 12px #9a00ff66!important}
+.profile-instagram .profile-summary{flex:1!important;min-width:0!important}
+.profile-instagram .vybe-profile-name-row{display:flex!important;align-items:center!important;gap:8px!important;margin-bottom:4px!important}
+.profile-instagram .vybe-profile-name-row h2{margin:0!important;color:#fff!important;font-size:21px!important;font-weight:850!important;letter-spacing:0!important}
+.profile-instagram .vybe-profile-account-caret{border:0!important;background:transparent!important;color:#fff!important;font-size:24px!important;padding:0 3px!important}
+.profile-instagram .vybe-profile-category{display:block!important;margin:3px 0 5px!important;color:#c8c0d2!important;font-size:13px!important}
+.profile-instagram .profile-music-display{display:block!important;margin:4px 0 10px!important;color:#d8cce7!important;font-size:12px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+.profile-instagram .profile-music-display:before{content:"♫ ";color:#b000ff!important;font-size:19px!important;vertical-align:-2px!important}
+.profile-instagram .profile-music-display a{color:#e2d8f2!important}
+.profile-instagram .profile-stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important;margin-top:6px!important}
+.profile-instagram .profile-stat{min-width:0!important;border:0!important;background:transparent!important;color:#fff!important;text-align:left!important;padding:0!important}
+.profile-instagram .profile-stat:nth-child(4){display:none!important}
+.profile-instagram .profile-stat b{display:block!important;color:#fff!important;font-size:clamp(19px,5vw,24px)!important;font-weight:900!important;margin-bottom:1px!important}
+.profile-instagram .profile-stat span{display:block!important;color:#c9c2d1!important;font-size:12px!important}
+.profile-instagram .profile-details{padding:0 3px 14px!important}
+.profile-instagram .profile-bio{margin:7px 0 5px!important;color:#f5f1fa!important;font-size:15px!important}
+.profile-instagram .profile-links-display{margin-top:4px!important;color:#b400ff!important}
+.profile-instagram .profile-links-display a{color:#b400ff!important}
+.profile-instagram .profile-extra-stat,.profile-instagram .profile-social-links{display:none!important}
+.profile-instagram .profile-action-row{display:grid!important;grid-template-columns:1.15fr 1fr 52px!important;gap:9px!important;margin-top:18px!important}
+.profile-instagram .profile-action-row button{min-width:0!important;min-height:48px!important;border-radius:14px!important;font-size:14px!important;font-weight:800!important}
+.profile-instagram .profile-edit-jump{background:linear-gradient(105deg,#a000ff,#7200df)!important;border:1px solid #b65aff!important;color:#fff!important}
+.profile-instagram .profile-wallet-jump{background:#17121f!important;border:1px solid #34243f!important;color:#fff!important}
+.profile-instagram #profileWalletJump{font-size:0!important}
+.profile-instagram #profileWalletJump:before{content:"♙+";font-size:21px!important}
+.profile-instagram .profile-action-row:after{display:none!important}
+.profile-instagram .vybe-profile-highlights-head{display:flex!important;justify-content:space-between!important;align-items:center!important;margin:18px 3px 12px!important;color:#fff!important;font-size:16px!important}
+.profile-instagram .vybe-profile-highlights-head button{border:0!important;background:transparent!important;color:#b000ff!important;font-weight:800!important;font-size:14px!important}
+.profile-instagram .vybe-profile-highlights{min-height:102px!important;margin:0 -2px 16px!important}
+.profile-instagram .highlight-profile-tools{display:none!important}
+.profile-instagram .highlight-profile-list{display:flex!important;gap:14px!important;overflow-x:auto!important;padding:2px 2px 9px!important;scrollbar-width:none!important}
+.profile-instagram .highlight-profile-list::-webkit-scrollbar{display:none!important}
+.profile-instagram .profile-highlight{display:flex!important;flex-direction:column!important;align-items:center!important;gap:7px!important;min-width:76px!important;border:0!important;background:transparent!important;color:#fff!important;font-size:13px!important}
+.profile-instagram .profile-highlight-cover{width:76px!important;height:76px!important;border:2px solid #a000ff!important;border-radius:50%!important;background:#0b0712!important;box-shadow:0 0 12px #8b00ff55!important;color:#b600ff!important}
+.profile-instagram .profile-content{border-top:1px solid #302638!important}
+.profile-instagram .profile-tabs{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:0!important;background:#030306!important;border-bottom:0!important}
+.profile-instagram .profile-tabs button{min-height:56px!important;border:0!important;border-radius:0!important;background:transparent!important;color:#9992a5!important;font-size:22px!important}
+.profile-instagram .profile-tabs button span{display:none!important}
+.profile-instagram .profile-tabs button.active{color:#bd00ff!important;box-shadow:inset 0 -3px #a900ff!important}
+.profile-instagram .profile-gallery{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:3px!important}
+.profile-instagram .profile-gallery>*{min-width:0!important}
+.profile-instagram .profile-gallery img,.profile-instagram .profile-gallery video{width:100%!important;aspect-ratio:1/1!important;object-fit:cover!important;border-radius:0!important}
+.profile-instagram .profile-gallery-empty{grid-column:1/-1!important}
+@media(max-width:520px){
+ .main:has(#page-profile.active){padding:0 0 calc(84px + env(safe-area-inset-bottom))!important}
+ .profile-instagram{padding:0 12px 22px!important}
+ .profile-instagram .vybe-profile-brand{padding-top:8px!important}
+ .profile-instagram .profile-topline{gap:13px!important}
+ .profile-instagram .profile-avatar-large{width:clamp(104px,29vw,126px)!important;height:clamp(104px,29vw,126px)!important}
+}
+</style>
