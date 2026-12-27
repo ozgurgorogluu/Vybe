@@ -1330,7 +1330,7 @@ async function uploadVYBEMedia(file,folder){
  if(uploadFile.size>50*1024*1024)throw new Error('Fotoğraf/video 50 MB sınırını aşıyor. Daha küçük bir dosya seç.');
  const ext=uploadFile.type==='image/jpeg'?'jpg':uploadFile.type==='image/png'?'png':uploadFile.type==='image/webp'?'webp':uploadFile.type==='image/gif'?'gif':uploadFile.type==='video/mp4'?'mp4':uploadFile.type==='video/webm'?'webm':uploadFile.type==='video/quicktime'?'mov':'bin';
  const path=user.id+'/'+folder+'/'+crypto.randomUUID()+'.'+ext;
- const {data,error}=await sb.storage.from('vybe-media').upload(path,uploadFile,{contentType:uploadFile.type,upsert:false,cacheControl:'3600'});
+ const {data,error}=await sb.storage.from('vybe-media').upload(path,uploadFile,{contentType:uploadFile.type,upsert:false,cacheControl:'31536000'});
  if(error)throw error;
  const pub=sb.storage.from('vybe-media').getPublicUrl(data.path);
  return {path:data.path,url:pub.data.publicUrl,type:uploadFile.type.startsWith('video/')?'video':'image'}
@@ -1900,7 +1900,7 @@ layer.querySelector('#storySave').addEventListener('click',async()=>{
   storyReplySending=true;layer.querySelector('#storyReplyAudioSend').disabled=true;pause();
   try{
    const ext=storyAudioBlob.type.includes('mp4')?'m4a':'webm',path=user.id+'/messages/'+crypto.randomUUID()+'.'+ext;
-   const {data:uploaded,error:uploadError}=await sb.storage.from('vybe-media').upload(path,storyAudioBlob,{contentType:storyAudioBlob.type,upsert:false,cacheControl:'3600'});if(uploadError)throw uploadError;
+   const {data:uploaded,error:uploadError}=await sb.storage.from('vybe-media').upload(path,storyAudioBlob,{contentType:storyAudioBlob.type,upsert:false,cacheControl:'31536000'});if(uploadError)throw uploadError;
    const mediaUrl=sb.storage.from('vybe-media').getPublicUrl(uploaded.path).data.publicUrl;
    const {data:conversationId,error:messageError}=await sb.rpc('send_story_voice_reply',{p_story_id:st.id,p_media_url:mediaUrl});if(messageError||!conversationId)throw messageError||new Error('Sesli yanıt gönderilemedi.');
    toast('Sesli mesajın gönderildi.');closeExpandedReply();
