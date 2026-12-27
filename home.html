@@ -1382,21 +1382,58 @@ async function openStoryGroup(ownerId){
    pollRealtimeChannels.push(liveChannel);
    const replayStoryId=st.id;setTimeout(()=>{if(currentStory()?.id===replayStoryId)replayRecentStoryActivity(replayStoryId)},1100);
   }
+  const enforceCurrentStoryAccess=async metadata=>{
+   if(currentStory()?.id!==st.id||st.user_id===user.id)return;
+   const meta=metadata||{};
+   if(meta.archived===true||(Array.isArray(meta.hidden_from_ids)&&meta.hidden_from_ids.includes(user.id))){toast('Bu hikâye artık senin için görüntülenemiyor.');close();return}
+   const [blockA,blockB]=await Promise.all([
+    sb.from('user_blocks').select('blocked_id').eq('blocker_id',st.user_id).eq('blocked_id',user.id).maybeSingle(),
+    sb.from('user_blocks').select('blocked_id').eq('blocker_id',user.id).eq('blocked_id',st.user_id).maybeSingle()
+   ]);
+   if(currentStory()?.id!==st.id)return;
+   if(blockA.data||blockB.data){toast('Bu hikâye artık görüntülenemiyor.');close();return}
+   const visibility=meta.visibility||'followers';
+   if(visibility==='close_friends'&&!(Array.isArray(meta.close_friends_ids)&&meta.close_friends_ids.includes(user.id))){toast('Bu hikâye artık senin için görüntülenemiyor.');close();return}
+   if(visibility==='followers'){
+    const {data:follow}=await sb.from('follows').select('follower_id').eq('follower_id',user.id).eq('following_id',st.user_id).maybeSingle();
+    if(currentStory()?.id!==st.id)return;
+    if(!follow){toast('Bu hikâye artık senin için görüntülenemiyor.');close();return}
+   }
+  };
+  const applyStorySettings=async metadata=>{
+   if(currentStory()?.id!==st.id)return;
+   const updatedMeta=metadata||{};
+   st.metadata=updatedMeta;
+   await enforceCurrentStoryAccess(updatedMeta);
+   if(currentStory()?.id!==st.id)return;
+   const commentsAllowed=updatedMeta.comments_enabled!==false;
+   const repliesAllowed=updatedMeta.replies_enabled!==false;
+   const commentButton=layer.querySelector('#storyCommentOpen');
+   if(commentButton){commentButton.hidden=!commentsAllowed;commentButton.style.setProperty('display',commentsAllowed?'':'none','important')}
+   if(!commentsAllowed)layer.querySelector('#storyCommentSheet').hidden=true;
+   const replyForm=layer.querySelector('#storyReplyForm');
+   if(replyForm)replyForm.hidden=st.user_id===user.id||!repliesAllowed;
+   const metaNow=st.metadata||{};
+   const ownerNote=layer.querySelector('#storyOwnerNote');
+   if(ownerNote){ownerNote.textContent=metaNow.owner_text||'';ownerNote.hidden=!metaNow.owner_text}
+  };
   const storySettingsChannel=sb.channel('story-settings-live-'+st.id)
-   .on('postgres_changes',{event:'UPDATE',schema:'public',table:'stories',filter:'id=eq.'+st.id},payload=>{
-    if(currentStory()?.id!==st.id||!payload.new)return;
-    const updatedMeta=payload.new.metadata||{};
-    st.metadata=updatedMeta;
-    const commentsAllowed=updatedMeta.comments_enabled!==false;
-    const repliesAllowed=updatedMeta.replies_enabled!==false;
-    const commentButton=layer.querySelector('#storyCommentOpen');
-    if(commentButton){commentButton.hidden=!commentsAllowed;commentButton.style.setProperty('display',commentsAllowed?'':'none','important')}
-    if(!commentsAllowed)layer.querySelector('#storyCommentSheet').hidden=true;
-    const replyForm=layer.querySelector('#storyReplyForm');
-    if(replyForm)replyForm.hidden=st.user_id===user.id||!repliesAllowed;
-   })
+   .on('postgres_changes',{event:'UPDATE',schema:'public',table:'stories',filter:'id=eq.'+st.id},payload=>{if(payload.new)applyStorySettings(payload.new.metadata||{})})
+   .on('postgres_changes',{event:'DELETE',schema:'public',table:'stories',filter:'id=eq.'+st.id},()=>{if(currentStory()?.id===st.id){toast('Bu hikâye silindi.');close()}})
    .subscribe();
   pollRealtimeChannels.push(storySettingsChannel);
+  const ownerBlockChannel=sb.channel('story-owner-block-'+st.id)
+   .on('postgres_changes',{event:'INSERT',schema:'public',table:'user_blocks',filter:'blocker_id=eq.'+st.user_id},payload=>{if(payload.new?.blocked_id===user.id&&currentStory()?.id===st.id){toast('Bu hikâye artık görüntülenemiyor.');close()}})
+   .subscribe();
+  pollRealtimeChannels.push(ownerBlockChannel);
+  const viewerBlockChannel=sb.channel('story-viewer-block-'+st.id)
+   .on('postgres_changes',{event:'INSERT',schema:'public',table:'user_blocks',filter:'blocker_id=eq.'+user.id},payload=>{if(payload.new?.blocked_id===st.user_id&&currentStory()?.id===st.id){toast('Engellediğin kullanıcının hikâyesi kapatıldı.');close()}})
+   .subscribe();
+  pollRealtimeChannels.push(viewerBlockChannel);
+  const storyFollowChannel=sb.channel('story-follow-live-'+st.id)
+   .on('postgres_changes',{event:'DELETE',schema:'public',table:'follows',filter:'follower_id=eq.'+user.id},payload=>{if(payload.old?.following_id===st.user_id)enforceCurrentStoryAccess(st.metadata||{})})
+   .subscribe();
+  pollRealtimeChannels.push(storyFollowChannel);
   layer.querySelector('.story-full-viewer').classList.toggle('own-story',ownStory);layer.querySelector('#storyOwnerMore').hidden=!ownStory;layer.querySelector('#storyMore').hidden=true;const commentButton=layer.querySelector('#storyCommentOpen');const commentsAllowed=meta.comments_enabled!==false;commentButton.hidden=!commentsAllowed;commentButton.style.setProperty('display',commentsAllowed?'':'none','important');if(!commentsAllowed)layer.querySelector('#storyCommentSheet').hidden=true;
   const slot=layer.querySelector('#storyMediaSlot');
   slot.innerHTML=st.media_type==='video'?'<video class="story-view" playsinline autoplay preload="auto" src="'+esc(st.media_url)+'"></video>':'<img class="story-view" fetchpriority="high" decoding="async" loading="eager" src="'+esc(st.media_url)+'" alt="Hikâye">';
