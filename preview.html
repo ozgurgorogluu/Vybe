@@ -971,4 +971,54 @@ button,button:hover,button:active,button:focus{background:transparent!important;
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id==='page-'+b.dataset.page));}));
 const f=document.getElementById('feedList');if(f)f.innerHTML='<article class="preview-post"><div class="preview-post-head"><div class="avatar">V</div><div><b>vybe.community</b><div class="muted" style="font-size:11px">Örnek paylaşım · şimdi</div></div></div><p>Yeni insanlarla tanış, anlarını paylaş ve VYBE dünyasını keşfet. ✨</p><div style="height:210px;border-radius:14px;background:linear-gradient(135deg,#302044,#202d50,#17424a);display:grid;place-items:center;font-size:42px;font-weight:950;letter-spacing:5px">VYBE</div><div class="muted" style="padding-top:12px">♡ Beğen　　◯ Yorum　　↗ Paylaş</div></article>';
 const n=document.createElement('div');n.className='preview-demo-note';n.textContent='Mevcut VYBE arayüzünün statik önizlemesi. İçerikler örnektir.';document.querySelector('.main')?.appendChild(n);
+</script>
+<script>
+/* VYBE static preview interactions: no authentication, database writes or payments. */
+(()=>{
+ const $=id=>document.getElementById(id);
+ const show=id=>{const el=$(id);if(el){el.hidden=false;el.style.display='';}};
+ const hide=id=>{const el=$(id);if(el){el.hidden=true;el.style.display='';}};
+ const swap=(hideIds,showIds)=>{hideIds.forEach(hide);showIds.forEach(show);};
+ const toast=(msg)=>{const el=$('toast');if(el){el.textContent=msg;el.style.display='block';setTimeout(()=>el.style.display='none',2200)}};
+ const go=page=>{document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id==='page-'+page));document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===page));};
+ document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();go(b.dataset.page)}));
+ const binds={
+  profileEditJump:()=>swap(['profileMainView','profileWalletDetails'],['profileEditDetails']),
+  profileEditBack:()=>swap(['profileEditDetails'],['profileMainView']),
+  profileWalletJump:()=>swap(['profileMainView','profileEditDetails'],['profileWalletDetails']),
+  profileWalletBack:()=>swap(['profileWalletDetails'],['profileMainView']),
+  vybeProfileCreate:()=>show('creatorOverlay'),
+  closeCreator:()=>{hide('creatorOverlay');hide('creatorCompose');hide('creatorHighlights')},
+  vybeProfileMenu:()=>toast('Profil menüsü önizlemede'),
+  profileAccountTrigger:()=>{const el=$('profileAccountMenu');if(el)el.hidden=!el.hidden},
+  vybeProfileAccounts:()=>{const el=$('profileAccountMenu');if(el)el.hidden=!el.hidden},
+  addStory:()=>show('vybeCamera'),
+  openCameraMobile:()=>show('vybeCamera'),
+  vybeCameraClose:()=>hide('vybeCamera'),
+  vybeGallery:()=>toast('Galeri seçimi gerçek cihazda kullanılabilir'),
+  vybeStoryPickerClose:()=>hide('vybeStoryPicker'),
+  vybeStoryPickerBack:()=>hide('vybeStoryPicker'),
+  publish:()=>show('creatorOverlay'),
+  showFollowers:()=>toast('Takipçi listesi örnek önizlemede'),
+  showFollowing:()=>toast('Takip listesi örnek önizlemede'),
+  profileFollowersJump:()=>toast('Takipçi listesi örnek önizlemede'),
+  profileFollowingJump:()=>toast('Takip listesi örnek önizlemede'),
+  vybeProfileShare:()=>toast('Paylaşım önizlemesi'),
+  notif:()=>{const el=$('notifPanel');if(el)el.hidden=!el.hidden},
+  closePublicProfile:()=>hide('publicProfileLayer'),
+  closeFollowList:()=>hide('followListLayer'),
+  createRoom:()=>toast('Oda oluşturma için gerçek oturum gerekli'),
+  saveProfile:()=>toast('Önizlemede değişiklikler kaydedilmez'),
+  refreshWallet:()=>toast('Cüzdan verileri örnek gösterimdir'),
+  creatorPublish:()=>toast('Paylaşım için gerçek oturum gerekli'),
+  vybePublishMedia:()=>toast('Paylaşım için gerçek oturum gerekli')
+ };
+ Object.entries(binds).forEach(([id,fn])=>$(id)?.addEventListener('click',e=>{e.preventDefault();fn()}));
+ document.querySelectorAll('#creatorOptions button').forEach((b,i)=>b.addEventListener('click',()=>{show('creatorCompose');hide('creatorHighlights');const t=$('creatorComposeTitle');if(t)t.textContent=b.textContent.trim()||'Yeni paylaşım';}));
+ $('vybeHighlightEdit')?.addEventListener('click',()=>{show('creatorHighlights');hide('creatorCompose')});
+ $('profileEditJump')?.addEventListener('click',()=>go('profile'));
+ $('profileWalletJump')?.addEventListener('click',()=>go('profile'));
+ document.querySelectorAll('form').forEach(f=>f.addEventListener('submit',e=>{e.preventDefault();toast('Bu işlem statik önizlemede devre dışı');}));
+ document.querySelectorAll('button').forEach(b=>{if(!b.id&&!b.dataset.page&&!b.closest('#creatorOptions'))b.addEventListener('click',e=>{if(!b.closest('#vybeCamera')&&!b.closest('#vybeEditPanel')){e.preventDefault();toast('Bu özellik statik önizlemede gösterim amaçlıdır')}})});
+})();
 </script></body></html>
